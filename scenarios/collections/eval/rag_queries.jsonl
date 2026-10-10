@@ -1,0 +1,100 @@
+{"id": "q001", "query": "mera EMI kab tak extend ho sakta hai", "gold": ["extension_policy#2"], "mix": "hinglish"}
+{"id": "q002", "query": "kya main EMI ki date aage badha sakta hoon? salary late aayi hai", "gold": ["extension_policy#0", "hardship_support#1"], "mix": "hinglish"}
+{"id": "q003", "query": "extension ke liye kaun apply kar sakta hai, mere do EMI overdue hain", "gold": ["extension_policy#1"], "mix": "hinglish"}
+{"id": "q004", "query": "extension request kaise karu app mein", "gold": ["extension_policy#3"], "mix": "hinglish"}
+{"id": "q005", "query": "extension lene par interest lagega kya ya late fee bhi", "gold": ["extension_policy#4"], "mix": "hinglish"}
+{"id": "q006", "query": "मेरी EMI कब तक बढ़ सकती है?", "gold": ["extension_policy#2"], "mix": "devanagari"}
+{"id": "q007", "query": "किस्त की तारीख आगे करवानी है, क्या extension मिलेगा?", "gold": ["extension_policy#0", "extension_policy#3"], "mix": "devanagari"}
+{"id": "q008", "query": "extension का SMS confirmation कब तक आएगा?", "gold": ["extension_policy#3"], "mix": "devanagari"}
+{"id": "q009", "query": "naaku EMI extension kavali, ela apply cheyali", "gold": ["extension_policy#3"], "mix": "tenglish"}
+{"id": "q010", "query": "extension teesukunte interest padutunda?", "gold": ["extension_policy#4"], "mix": "tenglish"}
+{"id": "q011", "query": "Can I push my EMI due date by two weeks?", "gold": ["extension_policy#2"], "mix": "english"}
+{"id": "q012", "query": "If my extension is approved, will I still pay a late fee?", "gold": ["extension_policy#4"], "mix": "english"}
+{"id": "q013", "query": "late fee kitna lagta hai agar EMI miss ho gaya", "gold": ["late_fees#1"], "mix": "hinglish"}
+{"id": "q014", "query": "NACH bounce hua toh kitna charge lagega", "gold": ["late_fees#1", "payment_methods#2"], "mix": "hinglish"}
+{"id": "q015", "query": "due date ke 2 din baad pay karu toh late fee lagegi kya", "gold": ["late_fees#2"], "mix": "hinglish"}
+{"id": "q016", "query": "please late fee waive kar do, main hospital mein tha", "gold": ["late_fees#4"], "mix": "hinglish"}
+{"id": "q017", "query": "देर से भुगतान करने पर कितना जुर्माना लगेगा?", "gold": ["late_fees#1"], "mix": "devanagari"}
+{"id": "q018", "query": "late fee माफ़ हो सकती है क्या?", "gold": ["late_fees#4"], "mix": "devanagari"}
+{"id": "q019", "query": "तीन दिन के अंदर पैसे दे दूँ तो late fee नहीं लगेगी ना?", "gold": ["late_fees#2"], "mix": "devanagari"}
+{"id": "q020", "query": "late fee entha padutundi andi", "gold": ["late_fees#1"], "mix": "tenglish"}
+{"id": "q021", "query": "late fee waive cheyyandi please", "gold": ["late_fees#4"], "mix": "tenglish"}
+{"id": "q022", "query": "How much is the penalty for a missed EMI?", "gold": ["late_fees#1"], "mix": "english"}
+{"id": "q023", "query": "Is interest charged on penal charges?", "gold": ["late_fees#3"], "mix": "english"}
+{"id": "q024", "query": "Can the agent cancel my late payment charge?", "gold": ["late_fees#4"], "mix": "english"}
+{"id": "q025", "query": "abhi aadha EMI de sakta hoon, baaki next week, chalega?", "gold": ["partial_payments#0", "partial_payments#2"], "mix": "hinglish"}
+{"id": "q026", "query": "partial payment karne se late fee band ho jayegi kya", "gold": ["partial_payments#2"], "mix": "hinglish"}
+{"id": "q027", "query": "partial payment pehle interest mein jaata hai ya principal mein", "gold": ["partial_payments#1"], "mix": "hinglish"}
+{"id": "q028", "query": "thoda thoda pay karne se CIBIL score kharab hoga kya", "gold": ["partial_payments#3"], "mix": "hinglish"}
+{"id": "q029", "query": "आधी किस्त अभी जमा कर दूँ तो चलेगा?", "gold": ["partial_payments#0", "partial_payments#2"], "mix": "devanagari"}
+{"id": "q030", "query": "partial payment से मेरा credit score खराब होगा क्या?", "gold": ["partial_payments#3"], "mix": "devanagari"}
+{"id": "q031", "query": "half EMI ippudu kadatanu, migatadi next week, parledha?", "gold": ["partial_payments#0", "partial_payments#2"], "mix": "tenglish"}
+{"id": "q032", "query": "If I pay part of the EMI, which charges does it cover first?", "gold": ["partial_payments#1"], "mix": "english"}
+{"id": "q033", "query": "Will a partly paid EMI show up on my credit report?", "gold": ["partial_payments#3"], "mix": "english"}
+{"id": "q034", "query": "EMI kaise pay karu, UPI se ho jayega kya", "gold": ["payment_methods#1"], "mix": "hinglish"}
+{"id": "q035", "query": "UPI se payment kitni der mein reflect hota hai", "gold": ["payment_methods#1", "already_paid#3"], "mix": "hinglish"}
+{"id": "q036", "query": "auto debit fail ho gaya, ab kya karu", "gold": ["payment_methods#2"], "mix": "hinglish"}
+{"id": "q037", "query": "branch mein cash jama kar sakta hoon kya", "gold": ["payment_methods#3"], "mix": "hinglish"}
+{"id": "q038", "query": "agent bol raha hai uske personal UPI pe paise bhejo, sahi hai kya", "gold": ["payment_methods#4"], "mix": "hinglish"}
+{"id": "q039", "query": "EMI भरने के कौन कौन से तरीके हैं?", "gold": ["payment_methods#0"], "mix": "devanagari"}
+{"id": "q040", "query": "कोई मेरे से personal account में पैसे मांग रहा है", "gold": ["payment_methods#4"], "mix": "devanagari"}
+{"id": "q041", "query": "नकद भुगतान की रसीद मिलेगी क्या?", "gold": ["payment_methods#3"], "mix": "devanagari"}
+{"id": "q042", "query": "UPI tho EMI katta vacha?", "gold": ["payment_methods#1"], "mix": "tenglish"}
+{"id": "q043", "query": "auto debit fail ayyindi, ippudu emi cheyali", "gold": ["payment_methods#2"], "mix": "tenglish"}
+{"id": "q044", "query": "What is the official UPI ID for paying my EMI?", "gold": ["payment_methods#1"], "mix": "english"}
+{"id": "q045", "query": "How long does it take to change my auto-debit bank account?", "gold": ["payment_methods#2"], "mix": "english"}
+{"id": "q046", "query": "mera EMI do baar kat gaya account se", "gold": ["wrong_debit_disputes#1"], "mix": "hinglish"}
+{"id": "q047", "query": "zyada paisa debit ho gaya, refund kab milega", "gold": ["wrong_debit_disputes#2", "wrong_debit_disputes#1"], "mix": "hinglish"}
+{"id": "q048", "query": "wrong debit ki complaint kaise karu", "gold": ["wrong_debit_disputes#1"], "mix": "hinglish"}
+{"id": "q049", "query": "statement mein bounce charge galat laga hai", "gold": ["wrong_debit_disputes#3"], "mix": "hinglish"}
+{"id": "q050", "query": "मेरे खाते से दो बार पैसे कट गए", "gold": ["wrong_debit_disputes#1"], "mix": "devanagari"}
+{"id": "q051", "query": "refund कितने दिनों में वापस आएगा?", "gold": ["wrong_debit_disputes#2"], "mix": "devanagari"}
+{"id": "q052", "query": "na account nunchi rendu saarlu EMI cut ayyindi", "gold": ["wrong_debit_disputes#1"], "mix": "tenglish"}
+{"id": "q053", "query": "I was charged twice this month, how do I get my money back?", "gold": ["wrong_debit_disputes#1", "wrong_debit_disputes#2"], "mix": "english"}
+{"id": "q054", "query": "The interest on my statement looks wrong, can I get a breakup?", "gold": ["wrong_debit_disputes#3"], "mix": "english"}
+{"id": "q055", "query": "maine already pay kar diya hai, phir bhi call kyun aa raha hai", "gold": ["already_paid#0", "already_paid#1"], "mix": "hinglish"}
+{"id": "q056", "query": "payment ka proof kya bhejna hoga", "gold": ["already_paid#2"], "mix": "hinglish"}
+{"id": "q057", "query": "kal UPI se pay kiya tha, abhi tak app mein update nahi hua", "gold": ["already_paid#3"], "mix": "hinglish"}
+{"id": "q058", "query": "मैंने पहले ही भुगतान कर दिया है", "gold": ["already_paid#0", "already_paid#1"], "mix": "devanagari"}
+{"id": "q059", "query": "पेमेंट अभी तक दिख नहीं रहा, कितना समय लगेगा?", "gold": ["already_paid#3"], "mix": "devanagari"}
+{"id": "q060", "query": "nenu already pay chesanu andi, malli enduku call chestunnaru", "gold": ["already_paid#0", "already_paid#1"], "mix": "tenglish"}
+{"id": "q061", "query": "payment proof ela pampali", "gold": ["already_paid#2"], "mix": "tenglish"}
+{"id": "q062", "query": "I already paid yesterday by net banking but it still shows overdue", "gold": ["already_paid#3"], "mix": "english"}
+{"id": "q063", "query": "What counts as proof that I paid?", "gold": ["already_paid#2"], "mix": "english"}
+{"id": "q064", "query": "meri job chali gayi hai, EMI nahi bhar paunga", "gold": ["hardship_support#1"], "mix": "hinglish"}
+{"id": "q065", "query": "salary do mahine se nahi aayi, koi option hai kya", "gold": ["hardship_support#1"], "mix": "hinglish"}
+{"id": "q066", "query": "papa hospital mein hai, abhi baat nahi kar sakta", "gold": ["hardship_support#2"], "mix": "hinglish"}
+{"id": "q067", "query": "loan restructure karwana hai, EMI kam karni hai", "gold": ["hardship_support#3"], "mix": "hinglish"}
+{"id": "q068", "query": "मेरी नौकरी चली गई है, किस्त नहीं भर पाऊँगा", "gold": ["hardship_support#1"], "mix": "devanagari"}
+{"id": "q069", "query": "घर में किसी की death हो गई है, अभी calls बंद कर दीजिए", "gold": ["hardship_support#2"], "mix": "devanagari"}
+{"id": "q070", "query": "EMI कम करवाने का कोई तरीका है?", "gold": ["hardship_support#1", "hardship_support#3"], "mix": "devanagari"}
+{"id": "q071", "query": "naa job poyindi, EMI kattalenu", "gold": ["hardship_support#1"], "mix": "tenglish"}
+{"id": "q072", "query": "maa nanna hospital lo unnaru, taruvata call cheyandi", "gold": ["hardship_support#2"], "mix": "tenglish"}
+{"id": "q073", "query": "I lost my job last month. Can you reduce my EMI for a while?", "gold": ["hardship_support#1"], "mix": "english"}
+{"id": "q074", "query": "raat ko 9 baje call kyun kar rahe ho", "gold": ["fair_collection_conduct#1"], "mix": "hinglish"}
+{"id": "q075", "query": "agent ne police bulane ki dhamki di", "gold": ["fair_collection_conduct#2", "grievance_escalation#4"], "mix": "hinglish"}
+{"id": "q076", "query": "aap log mere office mein boss ko call kar rahe ho, ye allowed hai kya", "gold": ["fair_collection_conduct#2"], "mix": "hinglish"}
+{"id": "q077", "query": "din mein paanch baar call aata hai, band karo", "gold": ["fair_collection_conduct#4"], "mix": "hinglish"}
+{"id": "q078", "query": "रात को फोन करना बंद कीजिए", "gold": ["fair_collection_conduct#1"], "mix": "devanagari"}
+{"id": "q079", "query": "agent ने मुझे धमकी दी और गाली दी", "gold": ["fair_collection_conduct#2", "grievance_escalation#4"], "mix": "devanagari"}
+{"id": "q080", "query": "What time are collection calls allowed?", "gold": ["fair_collection_conduct#1"], "mix": "english"}
+{"id": "q081", "query": "Can you call my relatives about my loan?", "gold": ["fair_collection_conduct#2"], "mix": "english"}
+{"id": "q082", "query": "complaint kahan karu, customer care ka number kya hai", "gold": ["grievance_escalation#1"], "mix": "hinglish"}
+{"id": "q083", "query": "complaint ka solution nahi mila, grievance officer se baat karni hai", "gold": ["grievance_escalation#2"], "mix": "hinglish"}
+{"id": "q084", "query": "30 din ho gaye complaint ko, ab kya option hai", "gold": ["grievance_escalation#3"], "mix": "hinglish"}
+{"id": "q085", "query": "शिकायत कैसे दर्ज करूँ?", "gold": ["grievance_escalation#1", "grievance_escalation#0"], "mix": "devanagari"}
+{"id": "q086", "query": "complaint ela ivvali, customer care number entha", "gold": ["grievance_escalation#1"], "mix": "tenglish"}
+{"id": "q087", "query": "Who do I escalate to if customer care doesn't resolve my complaint?", "gold": ["grievance_escalation#2"], "mix": "english"}
+{"id": "q088", "query": "aapka agent OTP maang raha hai, dena chahiye kya", "gold": ["privacy_security#1"], "mix": "hinglish"}
+{"id": "q089", "query": "refund ke liye UPI PIN dalna padega kya", "gold": ["privacy_security#1"], "mix": "hinglish"}
+{"id": "q090", "query": "call pe Aadhaar number batana zaroori hai kya", "gold": ["privacy_security#2"], "mix": "hinglish"}
+{"id": "q091", "query": "kaise pata karu ki ye call sach mein Sahaj Finance se hai", "gold": ["privacy_security#3"], "mix": "hinglish"}
+{"id": "q092", "query": "क्या मुझे फोन पर OTP बताना होगा?", "gold": ["privacy_security#1"], "mix": "devanagari"}
+{"id": "q093", "query": "आधार और PAN की फोटो भेजनी है क्या?", "gold": ["privacy_security#2"], "mix": "devanagari"}
+{"id": "q094", "query": "Someone asked for my card CVV saying they are from the lender", "gold": ["privacy_security#1"], "mix": "english"}
+{"id": "q095", "query": "mera total outstanding kitna hai, statement chahiye", "gold": ["account_information#1"], "mix": "hinglish"}
+{"id": "q096", "query": "loan jaldi band karna hai, foreclosure charge kitna hai", "gold": ["account_information#2"], "mix": "hinglish"}
+{"id": "q097", "query": "kya ye call record ho rahi hai?", "gold": ["account_information#3"], "mix": "hinglish"}
+{"id": "q098", "query": "पूरा लोन अभी चुकाना है तो कितना देना होगा?", "gold": ["account_information#2"], "mix": "devanagari"}
+{"id": "q099", "query": "na loan statement kavali", "gold": ["account_information#1"], "mix": "tenglish"}
+{"id": "q100", "query": "Is this call being recorded?", "gold": ["account_information#3"], "mix": "english"}

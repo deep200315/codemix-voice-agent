@@ -142,9 +142,20 @@ class StubRetrieverConfig(ConfigModel):
     chunks: tuple[Chunk, ...] = ()
 
 
+EmbedderKind = Literal["bge_m3", "hashing"]
+
+
 class FaissRetrieverConfig(ConfigModel):
+    """`index_dir` is one built index (see `codemix build-index`).
+
+    By convention that is data/indexes/<scenario>/<embedder_kind>.
+    """
+
     kind: Literal["faiss"] = "faiss"
     embedder: str = "BAAI/bge-m3"
+    embedder_kind: EmbedderKind = Field(
+        default="bge_m3", description="'hashing' is a model-free embedder for tests and CI"
+    )
     index_dir: Path = Path("data/indexes")
     k: int = Field(default=4, ge=1)
 

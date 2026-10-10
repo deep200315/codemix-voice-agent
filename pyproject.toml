@@ -61,12 +61,12 @@ mypy_path = "src"
 packages = ["codemix"]
 
 [[tool.mypy.overrides]]
-module = ["indic_transliteration.*", "faster_whisper.*", "soundfile.*", "soxr.*", "jiwer.*", "mlx_whisper.*", "parler_tts.*", "transformers.*", "torch.*"]
+module = ["indic_transliteration.*", "faster_whisper.*", "soundfile.*", "soxr.*", "jiwer.*", "mlx_whisper.*", "parler_tts.*", "transformers.*", "torch.*", "faiss.*", "FlagEmbedding.*"]
 ignore_missing_imports = true
 
 # LLM backends (Task 5): optional extras [llm] and [llm-mlx].
 [[tool.mypy.overrides]]
-module = ["transformers.*", "torch.*", "peft.*", "mlx_lm.*"]
+module = ["peft.*", "mlx_lm.*"]
 ignore_missing_imports = true
 
 # One-way layering (plan.md §2.5). Higher layers may import lower ones, never the reverse.
