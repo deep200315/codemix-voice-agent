@@ -76,6 +76,10 @@ class StubLLMConfig(ConfigModel):
     )
 
 
+# `scenario` names the scenario pack whose prompt the LLM uses (scenarios/<name>/).
+_SCENARIO_FIELD = Field(default="collections", description="scenarios/<name> pack to prompt with")
+
+
 class QwenLLMConfig(ConfigModel):
     kind: Literal["qwen"] = "qwen"
     model: str = "Qwen/Qwen2.5-3B-Instruct"
@@ -83,17 +87,42 @@ class QwenLLMConfig(ConfigModel):
     load_in_4bit: bool = False
     max_new_tokens: int = Field(default=96, ge=1)
     temperature: float = Field(default=0.3, ge=0.0)
+    scenario: str = _SCENARIO_FIELD
 
 
 class RemoteLLMConfig(ConfigModel):
+    """Any OpenAI-compatible chat-completions server: cloud API, exo, llama.cpp, mlx_lm.server."""
+
     kind: Literal["remote"] = "remote"
     model: str
-    base_url: str | None = None
+    base_url: str | None = Field(default=None, description="None = https://api.openai.com/v1")
     max_new_tokens: int = Field(default=96, ge=1)
     temperature: float = Field(default=0.3, ge=0.0)
+    scenario: str = _SCENARIO_FIELD
+    api_key_env: str | None = Field(
+        default=None, description="Env var holding the key; falls back to CODEMIX_LLM_API_KEY"
+    )
+    timeout_s: float = Field(default=30.0, gt=0.0)
+    max_retries: int = Field(default=2, ge=0)
+    response_format: Literal["none", "json_object", "json_schema"] = Field(
+        default="none", description="Server-side JSON mode; not every local server supports it"
+    )
 
 
-LLMConfig = Annotated[StubLLMConfig | QwenLLMConfig | RemoteLLMConfig, Field(discriminator="kind")]
+class MlxLLMConfig(ConfigModel):
+    """Quantized LLM on the Apple GPU via mlx-lm (Mac mode, plan.md §5)."""
+
+    kind: Literal["mlx"] = "mlx"
+    model: str = "mlx-community/Qwen2.5-3B-Instruct-4bit"
+    adapter: str | None = Field(default=None, description="Local mlx-lm LoRA adapter directory")
+    max_new_tokens: int = Field(default=96, ge=1)
+    temperature: float = Field(default=0.3, ge=0.0)
+    scenario: str = _SCENARIO_FIELD
+
+
+LLMConfig = Annotated[
+    StubLLMConfig | QwenLLMConfig | RemoteLLMConfig | MlxLLMConfig, Field(discriminator="kind")
+]
 
 
 class LLMRoutesConfig(ConfigModel):
