@@ -9,6 +9,7 @@ from codemix.config.loader import ConfigError, load_pipeline_config, load_scenar
 from codemix.config.settings import get_settings
 
 if TYPE_CHECKING:
+    from codemix.config.stages import EmbedderKind
     from codemix.domain.asr_eval import AsrReport
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
@@ -104,6 +105,84 @@ def asr_summary(report_path: Path) -> None:
 
     report = AsrReport.model_validate_json(report_path.read_text(encoding="utf-8"))
     _write_asr_summary(report, report_path.stem, get_settings().results_dir)
+
+
+def _embedder_kind(value: str) -> "EmbedderKind":
+    from typing import get_args
+
+    from codemix.config.stages import EmbedderKind
+
+    kinds = get_args(EmbedderKind)
+    if value not in kinds:
+        raise typer.BadParameter(f"{value!r} is not one of {', '.join(kinds)}")
+    return value  # type: ignore[return-value]
+
+
+_EMBEDDER_OPT = typer.Option("bge_m3", help="bge_m3 (needs the [rag] extra) or hashing (CI)")
+_MODEL_OPT = typer.Option("BAAI/bge-m3", help="Embedding model for bge_m3")
+_INDEX_OPT = typer.Option(None, help="Default: <data_dir>/indexes/<scenario>/<embedder>")
+_QUERIES_OPT = typer.Option(None, help="Default: <scenario>/eval/rag_queries.jsonl")
+
+
+@app.command("build-index")
+def build_index_cmd(
+    scenario: str,
+    embedder: str = _EMBEDDER_OPT,
+    model: str = _MODEL_OPT,
+    scenarios_dir: Path = Path("scenarios"),
+    out_dir: Path | None = _INDEX_OPT,
+) -> None:
+    """Chunk and embed a scenario's KB into a retrieval index."""
+    from codemix.components.rag.embedder import make_embedder
+    from codemix.components.rag.index_builder import build_index, default_index_dir, load_index
+
+    kind = _embedder_kind(embedder)
+    out = out_dir or default_index_dir(scenario, kind, get_settings().data_dir)
+    path = build_index(
+        scenario, make_embedder(kind, model), scenarios_dir=scenarios_dir, out_dir=out
+    )
+    m = load_index(path).manifest
+    typer.echo(f"{m.n_chunks} chunks, {m.embedder} (dim {m.dim}) -> {path}")
+
+
+@app.command("eval-rag")
+def eval_rag(
+    scenario: str,
+    embedder: str = _EMBEDDER_OPT,
+    model: str = _MODEL_OPT,
+    k: int = typer.Option(4, min=1),
+    queries: Path | None = _QUERIES_OPT,
+    scenarios_dir: Path = Path("scenarios"),
+    index_dir: Path | None = _INDEX_OPT,
+    rebuild: bool = typer.Option(False, help="Rebuild the index even if it is fresh"),
+) -> None:
+    """Retrieval eval (Recall@k, MRR by query mix); (re)builds a missing or stale index."""
+    from codemix.components.rag.embedder import make_embedder
+    from codemix.components.rag.faiss_retriever import FaissRetriever
+    from codemix.components.rag.index_builder import build_index, default_index_dir, is_fresh
+    from codemix.config.stages import FaissRetrieverConfig
+    from codemix.evals.report import write_markdown, write_result
+    from codemix.evals.stage.rag import evaluate_retrieval, to_markdown
+
+    kind = _embedder_kind(embedder)
+    settings = get_settings()
+    emb = make_embedder(kind, model)
+    index = index_dir or default_index_dir(scenario, kind, settings.data_dir)
+    if rebuild or not is_fresh(index, emb):
+        typer.echo(f"building index -> {index}", err=True)
+        build_index(scenario, emb, scenarios_dir=scenarios_dir, out_dir=index)
+    cfg = FaissRetrieverConfig(embedder=model, embedder_kind=kind, index_dir=index, k=k)
+    retriever = FaissRetriever(cfg, embedder=emb)
+    queries = queries or scenarios_dir / scenario / "eval" / "rag_queries.jsonl"
+    report = evaluate_retrieval(
+        retriever, queries, k, scenario=scenario, retriever_name=retriever.name
+    )
+    name = f"rag_{scenario}_{kind}"
+    write_result(report, name, settings.results_dir, day=report.created_at.date())
+    md = write_markdown(
+        to_markdown(report), name, settings.results_dir, day=report.created_at.date()
+    )
+    typer.echo(md.read_text(encoding="utf-8"))
 
 
 @app.command("dashboard")

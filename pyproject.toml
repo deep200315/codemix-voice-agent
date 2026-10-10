@@ -60,7 +60,7 @@ mypy_path = "src"
 packages = ["codemix"]
 
 [[tool.mypy.overrides]]
-module = ["indic_transliteration.*", "faster_whisper.*", "soundfile.*", "soxr.*", "jiwer.*", "mlx_whisper.*"]
+module = ["indic_transliteration.*", "faster_whisper.*", "soundfile.*", "soxr.*", "jiwer.*", "mlx_whisper.*", "faiss.*", "FlagEmbedding.*"]
 ignore_missing_imports = true
 
 # One-way layering (plan.md §2.5). Higher layers may import lower ones, never the reverse.
