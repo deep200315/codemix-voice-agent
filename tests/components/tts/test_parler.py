@@ -1,0 +1,61 @@
+from types import SimpleNamespace
+from typing import Any
+
+import numpy as np
+
+from codemix.components.tts.parler import ParlerTTS
+from codemix.components.tts.parler_backend import pick_device
+from codemix.components.tts.styles import DEFAULT_STYLES_PATH, load_styles
+from codemix.config.stages import ParlerTTSConfig
+from codemix.domain.enums import Emotion, Lang
+from codemix.interfaces.tts import TTS
+
+
+def test_improved_uses_the_emotion_style(fake_backend: Any) -> None:
+    tts = ParlerTTS(ParlerTTSConfig(styles_path=DEFAULT_STYLES_PATH), backend=fake_backend)
+    assert isinstance(tts, TTS)
+    audio = tts.speak("आपकी EMI कल due है।", Emotion.EMPATHETIC, Lang.HI_EN)
+    assert audio.dtype == np.float32 and audio.ndim == 1 and audio.size == 100
+    assert tts.sample_rate == 1_000
+    styles = load_styles()
+    assert fake_backend.calls == [
+        ("आपकी EMI कल due है।", styles.describe(Emotion.EMPATHETIC, Lang.HI_EN))
+    ]
+
+
+def test_baseline_uses_one_fixed_description(fake_backend: Any) -> None:
+    tts = ParlerTTS(ParlerTTSConfig(), backend=fake_backend)
+    tts.speak("Namaste.", Emotion.CHEERFUL, Lang.TE_EN)
+    tts.speak("Namaste.", Emotion.FIRM, Lang.TE_EN)
+    descriptions = {d for _, d in fake_backend.calls}
+    assert descriptions == {load_styles().baseline(Lang.TE_EN)}
+
+
+def test_long_text_is_chunked_and_joined_with_silence(fake_backend: Any) -> None:
+    cfg = ParlerTTSConfig(max_chars_per_chunk=20, chunk_silence_ms=50)
+    tts = ParlerTTS(cfg, backend=fake_backend)
+    audio = tts.speak("Pehla sentence hai. Doosra sentence hai!", Emotion.NEUTRAL, Lang.HI_EN)
+    assert [t for t, _ in fake_backend.calls] == ["Pehla sentence hai.", "Doosra sentence hai!"]
+    assert audio.size == 100 + 50 + 100
+    assert np.all(audio[100:150] == 0) and np.all(audio[:100] == 1)
+
+
+def test_blank_text_is_silent_without_calling_the_model(fake_backend: Any) -> None:
+    tts = ParlerTTS(ParlerTTSConfig(), backend=fake_backend)
+    audio = tts.speak("  ", Emotion.NEUTRAL, Lang.HI_EN)
+    assert audio.size == 0 and audio.dtype == np.float32
+    assert fake_backend.calls == []
+
+
+def _fake_torch(cuda: bool, mps: bool) -> Any:
+    return SimpleNamespace(
+        cuda=SimpleNamespace(is_available=lambda: cuda),
+        backends=SimpleNamespace(mps=SimpleNamespace(is_available=lambda: mps)),
+    )
+
+
+def test_pick_device_prefers_cuda_then_mps_then_cpu() -> None:
+    assert pick_device("auto", _fake_torch(cuda=True, mps=True)) == "cuda"
+    assert pick_device("auto", _fake_torch(cuda=False, mps=True)) == "mps"
+    assert pick_device("auto", _fake_torch(cuda=False, mps=False)) == "cpu"
+    assert pick_device("cpu", _fake_torch(cuda=True, mps=True)) == "cpu"

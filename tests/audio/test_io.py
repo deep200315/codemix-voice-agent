@@ -6,7 +6,7 @@ import pytest
 sf = pytest.importorskip("soundfile")
 pytest.importorskip("soxr")
 
-from codemix.audio.io import load_audio  # noqa: E402
+from codemix.audio.io import load_audio, write_wav  # noqa: E402
 
 
 def test_load_resamples_downmixes_and_slices(tmp_path: Path) -> None:
@@ -22,3 +22,11 @@ def test_load_resamples_downmixes_and_slices(tmp_path: Path) -> None:
 
     clip = load_audio(path, start_s=0.5, end_s=1.0)
     assert clip.size == 8_000
+
+
+def test_write_wav_round_trips_and_creates_folders(tmp_path: Path) -> None:
+    audio = np.linspace(-0.5, 0.5, 2_400, dtype=np.float32)
+    path = write_wav(tmp_path / "a" / "b.wav", audio, 24_000)
+    back, sr = sf.read(path, dtype="float32")
+    assert sr == 24_000 and back.shape == audio.shape
+    assert np.allclose(back, audio, atol=1e-4)

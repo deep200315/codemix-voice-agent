@@ -26,3 +26,13 @@ def load_audio(
     if file_sr != sr:
         mono = soxr.resample(mono, file_sr, sr)
     return np.ascontiguousarray(mono, dtype=np.float32)
+
+
+def write_wav(path: str | Path, audio: np.ndarray, sr: int) -> Path:
+    """Write mono float audio as 16-bit PCM WAV, creating parent folders."""
+    import soundfile as sf
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(str(path), np.asarray(audio, dtype=np.float32).reshape(-1), sr, subtype="PCM_16")
+    return path
