@@ -23,6 +23,20 @@ def error_counts(refs: Sequence[str], hyps: Sequence[str]) -> ErrorCounts:
     )
 
 
+def utterance_counts(ref: str, hyp: str, *, chars: bool = False) -> ErrorCounts:
+    """Counts for one pair; an empty reference makes every hypothesis unit an insertion."""
+    if not ref.strip():
+        units = list(hyp.replace(" ", "")) if chars else hyp.split()
+        return ErrorCounts(hits=0, substitutions=0, deletions=0, insertions=len(units))
+    out = (jiwer.process_characters if chars else jiwer.process_words)(ref, hyp)
+    return ErrorCounts(
+        hits=out.hits,
+        substitutions=out.substitutions,
+        deletions=out.deletions,
+        insertions=out.insertions,
+    )
+
+
 def wer(refs: Sequence[str], hyps: Sequence[str]) -> float:
     return error_counts(refs, hyps).rate
 

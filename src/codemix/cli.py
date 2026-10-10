@@ -50,32 +50,59 @@ def eval_asr(
     config: Path = Path("configs/baseline.yaml"),
     limit: int | None = typer.Option(None, help="Only the first N rows (smoke runs)"),
     name: str | None = typer.Option(None, help="Result file name; default asr_<config>_<manifest>"),
+    resume: bool = typer.Option(False, help="Continue a run from its progress log"),
 ) -> None:
-    """Run the ASR stage eval and write results/<date>/<name>.json."""
+    """Run the ASR stage eval, streaming results to results/live/<name>.jsonl."""
     from codemix.components.factory import build_asr
     from codemix.evals.report import write_result
     from codemix.evals.stage.asr import evaluate_asr
+    from codemix.evals.stage.progress import ProgressLog
 
     cfg = load_pipeline_config(config)
-    asr = build_asr(cfg.asr)
     model = getattr(cfg.asr, "model", cfg.asr.kind)
+    run_name = name or f"asr_{cfg.name}_{manifest.stem}"
+    results_dir = get_settings().results_dir
+    progress = ProgressLog(results_dir / "live" / f"{run_name}.jsonl")
+    typer.echo(f"progress log: {progress.path}  (codemix dashboard {progress.path})", err=True)
 
-    def progress(i: int, n: int) -> None:
+    def on_progress(i: int, n: int) -> None:
         if i % 50 == 0 or i == n:
             typer.echo(f"  {i}/{n}", err=True)
 
     report = evaluate_asr(
-        asr, manifest, config_name=cfg.name, model=model, limit=limit, on_progress=progress
+        build_asr(cfg.asr),
+        manifest,
+        config_name=cfg.name,
+        model=model,
+        limit=limit,
+        progress=progress,
+        resume=resume,
+        on_progress=on_progress,
     )
-    out = write_result(
-        report, name or f"asr_{cfg.name}_{manifest.stem}", get_settings().results_dir
-    )
+    out = write_result(report, run_name, results_dir)
     typer.echo(report.overall.model_dump_json(indent=2))
     for tag, m in report.slices.items():
+        e = m.errors
         typer.echo(
-            f"{tag:>12}: WER {m.wer:.3f}  scoring-WER {m.wer_scoring:.3f}  n={m.n_utterances}"
+            f"{tag:>12}: WER {m.wer:.3f}  scoring-WER {m.wer_scoring:.3f}  "
+            f"S/D/I {e.substitutions}/{e.deletions}/{e.insertions}  n={m.n_utterances}"
         )
     typer.echo(f"RTF {report.rtf:.3f}  ->  {out}")
+
+
+@app.command("dashboard")
+def dashboard(
+    progress_log: Path,
+    host: str = typer.Option("127.0.0.1", help="Bind address (keep local; use an SSH tunnel)"),
+    port: int = 8765,
+) -> None:
+    """Serve a live dashboard for an eval's progress log."""
+    from codemix.apps.dashboard.server import make_server
+    from codemix.evals.stage.progress import ProgressLog
+
+    server = make_server(ProgressLog(progress_log), host=host, port=port)
+    typer.echo(f"dashboard: http://{host}:{server.server_address[1]}  (Ctrl+C to stop)")
+    server.serve_forever()
 
 
 if __name__ == "__main__":

@@ -31,6 +31,18 @@ class ErrorCounts(DomainModel):
     deletions: int = Field(ge=0)
     insertions: int = Field(ge=0)
 
+    @classmethod
+    def zero(cls) -> "ErrorCounts":
+        return cls(hits=0, substitutions=0, deletions=0, insertions=0)
+
+    def __add__(self, other: "ErrorCounts") -> "ErrorCounts":
+        return ErrorCounts(
+            hits=self.hits + other.hits,
+            substitutions=self.substitutions + other.substitutions,
+            deletions=self.deletions + other.deletions,
+            insertions=self.insertions + other.insertions,
+        )
+
     @property
     def ref_words(self) -> int:
         return self.hits + self.substitutions + self.deletions
@@ -42,6 +54,8 @@ class ErrorCounts(DomainModel):
 
 
 class AsrUtterance(DomainModel):
+    """One decoded row. Error counts are stored so any slice's WER is a cheap sum."""
+
     id: str
     tags: tuple[str, ...]
     audio_s: float
@@ -49,6 +63,25 @@ class AsrUtterance(DomainModel):
     hyp_norm: str
     hyp_raw: str
     confidence: float
+    words: ErrorCounts
+    words_scoring: ErrorCounts
+    chars: ErrorCounts
+    decode_s: float = Field(ge=0.0)
+    finished_at: datetime
+
+
+class AsrRunMeta(DomainModel):
+    """Identifies a (resumable) eval run; written next to its progress log."""
+
+    config_name: str
+    model: str
+    manifest: str
+    total: int = Field(ge=0)
+    started_at: datetime
+
+    def same_run(self, other: "AsrRunMeta") -> bool:
+        keys = ("config_name", "model", "manifest", "total")
+        return all(getattr(self, k) == getattr(other, k) for k in keys)
 
 
 class AsrSliceMetrics(DomainModel):

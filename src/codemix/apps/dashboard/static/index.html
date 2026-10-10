@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASR Eval Live</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f0f2f5; --border: #e2e5ea;
+    --text: #15181d; --muted: #5d6573; --faint: #8a919d;
+    --accent: #2f6fdf; --accent-2: #8a5cd6; --good: #1f8a5b; --warn: #b7791f; --bad: #c2413b;
+    --sub: #2f6fdf; --del: #b7791f; --ins: #c2413b;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1115; --surface: #171a21; --surface-2: #1e222b; --border: #2a2f3a;
+      --text: #e7e9ee; --muted: #a2a9b6; --faint: #737b89;
+      --accent: #6b9bff; --accent-2: #b08cf0; --good: #43c08a; --warn: #e0a84a; --bad: #f0716b;
+      --sub: #6b9bff; --del: #e0a84a; --ins: #f0716b; --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --surface: #171a21; --surface-2: #1e222b; --border: #2a2f3a;
+    --text: #e7e9ee; --muted: #a2a9b6; --faint: #737b89;
+    --accent: #6b9bff; --accent-2: #b08cf0; --good: #43c08a; --warn: #e0a84a; --bad: #f0716b;
+    --sub: #6b9bff; --del: #e0a84a; --ins: #f0716b; --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 13px; word-break: break-all; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+          font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .pill.running .dot { background: var(--good); animation: pulse 1.6s infinite; }
+  .pill.finished .dot { background: var(--accent); }
+  .pill.stalled .dot { background: var(--warn); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+          padding: 16px; box-shadow: var(--shadow); }
+  .grid { display: grid; gap: 12px; margin-top: 16px; }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .g2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  @media (max-width: 860px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: 1fr; } }
+  .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+  .big { font-size: 30px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .hint { color: var(--faint); font-size: 12px; margin-top: 2px; }
+  .bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 10px 0 12px; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0; transition: width .6s; }
+  .stats { display: flex; gap: 28px; flex-wrap: wrap; }
+  .stat .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sdi { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--surface-2); margin: 10px 0 8px; }
+  .sdi span { display: block; height: 100%; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  h2 { font-size: 14px; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  .utt { display: grid; gap: 3px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .utt:last-child { border-bottom: 0; }
+  .utt .meta { display: flex; gap: 8px; align-items: center; color: var(--faint); font-size: 12px; flex-wrap: wrap; }
+  .utt .line { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 6px; }
+  .utt .tag { color: var(--faint); font-size: 11px; font-weight: 600; padding-top: 2px; }
+  .utt .txt { overflow-wrap: anywhere; }
+  .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+  .badge.bad { color: var(--bad); }
+  .badge.good { color: var(--good); }
+  svg text { fill: var(--faint); font-size: 11px; }
+  .empty { color: var(--faint); padding: 24px 0; text-align: center; }
+  .err { color: var(--bad); margin-top: 12px; display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1 id="title">ASR eval</h1>
+      <div class="sub" id="subtitle">Waiting for the first result…</div>
+    </div>
+    <span class="pill" id="status"><span class="dot"></span><span id="statusText">Connecting</span></span>
+  </header>
+
+  <section class="card grid" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <div><span class="label">Progress</span> <span class="big" id="doneText" style="font-size:22px">0 / 0</span></div>
+      <div class="hint" id="pctText">0%</div>
+    </div>
+    <div class="bar" style="margin:0"><div id="bar"></div></div>
+    <div class="stats">
+      <div class="stat"><div class="label">Elapsed</div><div class="v" id="elapsed">–</div></div>
+      <div class="stat"><div class="label">ETA</div><div class="v" id="eta">–</div></div>
+      <div class="stat"><div class="label">Throughput</div><div class="v" id="rate">–</div></div>
+      <div class="stat"><div class="label">RTF (decode ÷ audio)</div><div class="v" id="rtf">–</div></div>
+      <div class="stat"><div class="label">Audio decoded</div><div class="v" id="audio">–</div></div>
+    </div>
+  </section>
+
+  <section class="grid g4">
+    <div class="card"><div class="label">WER</div><div class="big" id="wer">–</div><div class="hint">script-preserving</div></div>
+    <div class="card"><div class="label">Scoring WER</div><div class="big" id="werS">–</div><div class="hint">कल = kal (cross-script)</div></div>
+    <div class="card"><div class="label">CER</div><div class="big" id="cer">–</div><div class="hint">character error rate</div></div>
+    <div class="card">
+      <div class="label">Error types</div>
+      <div class="sdi" id="sdi"></div>
+      <div class="legend">
+        <span><i style="background:var(--sub)"></i>Sub <b id="nS">–</b></span>
+        <span><i style="background:var(--del)"></i>Del <b id="nD">–</b></span>
+        <span><i style="background:var(--ins)"></i>Ins <b id="nI">–</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card">
+      <h2>Running WER as utterances complete</h2>
+      <div id="chart"></div>
+      <div class="legend" style="margin-top:6px">
+        <span><i style="background:var(--accent)"></i>WER</span>
+        <span><i style="background:var(--accent-2)"></i>Scoring WER</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>By slice</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Slice</th><th class="num">Utts</th><th class="num">Audio</th><th class="num">WER</th><th class="num">Scoring</th><th class="num">CER</th></tr></thead>
+        <tbody id="slices"><tr><td colspan="6" class="empty">No results yet</td></tr></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card"><h2>Latest utterances</h2><div id="recent"><div class="empty">No results yet</div></div></div>
+    <div class="card"><h2>Worst hallucination loops <span class="hint">(most inserted words)</span></h2><div id="worst"><div class="empty">No results yet</div></div></div>
+  </section>
+  <div class="err" id="err"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = (x) => (x == null ? "–" : (100 * x).toFixed(1) + "%");
+const num = (x) => (x == null ? "–" : Number(x).toLocaleString());
+function dur(s) {
+  if (s == null || !isFinite(s)) return "–";
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
+}
+function clock(d) { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+const uttWer = (u) => { const e = u.words, n = e.hits + e.substitutions + e.deletions; return n ? (e.substitutions + e.deletions + e.insertions) / n : 0; };
+
+function chart(points) {
+  const el = $("chart");
+  if (!points.length) { el.innerHTML = '<div class="empty">No results yet</div>'; return; }
+  const W = 640, H = 220, L = 40, R = 10, T = 10, B = 24;
+  const maxX = points[points.length - 1].done;
+  const maxY = Math.max(1, ...points.map((p) => Math.max(p.wer, p.wer_scoring))) * 1.05;
+  const x = (v) => L + (W - L - R) * (maxX ? v / maxX : 0);
+  const y = (v) => T + (H - T - B) * (1 - v / maxY);
+  const path = (k) => points.map((p, i) => `${i ? "L" : "M"}${x(p.done).toFixed(1)},${y(p[k]).toFixed(1)}`).join("");
+  const ticks = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5].filter((t) => t <= maxY);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Running WER">
+    ${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--border)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t * 100}%</text>`).join("")}
+    <text x="${L}" y="${H - 6}">0</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${num(maxX)} utts</text>
+    <path d="${path("wer")}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <path d="${path("wer_scoring")}" fill="none" stroke="var(--accent-2)" stroke-width="2"/>
+  </svg>`;
+}
+
+function uttList(el, utts) {
+  if (!utts.length) { el.innerHTML = '<div class="empty">No results yet</div>'; return; }
+  el.innerHTML = utts.map((u) => {
+    const w = uttWer(u), loop = u.words.insertions > u.words.hits + u.words.substitutions + u.words.deletions;
+    return `<div class="utt">
+      <div class="meta"><span>${esc(u.id.slice(-10))}</span><span>${u.audio_s.toFixed(1)}s</span>
+        <span class="badge ${w > 0.8 ? "bad" : w < 0.3 ? "good" : ""}">WER ${pct(w)}</span>
+        ${u.words.insertions ? `<span class="badge ${loop ? "bad" : ""}">+${u.words.insertions} ins</span>` : ""}
+        <span>conf ${u.confidence.toFixed(2)}</span></div>
+      <div class="line"><span class="tag">REF</span><span class="txt">${esc(u.ref_norm)}</span></div>
+      <div class="line"><span class="tag">HYP</span><span class="txt">${esc(u.hyp_norm) || '<span class="hint">(empty)</span>'}</span></div>
+    </div>`;
+  }).join("");
+}
+
+function render(s) {
+  const m = s.meta;
+  $("title").textContent = `ASR eval · ${m.config_name}`;
+  $("subtitle").textContent = `${m.model} · ${m.manifest}`;
+  const lastAge = s.last_result_at ? (Date.now() - Date.parse(s.last_result_at)) / 1000 : Infinity;
+  const state = s.done >= s.total ? "finished" : lastAge > 180 ? "stalled" : "running";
+  $("status").className = "pill " + state;
+  $("statusText").textContent = state === "finished" ? "Finished" : state === "stalled" ? `Stalled · last result ${dur(lastAge)} ago` : "Running";
+  const frac = s.total ? s.done / s.total : 0;
+  $("doneText").textContent = `${num(s.done)} / ${num(s.total)}`;
+  $("pctText").textContent = (100 * frac).toFixed(1) + "% complete";
+  $("bar").style.width = (100 * frac).toFixed(2) + "%";
+  $("elapsed").textContent = dur(s.elapsed_s);
+  $("eta").textContent = state === "finished" ? "done" : s.eta_s == null ? "–" : `${dur(s.eta_s)} (≈ ${clock(new Date(Date.now() + s.eta_s * 1000))})`;
+  $("rate").textContent = s.rate_per_min == null ? "–" : `${s.rate_per_min.toFixed(1)} utts/min`;
+  $("rtf").textContent = s.rtf == null ? "–" : s.rtf.toFixed(2) + "×";
+  const o = s.overall;
+  $("audio").textContent = o ? `${(o.audio_s / 3600).toFixed(2)} h` : "–";
+  $("wer").textContent = o ? pct(o.wer) : "–";
+  $("werS").textContent = o ? pct(o.wer_scoring) : "–";
+  $("cer").textContent = o ? pct(o.cer) : "–";
+  if (o) {
+    const e = o.errors, tot = e.substitutions + e.deletions + e.insertions || 1;
+    $("sdi").innerHTML = [["sub", e.substitutions], ["del", e.deletions], ["ins", e.insertions]]
+      .map(([k, v]) => `<span style="width:${(100 * v) / tot}%;background:var(--${k})" title="${k} ${v}"></span>`).join("");
+    $("nS").textContent = num(e.substitutions); $("nD").textContent = num(e.deletions); $("nI").textContent = num(e.insertions);
+  }
+  const rows = Object.entries(s.slices);
+  $("slices").innerHTML = rows.length ? rows.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="num">${num(v.n_utterances)}</td>
+    <td class="num">${(v.audio_s / 3600).toFixed(2)}h</td><td class="num">${pct(v.wer)}</td><td class="num">${pct(v.wer_scoring)}</td><td class="num">${pct(v.cer)}</td></tr>`).join("")
+    : '<tr><td colspan="6" class="empty">No results yet</td></tr>';
+  chart(s.history);
+  uttList($("recent"), s.recent.slice(0, 6));
+  uttList($("worst"), s.worst.filter((u) => u.words.insertions > 0));
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/summary", { cache: "no-store" });
+    if (r.status === 404) { $("statusText").textContent = "Waiting for run"; return; }
+    if (!r.ok) throw new Error(r.status + " " + r.statusText);
+    render(await r.json());
+    $("err").style.display = "none";
+  } catch (e) {
+    $("err").textContent = "Lost connection to the dashboard server: " + e.message;
+    $("err").style.display = "block";
+  }
+}
+tick();
+setInterval(tick, 3000);
+</script>
+</body>
+</html>

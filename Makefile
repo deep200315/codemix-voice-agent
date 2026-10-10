@@ -2,7 +2,7 @@ PYTHON ?= $(shell command -v python3.11 || command -v python3.12 || command -v p
 VENV   := .venv
 BIN    := $(VENV)/bin
 
-.PHONY: setup test lint fmt validate eval-asr data data-mucs train-asr train-llm eval demo drift promote
+.PHONY: setup test lint fmt validate eval-asr dashboard data data-mucs train-asr train-llm eval demo drift promote
 
 setup:
 	$(PYTHON) -m venv $(VENV)
@@ -43,7 +43,11 @@ eval:      ; @echo "full eval not implemented yet (Tasks 6, 9, 11, 14); use eval
 MANIFEST ?= data/manifests/mucs_hi-en_test.jsonl
 CONFIG   ?= configs/baseline.yaml
 eval-asr:
-	$(BIN)/codemix eval-asr $(MANIFEST) --config $(CONFIG) $(if $(LIMIT),--limit $(LIMIT))
+	$(BIN)/codemix eval-asr $(MANIFEST) --config $(CONFIG) $(if $(LIMIT),--limit $(LIMIT)) $(if $(RESUME),--resume)
+
+RUN ?= asr_baseline_mucs_hi-en_test
+dashboard:
+	$(BIN)/codemix dashboard results/live/$(RUN).jsonl
 demo:      ; @echo "not implemented yet (Task 12)"; exit 1
 drift:     ; @echo "not implemented yet (Task 17)"; exit 1
 promote:   ; @echo "not implemented yet (Task 16)"; exit 1

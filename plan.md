@@ -408,7 +408,8 @@ codemix-voice-agent/
 │   ├── training/                 # common.py (checkpoints, MLflow), asr_lora.py, llm_qlora.py, router_train.py
 │   ├── evals/
 │   │   ├── metrics/              # wer.py, retrieval.py, dialogue.py, latency.py (pure functions)
-│   │   ├── stage/                # asr.py, rag.py, dialogue.py, latency.py, routing.py (runners → results/)
+│   │   ├── stage/                # asr.py, progress.py (resumable JSONL log), rag.py, dialogue.py, latency.py, routing.py
+│   │   ├── live/                 # asr_summary.py: live metrics/ETA for the dashboard
 │   │   ├── agent/                # suite_loader.py, simulator.py, runner_text.py, runner_audio.py, judge.py, calibrate.py
 │   │   │   └── scorers/          # success.py, action.py, compliance.py, groundedness.py, language.py, efficiency.py
 │   │   └── report.py             # results JSON + markdown table
@@ -417,6 +418,7 @@ codemix-voice-agent/
 │   │   ├── drift/                # psi.py, mmd.py, detector.py
 │   │   └── feedback.py  registry.py  promotion.py  shadow.py
 │   ├── apps/
+│   │   ├── dashboard/            # server.py + static/index.html: live eval progress (stdlib HTTP)
 │   │   ├── server/               # app.py, websocket.py, session.py
 │   │   ├── demo/app.py
 │   │   └── mos/app.py
