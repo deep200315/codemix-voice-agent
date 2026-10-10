@@ -27,6 +27,9 @@ VADConfig = Annotated[StubVADConfig | SileroVADConfig, Field(discriminator="kind
 
 # --- ASR ---------------------------------------------------------------------------------
 
+# Whisper's default fallback: retry at higher temperature when decoding loops or fails.
+WHISPER_TEMPERATURES: tuple[float, ...] = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+
 
 class StubASRConfig(ConfigModel):
     kind: Literal["stub"] = "stub"
@@ -36,14 +39,31 @@ class StubASRConfig(ConfigModel):
 
 class WhisperASRConfig(ConfigModel):
     kind: Literal["whisper"] = "whisper"
-    model: str = "openai/whisper-small"
+    model: str = Field(
+        default="small", description="faster-whisper size name, CT2 repo id or local path"
+    )
+    language: str | None = Field(default=None, description="None = Whisper language ID")
     adapter: str | None = Field(default=None, description="Registry ref or HF Hub id of a LoRA")
     compute_type: Literal["int8", "float16", "float32"] = "int8"
     device: Literal["auto", "cpu", "cuda"] = "auto"
     beam_size: int = Field(default=1, ge=1)
+    cpu_threads: int = Field(default=0, ge=0, description="0 = CTranslate2 default")
+    temperature: float | tuple[float, ...] = WHISPER_TEMPERATURES
 
 
-ASRConfig = Annotated[StubASRConfig | WhisperASRConfig, Field(discriminator="kind")]
+class MlxWhisperASRConfig(ConfigModel):
+    """Whisper on the Apple GPU (MLX). Greedy decoding only."""
+
+    kind: Literal["mlx_whisper"] = "mlx_whisper"
+    model: str = "mlx-community/whisper-small-mlx"
+    language: str | None = Field(default=None, description="None = Whisper language ID")
+    adapter: str | None = None
+    temperature: float | tuple[float, ...] = WHISPER_TEMPERATURES
+
+
+ASRConfig = Annotated[
+    StubASRConfig | WhisperASRConfig | MlxWhisperASRConfig, Field(discriminator="kind")
+]
 
 # --- LLM ---------------------------------------------------------------------------------
 

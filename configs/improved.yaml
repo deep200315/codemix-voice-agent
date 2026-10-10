@@ -3,7 +3,7 @@
 name: improved
 scenario: collections
 vad: {kind: silero, threshold: 0.6, min_silence_ms: 300}
-asr: {kind: whisper, model: openai/whisper-small, adapter: "models:/asr-hi-en/production"}
+asr: {kind: mlx_whisper, model: mlx-community/whisper-small-mlx, language: hi, adapter: "models:/asr-hi-en/production"}
 llm:
   small: {kind: qwen, model: Qwen/Qwen2.5-3B-Instruct, adapter: "models:/llm-collections/production", load_in_4bit: true}
   large: {kind: qwen, model: Qwen/Qwen2.5-7B-Instruct, load_in_4bit: true}

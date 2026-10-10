@@ -16,10 +16,12 @@ dependencies = [
   "numpy>=1.26",
   "typer>=0.12",
   "indic-transliteration>=2.3",
+  "jiwer>=3.0",
 ]
 
 [project.optional-dependencies]
-asr = ["faster-whisper>=1.0", "silero-vad>=5.1", "soundfile>=0.12", "jiwer>=3.0"]
+asr = ["faster-whisper>=1.0", "silero-vad>=5.1", "soundfile>=0.12", "soxr>=0.3"]
+asr-mlx = ["mlx-whisper>=0.4; sys_platform == 'darwin'", "soundfile>=0.12", "soxr>=0.3"]
 llm = ["torch>=2.3", "transformers>=4.44", "peft>=0.12", "trl>=0.10", "datasets>=2.20", "bitsandbytes>=0.43; platform_system == 'Linux'"]
 rag = ["faiss-cpu>=1.8", "FlagEmbedding>=1.2"]
 tts = ["parler-tts @ git+https://github.com/huggingface/parler-tts.git"]
@@ -58,7 +60,7 @@ mypy_path = "src"
 packages = ["codemix"]
 
 [[tool.mypy.overrides]]
-module = ["indic_transliteration.*"]
+module = ["indic_transliteration.*", "faster_whisper.*", "soundfile.*", "soxr.*", "jiwer.*", "mlx_whisper.*"]
 ignore_missing_imports = true
 
 # One-way layering (plan.md §2.5). Higher layers may import lower ones, never the reverse.
@@ -71,7 +73,7 @@ type = "layers"
 layers = [
   "codemix.cli",
   "codemix.apps",
-  "codemix.evals | codemix.ops | codemix.training",
+  "codemix.evals | codemix.ops | codemix.training | codemix.data",
   "codemix.services | codemix.synth",
   "codemix.components",
   "codemix.config",

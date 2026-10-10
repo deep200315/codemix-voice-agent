@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from codemix.config.loader import ConfigError, load_pipeline_config, load_scenario
-from codemix.config.stages import WhisperASRConfig
+from codemix.config.stages import MlxWhisperASRConfig
 from codemix.domain.enums import Action
 
 
@@ -15,7 +15,7 @@ def test_shipped_configs_load(repo_root: Path, name: str) -> None:
 
 def test_improved_uses_lora_whisper(repo_root: Path) -> None:
     cfg = load_pipeline_config(repo_root / "configs" / "improved.yaml")
-    assert isinstance(cfg.asr, WhisperASRConfig)
+    assert isinstance(cfg.asr, MlxWhisperASRConfig)
     assert cfg.asr.adapter is not None
 
 

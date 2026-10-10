@@ -2,12 +2,12 @@ PYTHON ?= $(shell command -v python3.11 || command -v python3.12 || command -v p
 VENV   := .venv
 BIN    := $(VENV)/bin
 
-.PHONY: setup test lint fmt validate data train-asr train-llm eval demo drift promote
+.PHONY: setup test lint fmt validate eval-asr data data-mucs train-asr train-llm eval demo drift promote
 
 setup:
 	$(PYTHON) -m venv $(VENV)
 	$(BIN)/pip install -q -U pip
-	$(BIN)/pip install -q -e '.[dev]'
+	$(BIN)/pip install -q -e '.[dev,asr,asr-mlx]'
 
 test:
 	$(BIN)/pytest
@@ -29,10 +29,21 @@ validate:
 	$(BIN)/codemix validate-scenario collections
 
 # Placeholders, implemented by later tasks in plan.md §11.
-data:      ; @echo "not implemented yet (Task 3)"; exit 1
+data: data-mucs
+
+data-mucs:
+	mkdir -p data/raw/mucs
+	cd data/raw/mucs && curl -fL -C - --retry 5 -o Hindi-English_test.tar.gz \
+		https://www.openslr.org/resources/104/Hindi-English_test.tar.gz && tar -xzf Hindi-English_test.tar.gz
+	$(BIN)/codemix prep-mucs data/raw/mucs/test
 train-asr: ; @echo "not implemented yet (Task 10)"; exit 1
 train-llm: ; @echo "not implemented yet (Task 11)"; exit 1
-eval:      ; @echo "not implemented yet (Tasks 3, 6, 9, 11, 14)"; exit 1
+eval:      ; @echo "full eval not implemented yet (Tasks 6, 9, 11, 14); use eval-asr"; exit 1
+
+MANIFEST ?= data/manifests/mucs_hi-en_test.jsonl
+CONFIG   ?= configs/baseline.yaml
+eval-asr:
+	$(BIN)/codemix eval-asr $(MANIFEST) --config $(CONFIG) $(if $(LIMIT),--limit $(LIMIT))
 demo:      ; @echo "not implemented yet (Task 12)"; exit 1
 drift:     ; @echo "not implemented yet (Task 17)"; exit 1
 promote:   ; @echo "not implemented yet (Task 16)"; exit 1

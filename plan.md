@@ -122,7 +122,7 @@ Every stage has a baseline and an improved implementation. Configs pick one by `
 | Stage | Baseline | Improved | Why |
 |---|---|---|---|
 | VAD | Silero VAD, 500 ms silence | Tuned threshold + 300 ms silence | Endpointing is the largest hidden latency cost |
-| ASR | `openai/whisper-small` | + LoRA on code-mixed data, served with `faster-whisper` (CTranslate2, int8) | Small enough for T4 training and CPU inference |
+| ASR | Whisper-small, `language: hi` pinned | + LoRA on code-mixed data; served with MLX on Apple Silicon (`mlx_whisper`) or `faster-whisper` (CTranslate2, int8) on CPU/CUDA | Small enough for T4 training; MLX is ~2.5× faster than CPU CTranslate2 on M-series Macs |
 | Normalizer | none | Unicode NFC, lowercase Latin, number/currency normalization, optional Devanagari↔Latin canonical form **for scoring only** | Makes WER honest (Review Focus #1) |
 | LLM | Qwen2.5-3B-Instruct + system prompt | + QLoRA on synthetic scenario dialogues, JSON-constrained output | Domain tone + reliable schema |
 | RAG | none | BGE-M3 embeddings (multilingual) + FAISS, chunked KB per scenario | Grounded, citable answers |
@@ -394,7 +394,7 @@ codemix-voice-agent/
 │   │   ├── factory.py            # kind → class registry; build_vad/asr/llm/tts/retriever(cfg)
 │   │   ├── stubs/                # deterministic stages for tests + CI
 │   │   ├── vad/silero.py
-│   │   ├── asr/whisper.py  asr/lid.py
+│   │   ├── asr/common.py  asr/whisper.py  asr/mlx_whisper.py  asr/lid.py
 │   │   ├── llm/prompt_builder.py  llm/reply_parser.py  llm/qwen.py  llm/remote.py
 │   │   ├── rag/chunker.py  rag/embedder.py  rag/index_builder.py  rag/faiss_retriever.py
 │   │   └── tts/styles.py  tts/parler.py  tts/emotion_styles.yaml
@@ -404,6 +404,7 @@ codemix-voice-agent/
 │   │   ├── guard/                # checks/{threat,legal_claim,pii_echo,off_policy}.py, guard.py
 │   │   └── pipeline/             # tracer.py (cold/warm), pipeline.py, canary.py
 │   ├── synth/                    # templates.py, generator.py, gates/{schema,language_mix,pii,policy,dedup}.py, gate.py, split.py
+│   ├── data/                     # kaldi.py, tagging.py, manifest.py, mucs.py (download + manifest builders)
 │   ├── training/                 # common.py (checkpoints, MLflow), asr_lora.py, llm_qlora.py, router_train.py
 │   ├── evals/
 │   │   ├── metrics/              # wer.py, retrieval.py, dialogue.py, latency.py (pure functions)
@@ -450,8 +451,8 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 - [x] Tests pass → commit
 
 ### Task 3: Baseline ASR + ASR eval
-**Files:** `components/asr/whisper.py`, `evals/metrics/wer.py`, `evals/stage/asr.py`, `domain/evals.py` (`AsrManifestRow`), `tests/evals/test_asr_eval.py`
-**Consumes:** `normalize`. **Produces:** `WhisperASR(cfg: WhisperASRConfig)`, `wer(refs, hyps) -> float`, `evaluate_asr(asr, manifest_path) -> AsrReport`
+**Files:** `components/asr/{common,whisper,mlx_whisper}.py`, `audio/io.py`, `evals/metrics/wer.py`, `evals/stage/asr.py`, `evals/report.py`, `domain/asr_eval.py`, `data/{kaldi,tagging,manifest,mucs}.py`, `tests/{evals,data,audio,components/asr}/`
+**Consumes:** `normalize`, `script_mix`. **Produces:** `WhisperASR(cfg)`, `MlxWhisperASR(cfg)`, `wer(refs, hyps) -> float`, `evaluate_asr(asr, manifest_path, ...) -> AsrReport`, `build_mucs_manifest(split_dir, out)`, CLI `codemix prep-mucs` / `codemix eval-asr`
 - [ ] Failing test: `evaluate_asr` on a 3-row fixture manifest with the stub ASR returns exact WER 0.25 (hand-computed)
 - [ ] Implement; add a data download script for MUCS/IndicVoices test splits + your recorded set
 - [ ] Run the baseline and save to `results/` (WER by slice) → commit

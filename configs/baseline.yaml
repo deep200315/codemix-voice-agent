@@ -2,7 +2,10 @@
 name: baseline
 scenario: collections
 vad: {kind: silero, threshold: 0.5, min_silence_ms: 500}
-asr: {kind: whisper, model: openai/whisper-small}
+# MLX on Apple Silicon; use {kind: whisper, model: small} (faster-whisper) on CPU/CUDA.
+# language is pinned until the language router (Task 13) picks it per call: with
+# auto language ID Whisper often labels Hindi as Urdu and writes Urdu script.
+asr: {kind: mlx_whisper, model: mlx-community/whisper-small-mlx, language: hi}
 llm:
   small: {kind: qwen, model: Qwen/Qwen2.5-3B-Instruct}
 retriever: {kind: none}
