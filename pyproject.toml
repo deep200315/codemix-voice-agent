@@ -15,6 +15,7 @@ dependencies = [
   "pyyaml>=6.0",
   "numpy>=1.26",
   "typer>=0.12",
+  "indic-transliteration>=2.3",
 ]
 
 [project.optional-dependencies]
@@ -46,6 +47,8 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# Devanagari/Telugu text is the point of this project, not a homoglyph attack.
+ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.mypy]
 python_version = "3.11"
@@ -53,6 +56,10 @@ strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
 packages = ["codemix"]
+
+[[tool.mypy.overrides]]
+module = ["indic_transliteration.*"]
+ignore_missing_imports = true
 
 # One-way layering (plan.md §2.5). Higher layers may import lower ones, never the reverse.
 [tool.importlinter]

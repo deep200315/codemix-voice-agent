@@ -437,17 +437,17 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 ### Task 1: Project skeleton + core contracts
 **Files:** `pyproject.toml`, `Makefile`, `domain/*`, `interfaces/*`, `config/*`, `components/stubs/*`, `components/factory.py`, `configs/{baseline,improved}.yaml`, `scenarios/collections/config.yaml`, `tests/{domain,config,components}/`
 **Produces:** Pydantic models `Transcript`, `AgentReply`, `Turn`, `Chunk`, `SessionState`, `TurnFeatures`, `RouteDecision`, `Violation`, `Trace`, `EvalCase`; enums `Emotion`, `Action`, `Route`, `Lang`; the `VAD`/`ASR`/`LLM`/`TTS`/`Retriever`/`Embedder`/`Judge` Protocols; `AppSettings`, `PipelineConfig`, `ScenarioConfig`, `load_pipeline_config(path)`; `build_*(cfg)` factories with stub stages
-- [ ] Write tests: `AgentReply.from_json('{"text":"..","emotion":"empathetic","action":"continue","citations":[]}')` round-trips and rejects an unknown emotion; models are frozen; `Transcript.confidence` is bounded to [0, 1]; both YAML configs load and an unknown `kind` is rejected; `CODEMIX_` env vars override settings; stub configs build objects that satisfy each Protocol
-- [ ] Verify they fail → implement → `make test` passes
-- [ ] `make setup` creates the venv and installs `-e .[dev]`
-- [ ] Commit
+- [x] Write tests: `AgentReply.from_json('{"text":"..","emotion":"empathetic","action":"continue","citations":[]}')` round-trips and rejects an unknown emotion; models are frozen; `Transcript.confidence` is bounded to [0, 1]; both YAML configs load and an unknown `kind` is rejected; `CODEMIX_` env vars override settings; stub configs build objects that satisfy each Protocol
+- [x] Verify they fail → implement → `make test` passes
+- [x] `make setup` creates the venv and installs `-e .[dev]`
+- [x] Commit
 
 ### Task 2: Code-mixed normalizer (Review Focus #1)
 **Files:** `text/unicode.py`, `text/numbers.py`, `text/transliterate.py`, `text/normalize.py`, `text/script.py`, `tests/text/`
 **Produces:** `normalize(text: str, *, for_scoring: bool = False) -> str`, `script_mix(text) -> dict[Script, float]`
-- [ ] Failing tests: `"Kal  ₹500 de dunga"` → `"kal 500 rupees de dunga"`; NFC on Devanagari composed and decomposed forms gives the same output; `for_scoring=True` maps `"कल"` and `"kal"` to the same token; each helper module has its own test file
-- [ ] Implement (NFC, Latin lowercase, whitespace, currency/number rules, scoring-only transliteration via `indic-transliteration`)
-- [ ] Tests pass → commit
+- [x] Failing tests: `"Kal  ₹500 de dunga"` → `"kal 500 rupees de dunga"`; NFC on Devanagari composed and decomposed forms gives the same output; `for_scoring=True` maps `"कल"` and `"kal"` to the same token; each helper module has its own test file
+- [x] Implement (NFC, Latin lowercase, whitespace, currency/number rules, scoring-only transliteration via `indic-transliteration`)
+- [x] Tests pass → commit
 
 ### Task 3: Baseline ASR + ASR eval
 **Files:** `components/asr/whisper.py`, `evals/metrics/wer.py`, `evals/stage/asr.py`, `domain/evals.py` (`AsrManifestRow`), `tests/evals/test_asr_eval.py`
