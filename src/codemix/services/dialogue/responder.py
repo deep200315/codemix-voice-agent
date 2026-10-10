@@ -1,0 +1,50 @@
+"""The seam where a reply gets produced once safety rules let the turn through.
+
+`DialogueManager` calls a `Responder`; the default retrieves context and asks one LLM.
+Task 13's turn router plugs in as another `Responder` (small / large / clarify / cascade).
+"""
+
+from dataclasses import dataclass
+from typing import Protocol, runtime_checkable
+
+from codemix.domain.dialogue import SessionState
+from codemix.domain.enums import StageName
+from codemix.domain.reply import AgentReply
+from codemix.domain.transcript import Transcript
+from codemix.interfaces.llm import LLM
+from codemix.interfaces.retriever import Retriever
+from codemix.services.dialogue.signals import TurnSignals
+from codemix.services.dialogue.timing import StageTimer
+
+
+@dataclass(frozen=True)
+class TurnInput:
+    """Everything known about the caller turn being answered."""
+
+    state: SessionState  # already includes the caller turn
+    transcript: Transcript
+    signals: TurnSignals
+
+
+@runtime_checkable
+class Responder(Protocol):
+    def respond(self, turn: TurnInput, timer: StageTimer) -> AgentReply: ...
+
+
+class RagLLMResponder:
+    """Retrieve top-k chunks for the caller text, then ask a single LLM."""
+
+    def __init__(self, llm: LLM, retriever: Retriever, *, k: int = 4) -> None:
+        self.llm = llm
+        self.retriever = retriever
+        self.k = k
+
+    def respond(self, turn: TurnInput, timer: StageTimer) -> AgentReply:
+        with timer(StageName.RAG) as span:
+            chunks = self.retriever.search(turn.transcript.text, k=self.k)
+            span.set("n_chunks", len(chunks))
+        with timer(StageName.LLM) as span:
+            reply = self.llm.reply(turn.state.turns, chunks)
+            span.set("emotion", str(reply.emotion))
+            span.set("action", str(reply.action))
+        return reply

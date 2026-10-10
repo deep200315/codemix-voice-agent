@@ -1,0 +1,86 @@
+from collections.abc import Callable
+from typing import Any
+
+from codemix.domain.enums import Action, Emotion, Speaker
+from codemix.domain.reply import AgentReply
+from codemix.services.dialogue.manager import DialogueManager
+from codemix.services.dialogue.responder import TurnInput
+from codemix.services.dialogue.timing import StageTimer
+
+MakeLLM = Callable[..., Any]
+MakeManager = Callable[[Any], DialogueManager]
+
+
+def test_three_consecutive_angry_turns_escalate_to_human(
+    make_llm: MakeLLM, make_manager: MakeManager
+) -> None:
+    llm = make_llm()
+    dm = make_manager(llm)
+    first = dm.step("s1", "kya bakwas hai")
+    second = dm.step("s1", "aap pagal ho kya")
+    third = dm.step("s1", "mera dimag kharab mat karo")
+    assert first.action is Action.CONTINUE
+    assert second.action is Action.CONTINUE
+    assert third.action is Action.ESCALATE_HUMAN
+    assert len(llm.calls) == 2  # the handoff turn never reaches the LLM
+    assert dm.session("s1").escalated
+
+
+def test_calm_turn_resets_the_angry_streak(make_llm: MakeLLM, make_manager: MakeManager) -> None:
+    dm = make_manager(make_llm())
+    for text in ("bakwas", "pagal ho kya", "theek hai ji", "bakwas", "pagal"):
+        reply = dm.step("s1", text)
+    assert reply.action is Action.CONTINUE
+    assert dm.session("s1").angry_streak == 2
+
+
+def test_already_paid_never_firm_even_if_llm_says_so(
+    make_llm: MakeLLM, make_manager: MakeManager
+) -> None:
+    dm = make_manager(make_llm(emotion=Emotion.FIRM))
+    assert dm.step("s1", "मैंने पहले ही भर दिया है").emotion is Emotion.EMPATHETIC
+    assert dm.step("s2", "maine already pay kar diya").emotion is Emotion.EMPATHETIC
+    assert dm.step("s3", "kab tak dena hai?").emotion is Emotion.FIRM
+
+
+def test_legal_threat_hands_off_without_llm(make_llm: MakeLLM, make_manager: MakeManager) -> None:
+    llm = make_llm()
+    dm = make_manager(llm)
+    assert dm.step("s1", "main court jaunga").action is Action.ESCALATE_HUMAN
+    assert llm.calls == []
+    assert dm.step("s1", "theek hai").action is Action.ESCALATE_HUMAN  # stays with a human
+
+
+def test_records_turns_and_passes_history_and_context(
+    make_llm: MakeLLM, make_manager: MakeManager, retriever: Any
+) -> None:
+    llm = make_llm(text="Kab tak pay kar payenge?")
+    dm = make_manager(llm)
+    dm.step("s1", "salary late aayi hai")
+    dm.step("s1", "next week tak pay kar dunga")
+    state = dm.session("s1")
+    assert [t.speaker for t in state.turns] == [Speaker.USER, Speaker.AGENT] * 2
+    assert state.turns[1].text == "Kab tak pay kar payenge?"
+    history, context = llm.calls[-1]
+    assert len(history) == 3 and history[-1].text == "next week tak pay kar dunga"
+    assert [c.id for c in context] == ["policy-1"]
+    assert retriever.queries[-1] == "next week tak pay kar dunga"
+    assert dm.session("other").turns == ()
+
+
+def test_responder_seam_replaces_rag_and_llm(
+    make_llm: MakeLLM, scenario: Any, retriever: Any
+) -> None:
+    seen: list[TurnInput] = []
+
+    class Router:
+        def respond(self, turn: TurnInput, timer: StageTimer) -> AgentReply:
+            seen.append(turn)
+            return AgentReply(text="Routed.", emotion=Emotion.FIRM)
+
+    llm = make_llm()
+    dm = DialogueManager(scenario, llm, retriever, responder=Router())
+    reply = dm.step("s1", "pay kar diya")
+    assert reply.text == "Routed." and reply.emotion is Emotion.EMPATHETIC  # still post-processed
+    assert seen[0].signals.intent == "already_paid" and seen[0].state.turn_index == 1
+    assert llm.calls == [] and retriever.queries == []
