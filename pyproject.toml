@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codemix-voice-agent"
+version = "0.1.0"
+description = "Open-source voice agent for code-mixed Indian speech (Hinglish / Tenglish)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.3",
+  "pyyaml>=6.0",
+  "numpy>=1.26",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+asr = ["faster-whisper>=1.0", "silero-vad>=5.1", "soundfile>=0.12", "jiwer>=3.0"]
+llm = ["torch>=2.3", "transformers>=4.44", "peft>=0.12", "trl>=0.10", "datasets>=2.20", "bitsandbytes>=0.43; platform_system == 'Linux'"]
+rag = ["faiss-cpu>=1.8", "FlagEmbedding>=1.2"]
+tts = ["parler-tts @ git+https://github.com/huggingface/parler-tts.git"]
+ops = ["opentelemetry-sdk>=1.26", "opentelemetry-exporter-otlp>=1.26", "prometheus-client>=0.20", "mlflow>=2.15", "argilla>=2.0"]
+serve = ["fastapi>=0.112", "uvicorn[standard]>=0.30", "gradio>=4.40"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6", "mypy>=1.11", "types-PyYAML", "import-linter>=2.0"]
+
+[project.scripts]
+codemix = "codemix.cli:app"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codemix"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+packages = ["codemix"]
+
+# One-way layering (plan.md §2.5). Higher layers may import lower ones, never the reverse.
+[tool.importlinter]
+root_package = "codemix"
+
+[[tool.importlinter.contracts]]
+name = "Layered architecture"
+type = "layers"
+layers = [
+  "codemix.cli",
+  "codemix.apps",
+  "codemix.evals | codemix.ops | codemix.training",
+  "codemix.services | codemix.synth",
+  "codemix.components",
+  "codemix.config",
+  "codemix.interfaces",
+  "codemix.text | codemix.audio",
+  "codemix.domain",
+]

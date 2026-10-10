@@ -1,0 +1,10 @@
+# Off-the-shelf stages (plan.md §2.2, "Baseline" column).
+name: baseline
+scenario: collections
+vad: {kind: silero, threshold: 0.5, min_silence_ms: 500}
+asr: {kind: whisper, model: openai/whisper-small}
+llm:
+  small: {kind: qwen, model: Qwen/Qwen2.5-3B-Instruct}
+retriever: {kind: none}
+tts: {kind: parler, model: ai4bharat/indic-parler-tts}
+routing: {kind: always_small}

@@ -1,0 +1,16 @@
+# Fine-tuned / improved stages (plan.md §2.2, "Improved" column).
+# Adapters are registry refs (plan.md §8.2), filled in by Tasks 10, 11 and 16.
+name: improved
+scenario: collections
+vad: {kind: silero, threshold: 0.6, min_silence_ms: 300}
+asr: {kind: whisper, model: openai/whisper-small, adapter: "models:/asr-hi-en/production"}
+llm:
+  small: {kind: qwen, model: Qwen/Qwen2.5-3B-Instruct, adapter: "models:/llm-collections/production", load_in_4bit: true}
+  large: {kind: qwen, model: Qwen/Qwen2.5-7B-Instruct, load_in_4bit: true}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, index_dir: data/indexes, k: 4}
+tts: {kind: parler, model: ai4bharat/indic-parler-tts, styles_path: src/codemix/components/tts/emotion_styles.yaml}
+routing:
+  kind: rules
+  asr_confidence_tau: 0.5
+  max_large_ratio: 0.3
+  latency_budget_ms: 1500
