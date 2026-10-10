@@ -137,6 +137,10 @@ class ParlerTTSConfig(ConfigModel):
     model: str = "ai4bharat/indic-parler-tts"
     styles_path: Path | None = Field(default=None, description="None = fixed baseline description")
     sample_rate: int = Field(default=44_100, gt=0)
+    device: Literal["auto", "mps", "cuda", "cpu"] = "auto"
+    max_chars_per_chunk: int = Field(default=200, ge=20, description="Parler degrades on long text")
+    chunk_silence_ms: int = Field(default=150, ge=0)
+    seed: int | None = Field(default=0, description="None = nondeterministic sampling")
 
 
 TTSConfig = Annotated[StubTTSConfig | ParlerTTSConfig, Field(discriminator="kind")]
