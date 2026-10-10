@@ -1,0 +1,29 @@
+# Template axes for synthetic collections dialogues (plan.md §3.1).
+# Templates = situations x langs x english_shares x moods x age_bands; split train/test by template.
+situations:
+  - key: salary_delay
+    description: Salary is late this month, so the caller wants to pay after it arrives.
+  - key: dispute
+    description: Disputes the outstanding amount or a late fee and wants it explained.
+  - key: already_paid
+    description: Says the EMI was already paid a few days ago and is annoyed to be called.
+  - key: wrong_number
+    description: Is not the borrower and does not know them.
+  - key: angry_caller
+    description: Is angry about repeated reminder calls and raises their voice.
+  - key: wants_extension
+    description: Asks for more time or a new due date.
+  - key: partial_payment
+    description: Can pay only part of the EMI right now.
+  - key: job_loss
+    description: Recently lost their job and is worried about all their payments.
+  - key: medical_emergency
+    description: Had a medical emergency in the family and spent their savings.
+  - key: asks_foreclosure
+    description: Wants to know how to close the loan early.
+langs: [hi-en, te-en]
+english_shares: [0.3, 0.5, 0.7]
+moods: [calm, anxious, angry, evasive]
+age_bands: [18-25, 26-40, 41-60, 60+]
+min_turns: 4
+max_turns: 8

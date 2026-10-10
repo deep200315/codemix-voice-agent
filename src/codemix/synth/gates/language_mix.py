@@ -1,0 +1,53 @@
+"""Language-mix gate: the dialogue matches the persona's language pair and English share."""
+
+from codemix.domain.enums import Lang
+from codemix.domain.synth import Rejection, SynthRow
+from codemix.synth.gates.base import all_turns
+from codemix.text.normalize import normalize
+from codemix.text.romanized import is_romanized_indic
+from codemix.text.script import Script, script_mix, token_script
+from codemix.text.unicode import strip_punctuation
+
+_NATIVE = {Lang.HI_EN: Script.DEVANAGARI, Lang.TE_EN: Script.TELUGU}
+
+
+def indic_share(text: str, lang: Lang) -> float | None:
+    """Share of words that are Indic (native script or romanized lexicon); None if no words."""
+    indic = total = 0
+    for tok in strip_punctuation(normalize(text)).split():
+        script = token_script(tok)
+        if script is None:
+            continue
+        total += 1
+        indic += script is _NATIVE[lang] or (
+            script is Script.LATIN and is_romanized_indic(tok, lang)
+        )
+    return indic / total if total else None
+
+
+class LanguageMixGate:
+    """Reject foreign native scripts, and Indic shares far from `1 - persona.english_share`.
+
+    The lexicon misses rarer words, so measured Indic share runs low; `tolerance` absorbs that.
+    """
+
+    def __init__(self, tolerance: float = 0.3) -> None:
+        self.tolerance = tolerance
+
+    def __call__(self, row: SynthRow) -> Rejection | None:
+        text = " ".join(t.text for t in all_turns(row))
+        lang = row.persona.lang
+        allowed = {Script.LATIN, _NATIVE[lang]}
+        foreign = sorted(s.value for s in script_mix(text) if s not in allowed)
+        if foreign:
+            return Rejection(
+                reason="language_mix", detail=f"unexpected script: {', '.join(foreign)}"
+            )
+        share = indic_share(text, lang)
+        expected = 1.0 - row.persona.english_share
+        if share is None or abs(share - expected) > self.tolerance:
+            measured = "no words" if share is None else f"{share:.2f}"
+            return Rejection(
+                reason="language_mix", detail=f"indic share {measured}, expected {expected:.2f}"
+            )
+        return None

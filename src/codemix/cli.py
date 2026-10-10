@@ -266,5 +266,36 @@ def dashboard(
     server.serve_forever()
 
 
+@app.command("synth-gate")
+def synth_gate(
+    rows_path: Path,
+    scenario: str = typer.Option("collections", help="Scenario pack name"),
+    out_dir: Path = Path("data/synth"),
+    scenarios_dir: Path = Path("scenarios"),
+    test_frac: float = 0.15,
+    seed: int = 0,
+) -> None:
+    """Quality-gate a synthetic JSONL file and split the kept rows by template."""
+    from codemix.synth.gate import gate
+    from codemix.synth.jsonl import read_jsonl, write_jsonl
+    from codemix.synth.split import split_by_template
+
+    try:
+        cfg = load_scenario(scenario, scenarios_dir)
+    except ConfigError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1) from e
+    result = gate(read_jsonl(rows_path, scenario=scenario), cfg)
+    train, test = split_by_template(result.kept, test_frac=test_frac, seed=seed)
+    write_jsonl(train, out_dir / "train.jsonl")
+    write_jsonl(test, out_dir / "test.jsonl")
+    rejected = out_dir / "rejected.jsonl"
+    rejected.write_text("".join(r.model_dump_json() + "\n" for r in result.rejected), "utf-8")
+    stats = result.stats.model_dump_json(indent=2)
+    (out_dir / "gate_stats.json").write_text(stats + "\n", encoding="utf-8")
+    typer.echo(stats)
+    typer.echo(f"train {len(train)} / test {len(test)} rows -> {out_dir}")
+
+
 if __name__ == "__main__":
     app()
