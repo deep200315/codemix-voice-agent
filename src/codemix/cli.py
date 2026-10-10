@@ -1,11 +1,15 @@
 """`codemix` command-line entry point. Later tasks add eval / drift / promote commands."""
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import typer
 
 from codemix.config.loader import ConfigError, load_pipeline_config, load_scenario
 from codemix.config.settings import get_settings
+
+if TYPE_CHECKING:
+    from codemix.domain.asr_eval import AsrReport
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -79,15 +83,27 @@ def eval_asr(
         resume=resume,
         on_progress=on_progress,
     )
-    out = write_result(report, run_name, results_dir)
-    typer.echo(report.overall.model_dump_json(indent=2))
-    for tag, m in report.slices.items():
-        e = m.errors
-        typer.echo(
-            f"{tag:>12}: WER {m.wer:.3f}  scoring-WER {m.wer_scoring:.3f}  "
-            f"S/D/I {e.substitutions}/{e.deletions}/{e.insertions}  n={m.n_utterances}"
-        )
-    typer.echo(f"RTF {report.rtf:.3f}  ->  {out}")
+    write_result(report, run_name, results_dir, raw=True)
+    _write_asr_summary(report, run_name, results_dir)
+
+
+def _write_asr_summary(report: "AsrReport", name: str, results_dir: Path) -> None:
+    from codemix.evals.report import write_markdown, write_result
+    from codemix.evals.stage.asr_summary import summarize_report, to_markdown
+
+    summary = summarize_report(report)
+    write_result(summary, name, results_dir, day=report.created_at.date())
+    md = write_markdown(to_markdown(summary), name, results_dir, day=report.created_at.date())
+    typer.echo(md.read_text(encoding="utf-8"))
+
+
+@app.command("asr-summary")
+def asr_summary(report_path: Path) -> None:
+    """Re-derive the committable summary + markdown from a raw ASR report."""
+    from codemix.domain.asr_eval import AsrReport
+
+    report = AsrReport.model_validate_json(report_path.read_text(encoding="utf-8"))
+    _write_asr_summary(report, report_path.stem, get_settings().results_dir)
 
 
 @app.command("dashboard")

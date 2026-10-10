@@ -108,3 +108,19 @@ class AsrReport(DomainModel):
     def rtf(self) -> float:
         """Real-time factor: decode time / audio time (lower is faster)."""
         return self.decode_s / self.overall.audio_s if self.overall.audio_s else 0.0
+
+
+class AsrReportSummary(DomainModel):
+    """Committable digest of an AsrReport: metrics only, no transcripts."""
+
+    config_name: str
+    model: str
+    manifest: str
+    created_at: datetime
+    rtf: float
+    overall: AsrSliceMetrics
+    slices: dict[str, AsrSliceMetrics]
+    looping_clips: int = Field(description="Clips that insert more words than the reference")
+    loop_insertion_share: float = Field(description="Share of WER from looping clips' insertions")
+    wer_without_loops: float
+    wer_scoring_without_loops: float

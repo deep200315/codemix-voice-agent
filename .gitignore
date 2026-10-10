@@ -10,3 +10,5 @@ data/
 models/
 mlruns/
 results/**/*.wav
+results/live/
+results/*/raw/

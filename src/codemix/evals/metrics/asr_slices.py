@@ -25,3 +25,11 @@ def aggregate(utts: Sequence[AsrUtterance]) -> AsrSliceMetrics:
 def by_tag(utts: Sequence[AsrUtterance]) -> dict[str, AsrSliceMetrics]:
     tags = sorted({t for u in utts for t in u.tags})
     return {t: aggregate([u for u in utts if t in u.tags]) for t in tags}
+
+
+def split_loops(
+    utts: Sequence[AsrUtterance],
+) -> tuple[list[AsrUtterance], list[AsrUtterance]]:
+    """(looping, rest): a clip 'loops' when it inserts more words than the reference has."""
+    looping = [u for u in utts if u.words.insertions > u.words.ref_words]
+    return looping, [u for u in utts if u.words.insertions <= u.words.ref_words]
