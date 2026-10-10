@@ -1,0 +1,46 @@
+"""Small lexicons of high-frequency romanized Hindi and Telugu words.
+
+Script detection alone can't tell "kal payment karunga" from English: both are Latin script.
+These lists cover function words and common verbs, enough to estimate a language-mix ratio.
+Words that are also common English ("to", "the", "me", "hi", "is") are left out on purpose.
+"""
+
+from codemix.domain.enums import Lang
+
+_HINDI = """
+aa aaj aap aapka aapke aapki aapko aayi aayega aayegi aaya abhi accha acha agar agla agle
+agli aur baad baar bahut bata batana batao bataiye baat baki bas bhai bhi bilkul bol bola
+bolo bol rahi rahe raha chahiye chahta chahti chalo chinta dekh dekhiye dena denge deni
+dete deti dijiye din diya diye dobara dunga doonga dungi ek fir ghar gaya gayi hafte
+hafta haan hai hain ham hamara hamare hamari hoga hogi hona hoon hota hoti hua hui hum
+humein jaldi jab jayega jayegi jaise jo jaroor zaroor ji jitna kab kabhi kaha kahan kaise
+kal kam kar kara karna karne karo karta karte karti karunga karungi karenge karega karegi
+kardo kar diya kariye kijiye kitna kitne kuch kya kyun kyunki lagta le lekar lena lenge
+lete leti lijiye maaf madad magar mahina mahine mai main maine mera mere meri mujhe
+muje na nahi nahin naukri paas paisa paise paayenge pakka par pata pehle phir pichle poora
+pura raha rahe rahi sakta sakte sakti sab sabhi sahi samajh samjha samjhe saath se shukriya
+subah tab tak theek thik thoda thodi tha thi toh tum tumhara unka unke usko uska vaise
+wala wale wali warna woh yaha yahan yeh ye zara dhanyavaad dhanyawad namaste bahot koi
+mushkil pareshani pareshan chukka chuka kiya kiye ho gaya rakh rakhiye bhej bhejo bhejna
+denge kaun kisi
+"""
+
+_TELUGU = """
+andi anni annaru avunu ayindi ayyindi baagundi bagundi cheppandi cheppanu cheptanu chesanu
+chestanu chestaru cheyandi cheyali chala chaala ela emi enduku enti eppudu ekkada garu
+ichanu ippudu istanu isthanu ivvandi ivvali kaadu kadu kani kattali kattanu kattesanu ledu
+leru maa meeku meeru mee memu mana manchidi naaku naa nenu nijamga oka okka pampandi
+parledu raaledu rademo repu sare sari telusu tappakunda undi unnanu unnaru vachindi
+vachestundi vaaram vadu vastundi vellandi inka inkaa koncham kontha emaina dabbulu jeetham
+avvaledu avtundi kudaradu ante ga gaaru aithe ayithe
+"""
+
+_LEXICONS: dict[Lang, frozenset[str]] = {
+    Lang.HI_EN: frozenset(_HINDI.split()),
+    Lang.TE_EN: frozenset(_TELUGU.split()),
+}
+
+
+def is_romanized_indic(token: str, lang: Lang) -> bool:
+    """True if `token` (any case) is a known romanized word of the Indic side of `lang`."""
+    return token.lower() in _LEXICONS[lang]
