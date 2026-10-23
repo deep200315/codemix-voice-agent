@@ -312,6 +312,23 @@ def _gate_and_split(
     typer.echo(stats)
     typer.echo(f"train {len(train)} / test {len(test)} rows -> {out_dir}")
 
+    from codemix.evals.report import write_markdown
+    from codemix.evals.report import write_result as write_report
+    from codemix.synth.stats import dataset_stats, file_sha256, to_markdown
+
+    manifest = dataset_stats(train, test, rejected=len(result.rejected)).model_copy(
+        update={
+            "files": {
+                p.name: file_sha256(p) for p in (out_dir / "train.jsonl", out_dir / "test.jsonl")
+            }
+        }
+    )
+    (out_dir / "manifest.json").write_text(manifest.model_dump_json(indent=2) + "\n", "utf-8")
+    results_dir = get_settings().results_dir
+    write_report(manifest, f"synth_{cfg.name}", results_dir)
+    md = write_markdown(to_markdown(manifest), f"synth_{cfg.name}", results_dir)
+    typer.echo(md.read_text(encoding="utf-8"))
+
 
 @app.command("synth-export")
 def synth_export(

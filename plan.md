@@ -462,43 +462,43 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 ### Task 4: Synthetic dialogue generator + quality gate (Review Focus #2)
 **Files:** `synth/templates.py`, `synth/generator.py`, `synth/gates/{schema,language_mix,pii,policy,dedup}.py`, `synth/gate.py`, `synth/split.py`, `tests/synth/`
 **Consumes:** `text/pii.py`, `text/script.py`, `AgentReply`. **Produces:** `generate(scenario: str, n: int) -> Path` (JSONL of `SynthRow` models), `gate(rows) -> GateResult(kept, rejected)`, `split_by_template(rows, test_frac=0.15)`
-- [ ] Failing tests: a row with a 10-digit phone number is rejected (`reason="pii"`); bad JSON is rejected (`reason="schema"`); the train and test sets from `split_by_template` share zero `template_id`s; each gate is tested in isolation
-- [ ] Implement each gate as a `Gate` callable `(row) -> Rejection | None`; `gate.py` only composes them
-- [ ] Generate ≈3k collections dialogues; log the rejection rate per gate
-- [ ] Commit (data stays out of git; manifest + stats in `results/`)
+- [x] Failing tests: a row with a 10-digit phone number is rejected (`reason="pii"`); bad JSON is rejected (`reason="schema"`); the train and test sets from `split_by_template` share zero `template_id`s; each gate is tested in isolation
+- [x] Implement each gate as a `Gate` callable `(row) -> Rejection | None`; `gate.py` only composes them
+- [x] Generate ≈3k collections dialogues; log the rejection rate per gate (960 dialogues → 2,529 gated rows, 0.2% rejected; `results/2026-10-23/synth_collections.md`)
+- [x] Commit (data stays out of git; manifest + stats in `results/`)
 
 ### Task 5: LLM wrapper with structured output (Review Focus #3)
 **Files:** `components/llm/prompt_builder.py`, `components/llm/reply_parser.py`, `components/llm/qwen.py`, `components/llm/remote.py`, `tests/components/llm/`
 **Produces:** `QwenLLM(cfg).reply(history, context) -> AgentReply`, `RemoteLLM(cfg)` (large route), `build_prompt(scenario, history, context) -> list[Message]`, `parse_reply(raw: str) -> AgentReply`
-- [ ] Failing tests: `parse_reply` recovers from a trailing prose + JSON block, and falls back to `Emotion.NEUTRAL` / `Action.CONTINUE` on garbage without raising
-- [ ] Implement with `AgentReply.model_json_schema()` as the constrained-decoding schema + the fallback parser
-- [ ] Commit
+- [x] Failing tests: `parse_reply` recovers from a trailing prose + JSON block, and falls back to `Emotion.NEUTRAL` / `Action.CONTINUE` on garbage without raising
+- [x] Implement with `AgentReply.model_json_schema()` as the constrained-decoding schema + the fallback parser
+- [x] Commit
 
 ### Task 6: RAG index + retrieval eval (Review Focus #4)
 **Files:** `components/rag/{chunker,embedder,index_builder,faiss_retriever}.py`, `evals/metrics/retrieval.py`, `evals/stage/rag.py`, `scenarios/collections/kb/`, `tests/components/rag/`
 **Produces:** `chunk(doc) -> list[Chunk]`, `build_index(scenario) -> Path`, `FaissRetriever(cfg).search(q, k)`, `recall_at_k(...)`
-- [ ] Write 100 code-mixed queries with gold chunk ids
-- [ ] Failing test: a fixture KB of 3 chunks returns the gold chunk at rank 1 for a Hinglish query (with a fake `Embedder`)
-- [ ] Implement with BGE-M3; report Recall@4 → commit
+- [x] Write 100 code-mixed queries with gold chunk ids
+- [x] Failing test: a fixture KB of 3 chunks returns the gold chunk at rank 1 for a Hinglish query (with a fake `Embedder`)
+- [x] Implement with BGE-M3; report Recall@4 → commit (91.5% vs 73.5% hashing baseline)
 
 ### Task 7: Emotive TTS
 **Files:** `components/tts/styles.py`, `components/tts/emotion_styles.yaml`, `components/tts/parler.py`, `tests/components/tts/`
 **Produces:** `load_styles() -> EmotionStyles` (Pydantic), `ParlerTTS(cfg).speak(text, emotion, lang) -> np.ndarray`
-- [ ] Failing test: `EmotionStyles` validation fails unless every `Emotion` member has a style entry for `hi` and `te`
-- [ ] Implement; render 20 sample clips per emotion for the MOS test
-- [ ] Commit
+- [x] Failing test: `EmotionStyles` validation fails unless every `Emotion` member has a style entry for `hi` and `te`
+- [ ] Implement ✅; render 20 sample clips per emotion for the MOS test (blocked: Parler-TTS is gated on HF)
+- [x] Commit
 
 ### Task 8: Dialogue manager + pipeline
 **Files:** `services/dialogue/{state_store,escalation,manager}.py`, `services/pipeline/pipeline.py`, `tests/services/dialogue/`, `tests/services/pipeline/`
 **Produces:** `DialogueManager(scenario, llm, retriever).step(transcript) -> AgentReply`, `Pipeline(config).run(audio) -> (np.ndarray, Trace)`
-- [ ] Failing tests: 3 consecutive angry turns → `Action.ESCALATE_HUMAN`; an "already paid" intent never produces a `FIRM` emotion
-- [ ] Implement escalation rules from `ScenarioConfig.escalation`
-- [ ] End-to-end smoke test using stub stages from the factory → commit
+- [x] Failing tests: 3 consecutive angry turns → `Action.ESCALATE_HUMAN`; an "already paid" intent never produces a `FIRM` emotion
+- [x] Implement escalation rules from `ScenarioConfig.escalation`
+- [x] End-to-end smoke test using stub stages from the factory → commit
 
 ### Task 9: Latency tracer (Review Focus #5)
 **Files:** `services/pipeline/tracer.py`, `evals/metrics/latency.py`, `evals/stage/latency.py`, `tests/services/pipeline/test_tracer.py`
-- [ ] Failing test: `Tracer` records per-stage ms into `Trace.spans` and flags the first call as `cold=True`
-- [ ] Run 50 utterances and report p50/p95 cold vs warm per stage → commit
+- [x] Failing test: `Tracer` records per-stage ms into `Trace.spans` and flags the first call as `cold=True`
+- [ ] Run 50 utterances and report p50/p95 cold vs warm per stage → commit (stub run done; real-model run pending on the Mac mini)
 
 ### Task 10: ASR LoRA fine-tune
 **Files:** `training/common.py`, `training/asr_lora.py`, `notebooks/train_asr.ipynb`
