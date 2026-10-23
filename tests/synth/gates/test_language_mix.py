@@ -1,3 +1,4 @@
+import pytest
 from collections.abc import Callable
 
 from codemix.domain.enums import Lang
@@ -48,3 +49,27 @@ def test_tolerance_is_configurable(make_row: MakeRow) -> None:
     row = make_row(persona=english_heavy)
     assert LanguageMixGate(tolerance=0.1)(row) is not None
     assert LanguageMixGate(tolerance=0.9)(row) is None
+
+
+def test_acronyms_count_as_english_not_telugu() -> None:
+    from codemix.domain.enums import Lang
+    from codemix.synth.gates.language_mix import indic_share
+
+    # "EMI" lowercases to the Telugu word "emi" ("what"); as an acronym it is English.
+    assert indic_share("EMI UPI NACH", Lang.TE_EN) == 0.0
+    assert indic_share("emi ledu", Lang.TE_EN) == 1.0
+
+
+def test_inserted_currency_words_do_not_count() -> None:
+    from codemix.domain.enums import Lang
+    from codemix.synth.gates.language_mix import indic_share
+
+    # normalize() turns "₹500" into "500 rupees"; only the words actually written count.
+    assert indic_share("₹500 kattanu", Lang.TE_EN) == 1.0
+
+
+def test_common_tenglish_verbs_are_recognised() -> None:
+    from codemix.domain.enums import Lang
+    from codemix.synth.gates.language_mix import indic_share
+
+    assert indic_share("payment cheyyandi kavali", Lang.TE_EN) == pytest.approx(2 / 3)

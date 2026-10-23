@@ -22,7 +22,8 @@ pura raha rahe rahi sakta sakte sakti sab sabhi sahi samajh samjha samjhe saath 
 subah tab tak theek thik thoda thodi tha thi toh tum tumhara unka unke usko uska vaise
 wala wale wali warna woh yaha yahan yeh ye zara dhanyavaad dhanyawad namaste bahot koi
 mushkil pareshani pareshan chukka chuka kiya kiye ho gaya rakh rakhiye bhej bhejo bhejna
-denge kaun kisi
+denge kaun kisi milega milegi mil lagega lagegi lagenge liye ke ki ka ko mein wapas bhar
+bhara bharunga bharungi bharna jama hisaab dikkat takleef intezaar ruko ruk zyada jyada
 """
 
 _TELUGU = """
@@ -32,7 +33,13 @@ ichanu ippudu istanu isthanu ivvandi ivvali kaadu kadu kani kattali kattanu katt
 leru maa meeku meeru mee memu mana manchidi naaku naa nenu nijamga oka okka pampandi
 parledu raaledu rademo repu sare sari telusu tappakunda undi unnanu unnaru vachindi
 vachestundi vaaram vadu vastundi vellandi inka inkaa koncham kontha emaina dabbulu jeetham
-avvaledu avtundi kudaradu ante ga gaaru aithe ayithe
+avvaledu avtundi kudaradu ante ga gaaru aithe ayithe cheyyandi cheyyali cheyyochu chestam
+chestamu cheyyanu cheppu chepthanu cheptunnanu cheppandi kavali kavalante vastanu vasthanu
+vellanu vellali evaru emiti emaindi endukante ikkada akkada appudu tarvata taruvata mundu
+ventane konni konchem nijanga kuda kooda adi idi avi ivi anduke ani ledandi ledhu undhi
+unnadi unnayi untundi untadi raledu ravali vachanu vacharu kattandi kadutanu kattochu
+paisalu nela nelalo varam rojulu roju ninna eroju ee lo tho nunchi varaku daaka kosam valla
+gurinchi bhayam pani chesi chusi chustanu chudandi matladandi matladutanu
 """
 
 _LEXICONS: dict[Lang, frozenset[str]] = {

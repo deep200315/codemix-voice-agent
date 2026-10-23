@@ -3,24 +3,32 @@
 from codemix.domain.enums import Lang
 from codemix.domain.synth import Rejection, SynthRow
 from codemix.synth.gates.base import all_turns
-from codemix.text.normalize import normalize
 from codemix.text.romanized import is_romanized_indic
 from codemix.text.script import Script, script_mix, token_script
-from codemix.text.unicode import strip_punctuation
+from codemix.text.unicode import nfc, strip_punctuation
 
 _NATIVE = {Lang.HI_EN: Script.DEVANAGARI, Lang.TE_EN: Script.TELUGU}
 
 
+def _is_acronym(token: str) -> bool:
+    # "EMI" would otherwise lowercase into the Telugu word "emi" ("what").
+    return len(token) > 1 and token.isupper()
+
+
 def indic_share(text: str, lang: Lang) -> float | None:
-    """Share of words that are Indic (native script or romanized lexicon); None if no words."""
+    """Share of words that are Indic (native script or romanized lexicon); None if no words.
+
+    Counts the words as written (no normalize(): it would add "rupees" after "₹500" and
+    lowercase acronyms). All-caps acronyms (EMI, UPI, NACH) count as English.
+    """
     indic = total = 0
-    for tok in strip_punctuation(normalize(text)).split():
+    for tok in strip_punctuation(nfc(text)).split():
         script = token_script(tok)
         if script is None:
             continue
         total += 1
         indic += script is _NATIVE[lang] or (
-            script is Script.LATIN and is_romanized_indic(tok, lang)
+            script is Script.LATIN and not _is_acronym(tok) and is_romanized_indic(tok, lang)
         )
     return indic / total if total else None
 
