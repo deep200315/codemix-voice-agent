@@ -1,0 +1,2057 @@
+{
+  "scenario": "collections",
+  "retriever": "faiss:bge_m3:/Users/deeptanushkapaka/.cache/huggingface/hub/models--BAAI--bge-m3/snapshots/5617a9f61b028005a4858fdac845db406aefb181/",
+  "queries": "scenarios/collections/eval/rag_queries.jsonl",
+  "k": 4,
+  "created_at": "2026-10-23T13:22:05.520424Z",
+  "overall": {
+    "n_queries": 100,
+    "recall_at_k": 0.915,
+    "hit_rate_at_k": 0.93,
+    "mrr": 0.8383333333333333
+  },
+  "slices": {
+    "devanagari": {
+      "n_queries": 24,
+      "recall_at_k": 0.9375,
+      "hit_rate_at_k": 0.9583333333333334,
+      "mrr": 0.9097222222222222
+    },
+    "english": {
+      "n_queries": 19,
+      "recall_at_k": 0.8947368421052632,
+      "hit_rate_at_k": 0.8947368421052632,
+      "mrr": 0.7719298245614036
+    },
+    "hinglish": {
+      "n_queries": 43,
+      "recall_at_k": 0.9069767441860465,
+      "hit_rate_at_k": 0.9302325581395349,
+      "mrr": 0.8255813953488372
+    },
+    "tenglish": {
+      "n_queries": 14,
+      "recall_at_k": 0.9285714285714286,
+      "hit_rate_at_k": 0.9285714285714286,
+      "mrr": 0.8452380952380951
+    }
+  },
+  "results": [
+    {
+      "id": "q001",
+      "mix": "hinglish",
+      "gold": [
+        "extension_policy#2"
+      ],
+      "retrieved": [
+        "extension_policy#2",
+        "extension_policy#0",
+        "extension_policy#1",
+        "extension_policy#3"
+      ],
+      "scores": [
+        0.5866709351539612,
+        0.5543000102043152,
+        0.55179363489151,
+        0.547992467880249
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q002",
+      "mix": "hinglish",
+      "gold": [
+        "extension_policy#0",
+        "hardship_support#1"
+      ],
+      "retrieved": [
+        "extension_policy#0",
+        "late_fees#0",
+        "late_fees#1",
+        "extension_policy#4"
+      ],
+      "scores": [
+        0.5899245738983154,
+        0.5598795413970947,
+        0.5425745844841003,
+        0.5355395674705505
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q003",
+      "mix": "hinglish",
+      "gold": [
+        "extension_policy#1"
+      ],
+      "retrieved": [
+        "extension_policy#0",
+        "extension_policy#1",
+        "extension_policy#3",
+        "extension_policy#2"
+      ],
+      "scores": [
+        0.6608389616012573,
+        0.6525568962097168,
+        0.6251500248908997,
+        0.620611310005188
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q004",
+      "mix": "hinglish",
+      "gold": [
+        "extension_policy#3"
+      ],
+      "retrieved": [
+        "extension_policy#3",
+        "extension_policy#1",
+        "extension_policy#0",
+        "privacy_security#2"
+      ],
+      "scores": [
+        0.5339807868003845,
+        0.4755139946937561,
+        0.4728202819824219,
+        0.45611608028411865
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q005",
+      "mix": "hinglish",
+      "gold": [
+        "extension_policy#4"
+      ],
+      "retrieved": [
+        "extension_policy#4",
+        "late_fees#0",
+        "late_fees#1",
+        "extension_policy#0"
+      ],
+      "scores": [
+        0.6418105959892273,
+        0.6182577013969421,
+        0.6177518963813782,
+        0.6080445647239685
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q006",
+      "mix": "devanagari",
+      "gold": [
+        "extension_policy#2"
+      ],
+      "retrieved": [
+        "extension_policy#2",
+        "extension_policy#3",
+        "extension_policy#1",
+        "extension_policy#0"
+      ],
+      "scores": [
+        0.7370373010635376,
+        0.6686244010925293,
+        0.6613881587982178,
+        0.6568397283554077
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q007",
+      "mix": "devanagari",
+      "gold": [
+        "extension_policy#0",
+        "extension_policy#3"
+      ],
+      "retrieved": [
+        "extension_policy#0",
+        "extension_policy#1",
+        "extension_policy#3",
+        "extension_policy#2"
+      ],
+      "scores": [
+        0.7536484003067017,
+        0.6804765462875366,
+        0.6719226241111755,
+        0.6703115701675415
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q008",
+      "mix": "devanagari",
+      "gold": [
+        "extension_policy#3"
+      ],
+      "retrieved": [
+        "extension_policy#3",
+        "wrong_debit_disputes#2",
+        "account_information#1",
+        "extension_policy#0"
+      ],
+      "scores": [
+        0.7122693061828613,
+        0.6189740896224976,
+        0.6067125797271729,
+        0.6027207970619202
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q009",
+      "mix": "tenglish",
+      "gold": [
+        "extension_policy#3"
+      ],
+      "retrieved": [
+        "extension_policy#3",
+        "extension_policy#0",
+        "extension_policy#1",
+        "extension_policy#2"
+      ],
+      "scores": [
+        0.5867822170257568,
+        0.5816567540168762,
+        0.5497984886169434,
+        0.5383472442626953
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q010",
+      "mix": "tenglish",
+      "gold": [
+        "extension_policy#4"
+      ],
+      "retrieved": [
+        "extension_policy#0",
+        "extension_policy#1",
+        "extension_policy#4",
+        "extension_policy#3"
+      ],
+      "scores": [
+        0.5101016759872437,
+        0.4961254596710205,
+        0.4786304235458374,
+        0.4591732621192932
+      ],
+      "rank": 3
+    },
+    {
+      "id": "q011",
+      "mix": "english",
+      "gold": [
+        "extension_policy#2"
+      ],
+      "retrieved": [
+        "extension_policy#0",
+        "extension_policy#2",
+        "extension_policy#3",
+        "extension_policy#4"
+      ],
+      "scores": [
+        0.6765730381011963,
+        0.6697399616241455,
+        0.6500281095504761,
+        0.6400622129440308
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q012",
+      "mix": "english",
+      "gold": [
+        "extension_policy#4"
+      ],
+      "retrieved": [
+        "extension_policy#4",
+        "late_fees#2",
+        "extension_policy#0",
+        "partial_payments#2"
+      ],
+      "scores": [
+        0.7367408275604248,
+        0.6537746787071228,
+        0.6520004868507385,
+        0.6499483585357666
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q013",
+      "mix": "hinglish",
+      "gold": [
+        "late_fees#1"
+      ],
+      "retrieved": [
+        "late_fees#1",
+        "late_fees#0",
+        "late_fees#2",
+        "extension_policy#4"
+      ],
+      "scores": [
+        0.614633321762085,
+        0.609171986579895,
+        0.6012582182884216,
+        0.5830509066581726
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q014",
+      "mix": "hinglish",
+      "gold": [
+        "late_fees#1",
+        "payment_methods#2"
+      ],
+      "retrieved": [
+        "late_fees#1",
+        "payment_methods#2",
+        "wrong_debit_disputes#3",
+        "late_fees#0"
+      ],
+      "scores": [
+        0.5487266778945923,
+        0.507300853729248,
+        0.49791157245635986,
+        0.4446616470813751
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q015",
+      "mix": "hinglish",
+      "gold": [
+        "late_fees#2"
+      ],
+      "retrieved": [
+        "late_fees#1",
+        "late_fees#0",
+        "late_fees#2",
+        "late_fees#4"
+      ],
+      "scores": [
+        0.6472487449645996,
+        0.6219586133956909,
+        0.6036508083343506,
+        0.5651696920394897
+      ],
+      "rank": 3
+    },
+    {
+      "id": "q016",
+      "mix": "hinglish",
+      "gold": [
+        "late_fees#4"
+      ],
+      "retrieved": [
+        "late_fees#4",
+        "late_fees#1",
+        "late_fees#0",
+        "late_fees#2"
+      ],
+      "scores": [
+        0.5447641611099243,
+        0.5107372403144836,
+        0.5039166212081909,
+        0.495702862739563
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q017",
+      "mix": "devanagari",
+      "gold": [
+        "late_fees#1"
+      ],
+      "retrieved": [
+        "late_fees#0",
+        "late_fees#1",
+        "late_fees#2",
+        "already_paid#3"
+      ],
+      "scores": [
+        0.7235682010650635,
+        0.6997457146644592,
+        0.6738576292991638,
+        0.6345947980880737
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q018",
+      "mix": "devanagari",
+      "gold": [
+        "late_fees#4"
+      ],
+      "retrieved": [
+        "late_fees#4",
+        "late_fees#2",
+        "late_fees#1",
+        "late_fees#0"
+      ],
+      "scores": [
+        0.743680477142334,
+        0.6742767095565796,
+        0.6647886633872986,
+        0.6552717089653015
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q019",
+      "mix": "devanagari",
+      "gold": [
+        "late_fees#2"
+      ],
+      "retrieved": [
+        "late_fees#2",
+        "extension_policy#4",
+        "late_fees#4",
+        "late_fees#1"
+      ],
+      "scores": [
+        0.7254132032394409,
+        0.6708846092224121,
+        0.655131995677948,
+        0.6487007141113281
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q020",
+      "mix": "tenglish",
+      "gold": [
+        "late_fees#1"
+      ],
+      "retrieved": [
+        "late_fees#1",
+        "late_fees#0",
+        "late_fees#2",
+        "wrong_debit_disputes#3"
+      ],
+      "scores": [
+        0.6179404258728027,
+        0.6041984558105469,
+        0.5843341946601868,
+        0.5719327926635742
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q021",
+      "mix": "tenglish",
+      "gold": [
+        "late_fees#4"
+      ],
+      "retrieved": [
+        "late_fees#4",
+        "late_fees#1",
+        "late_fees#2",
+        "late_fees#0"
+      ],
+      "scores": [
+        0.6073099374771118,
+        0.5916506052017212,
+        0.5521805286407471,
+        0.549009382724762
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q022",
+      "mix": "english",
+      "gold": [
+        "late_fees#1"
+      ],
+      "retrieved": [
+        "late_fees#0",
+        "late_fees#1",
+        "late_fees#2",
+        "extension_policy#4"
+      ],
+      "scores": [
+        0.6446242928504944,
+        0.6286804676055908,
+        0.607355535030365,
+        0.5894784331321716
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q023",
+      "mix": "english",
+      "gold": [
+        "late_fees#3"
+      ],
+      "retrieved": [
+        "late_fees#3",
+        "late_fees#0",
+        "extension_policy#4",
+        "late_fees#1"
+      ],
+      "scores": [
+        0.6840096712112427,
+        0.5949728488922119,
+        0.5690870881080627,
+        0.5338215231895447
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q024",
+      "mix": "english",
+      "gold": [
+        "late_fees#4"
+      ],
+      "retrieved": [
+        "late_fees#4",
+        "wrong_debit_disputes#3",
+        "late_fees#1",
+        "late_fees#0"
+      ],
+      "scores": [
+        0.7729769945144653,
+        0.6643198728561401,
+        0.6550204157829285,
+        0.6542409658432007
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q025",
+      "mix": "hinglish",
+      "gold": [
+        "partial_payments#0",
+        "partial_payments#2"
+      ],
+      "retrieved": [
+        "extension_policy#0",
+        "extension_policy#3",
+        "already_paid#1",
+        "hardship_support#1"
+      ],
+      "scores": [
+        0.508600652217865,
+        0.5069514513015747,
+        0.496945321559906,
+        0.4925300180912018
+      ],
+      "rank": null
+    },
+    {
+      "id": "q026",
+      "mix": "hinglish",
+      "gold": [
+        "partial_payments#2"
+      ],
+      "retrieved": [
+        "late_fees#0",
+        "partial_payments#2",
+        "late_fees#1",
+        "partial_payments#0"
+      ],
+      "scores": [
+        0.6677835583686829,
+        0.6312646865844727,
+        0.6235960125923157,
+        0.6067705154418945
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q027",
+      "mix": "hinglish",
+      "gold": [
+        "partial_payments#1"
+      ],
+      "retrieved": [
+        "partial_payments#1",
+        "partial_payments#0",
+        "partial_payments#2",
+        "partial_payments#3"
+      ],
+      "scores": [
+        0.6052402853965759,
+        0.5757848620414734,
+        0.5485091209411621,
+        0.5456069111824036
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q028",
+      "mix": "hinglish",
+      "gold": [
+        "partial_payments#3"
+      ],
+      "retrieved": [
+        "partial_payments#3",
+        "late_fees#1",
+        "late_fees#0",
+        "privacy_security#1"
+      ],
+      "scores": [
+        0.48774081468582153,
+        0.41400155425071716,
+        0.40261566638946533,
+        0.4017254710197449
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q029",
+      "mix": "devanagari",
+      "gold": [
+        "partial_payments#0",
+        "partial_payments#2"
+      ],
+      "retrieved": [
+        "partial_payments#2",
+        "partial_payments#3",
+        "partial_payments#0",
+        "account_information#2"
+      ],
+      "scores": [
+        0.6305034756660461,
+        0.6081675887107849,
+        0.6061764359474182,
+        0.5889509916305542
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q030",
+      "mix": "devanagari",
+      "gold": [
+        "partial_payments#3"
+      ],
+      "retrieved": [
+        "partial_payments#3",
+        "partial_payments#2",
+        "partial_payments#0",
+        "partial_payments#1"
+      ],
+      "scores": [
+        0.744878888130188,
+        0.6638370752334595,
+        0.6530745625495911,
+        0.5996399521827698
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q031",
+      "mix": "tenglish",
+      "gold": [
+        "partial_payments#0",
+        "partial_payments#2"
+      ],
+      "retrieved": [
+        "partial_payments#3",
+        "partial_payments#2",
+        "partial_payments#0",
+        "extension_policy#2"
+      ],
+      "scores": [
+        0.5653501749038696,
+        0.5590001940727234,
+        0.5572043657302856,
+        0.5328629612922668
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q032",
+      "mix": "english",
+      "gold": [
+        "partial_payments#1"
+      ],
+      "retrieved": [
+        "extension_policy#4",
+        "partial_payments#2",
+        "late_fees#2",
+        "late_fees#1"
+      ],
+      "scores": [
+        0.6650696992874146,
+        0.6641918420791626,
+        0.6446056365966797,
+        0.6440563201904297
+      ],
+      "rank": null
+    },
+    {
+      "id": "q033",
+      "mix": "english",
+      "gold": [
+        "partial_payments#3"
+      ],
+      "retrieved": [
+        "partial_payments#3",
+        "partial_payments#2",
+        "payment_methods#2",
+        "payment_methods#0"
+      ],
+      "scores": [
+        0.7612581253051758,
+        0.6671034097671509,
+        0.622846245765686,
+        0.6191681027412415
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q034",
+      "mix": "hinglish",
+      "gold": [
+        "payment_methods#1"
+      ],
+      "retrieved": [
+        "payment_methods#1",
+        "payment_methods#4",
+        "partial_payments#3",
+        "payment_methods#0"
+      ],
+      "scores": [
+        0.6285994052886963,
+        0.6037415266036987,
+        0.5750257968902588,
+        0.5718222260475159
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q035",
+      "mix": "hinglish",
+      "gold": [
+        "payment_methods#1",
+        "already_paid#3"
+      ],
+      "retrieved": [
+        "already_paid#3",
+        "payment_methods#1",
+        "already_paid#2",
+        "partial_payments#3"
+      ],
+      "scores": [
+        0.6176320910453796,
+        0.6106595993041992,
+        0.5987774729728699,
+        0.5299568772315979
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q036",
+      "mix": "hinglish",
+      "gold": [
+        "payment_methods#2"
+      ],
+      "retrieved": [
+        "payment_methods#2",
+        "wrong_debit_disputes#1",
+        "wrong_debit_disputes#2",
+        "wrong_debit_disputes#0"
+      ],
+      "scores": [
+        0.590413510799408,
+        0.5464228391647339,
+        0.5425342321395874,
+        0.5071029663085938
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q037",
+      "mix": "hinglish",
+      "gold": [
+        "payment_methods#3"
+      ],
+      "retrieved": [
+        "payment_methods#3",
+        "payment_methods#4",
+        "privacy_security#3",
+        "hardship_support#0"
+      ],
+      "scores": [
+        0.6008638143539429,
+        0.48467856645584106,
+        0.47582465410232544,
+        0.4713013470172882
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q038",
+      "mix": "hinglish",
+      "gold": [
+        "payment_methods#4"
+      ],
+      "retrieved": [
+        "payment_methods#4",
+        "privacy_security#1",
+        "privacy_security#0",
+        "already_paid#1"
+      ],
+      "scores": [
+        0.5300863981246948,
+        0.4950791001319885,
+        0.4816673994064331,
+        0.4729849696159363
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q039",
+      "mix": "devanagari",
+      "gold": [
+        "payment_methods#0"
+      ],
+      "retrieved": [
+        "payment_methods#0",
+        "payment_methods#2",
+        "extension_policy#3",
+        "extension_policy#2"
+      ],
+      "scores": [
+        0.6799830198287964,
+        0.6290807723999023,
+        0.5938586592674255,
+        0.5933182239532471
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q040",
+      "mix": "devanagari",
+      "gold": [
+        "payment_methods#4"
+      ],
+      "retrieved": [
+        "payment_methods#4",
+        "wrong_debit_disputes#1",
+        "wrong_debit_disputes#0",
+        "account_information#1"
+      ],
+      "scores": [
+        0.6354345679283142,
+        0.6075707077980042,
+        0.60263592004776,
+        0.5629652142524719
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q041",
+      "mix": "devanagari",
+      "gold": [
+        "payment_methods#3"
+      ],
+      "retrieved": [
+        "payment_methods#3",
+        "payment_methods#0",
+        "already_paid#2",
+        "account_information#1"
+      ],
+      "scores": [
+        0.6163681745529175,
+        0.575462281703949,
+        0.5686824321746826,
+        0.5508418083190918
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q042",
+      "mix": "tenglish",
+      "gold": [
+        "payment_methods#1"
+      ],
+      "retrieved": [
+        "extension_policy#0",
+        "payment_methods#2",
+        "extension_policy#3",
+        "extension_policy#2"
+      ],
+      "scores": [
+        0.4868677258491516,
+        0.48370516300201416,
+        0.4728483259677887,
+        0.45729753375053406
+      ],
+      "rank": null
+    },
+    {
+      "id": "q043",
+      "mix": "tenglish",
+      "gold": [
+        "payment_methods#2"
+      ],
+      "retrieved": [
+        "payment_methods#2",
+        "wrong_debit_disputes#1",
+        "wrong_debit_disputes#2",
+        "late_fees#1"
+      ],
+      "scores": [
+        0.6074878573417664,
+        0.5343446731567383,
+        0.5057779550552368,
+        0.48856768012046814
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q044",
+      "mix": "english",
+      "gold": [
+        "payment_methods#1"
+      ],
+      "retrieved": [
+        "payment_methods#1",
+        "payment_methods#4",
+        "payment_methods#0",
+        "already_paid#2"
+      ],
+      "scores": [
+        0.6590999364852905,
+        0.6320846676826477,
+        0.6115736365318298,
+        0.6024651527404785
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q045",
+      "mix": "english",
+      "gold": [
+        "payment_methods#2"
+      ],
+      "retrieved": [
+        "payment_methods#2",
+        "wrong_debit_disputes#2",
+        "already_paid#3",
+        "wrong_debit_disputes#3"
+      ],
+      "scores": [
+        0.6869462132453918,
+        0.6329095363616943,
+        0.5813531279563904,
+        0.5416193604469299
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q046",
+      "mix": "hinglish",
+      "gold": [
+        "wrong_debit_disputes#1"
+      ],
+      "retrieved": [
+        "payment_methods#0",
+        "payment_methods#4",
+        "wrong_debit_disputes#1",
+        "extension_policy#3"
+      ],
+      "scores": [
+        0.5508682727813721,
+        0.5482666492462158,
+        0.5457826852798462,
+        0.5380364656448364
+      ],
+      "rank": 3
+    },
+    {
+      "id": "q047",
+      "mix": "hinglish",
+      "gold": [
+        "wrong_debit_disputes#2",
+        "wrong_debit_disputes#1"
+      ],
+      "retrieved": [
+        "wrong_debit_disputes#2",
+        "wrong_debit_disputes#1",
+        "wrong_debit_disputes#3",
+        "payment_methods#2"
+      ],
+      "scores": [
+        0.6248176097869873,
+        0.5729579925537109,
+        0.5304796695709229,
+        0.5246244668960571
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q048",
+      "mix": "hinglish",
+      "gold": [
+        "wrong_debit_disputes#1"
+      ],
+      "retrieved": [
+        "wrong_debit_disputes#1",
+        "wrong_debit_disputes#0",
+        "wrong_debit_disputes#2",
+        "wrong_debit_disputes#3"
+      ],
+      "scores": [
+        0.5971891283988953,
+        0.5904644727706909,
+        0.5685364007949829,
+        0.5359216332435608
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q049",
+      "mix": "hinglish",
+      "gold": [
+        "wrong_debit_disputes#3"
+      ],
+      "retrieved": [
+        "wrong_debit_disputes#3",
+        "late_fees#1",
+        "payment_methods#2",
+        "late_fees#0"
+      ],
+      "scores": [
+        0.49957895278930664,
+        0.46253204345703125,
+        0.4099181294441223,
+        0.40528368949890137
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q050",
+      "mix": "devanagari",
+      "gold": [
+        "wrong_debit_disputes#1"
+      ],
+      "retrieved": [
+        "wrong_debit_disputes#1",
+        "wrong_debit_disputes#2",
+        "wrong_debit_disputes#0",
+        "payment_methods#4"
+      ],
+      "scores": [
+        0.6543903350830078,
+        0.5768203735351562,
+        0.5715522766113281,
+        0.5418398976325989
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q051",
+      "mix": "devanagari",
+      "gold": [
+        "wrong_debit_disputes#2"
+      ],
+      "retrieved": [
+        "wrong_debit_disputes#2",
+        "already_paid#3",
+        "grievance_escalation#2",
+        "grievance_escalation#1"
+      ],
+      "scores": [
+        0.7294577360153198,
+        0.6006448268890381,
+        0.5925642251968384,
+        0.5884381532669067
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q052",
+      "mix": "tenglish",
+      "gold": [
+        "wrong_debit_disputes#1"
+      ],
+      "retrieved": [
+        "wrong_debit_disputes#1",
+        "payment_methods#4",
+        "payment_methods#2",
+        "partial_payments#3"
+      ],
+      "scores": [
+        0.45798999071121216,
+        0.4533595144748688,
+        0.44051650166511536,
+        0.43551114201545715
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q053",
+      "mix": "english",
+      "gold": [
+        "wrong_debit_disputes#1",
+        "wrong_debit_disputes#2"
+      ],
+      "retrieved": [
+        "wrong_debit_disputes#1",
+        "wrong_debit_disputes#2",
+        "wrong_debit_disputes#3",
+        "wrong_debit_disputes#0"
+      ],
+      "scores": [
+        0.6800282001495361,
+        0.626322865486145,
+        0.6249039173126221,
+        0.5927262902259827
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q054",
+      "mix": "english",
+      "gold": [
+        "wrong_debit_disputes#3"
+      ],
+      "retrieved": [
+        "wrong_debit_disputes#3",
+        "wrong_debit_disputes#0",
+        "hardship_support#3",
+        "account_information#1"
+      ],
+      "scores": [
+        0.6736029982566833,
+        0.6132575273513794,
+        0.5585969686508179,
+        0.5545525550842285
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q055",
+      "mix": "hinglish",
+      "gold": [
+        "already_paid#0",
+        "already_paid#1"
+      ],
+      "retrieved": [
+        "already_paid#0",
+        "fair_collection_conduct#3",
+        "already_paid#3",
+        "privacy_security#3"
+      ],
+      "scores": [
+        0.5159441232681274,
+        0.49572479724884033,
+        0.4741259217262268,
+        0.46192270517349243
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q056",
+      "mix": "hinglish",
+      "gold": [
+        "already_paid#2"
+      ],
+      "retrieved": [
+        "already_paid#2",
+        "payment_methods#0",
+        "payment_methods#1",
+        "already_paid#3"
+      ],
+      "scores": [
+        0.5635178685188293,
+        0.4935363531112671,
+        0.48103928565979004,
+        0.47697460651397705
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q057",
+      "mix": "hinglish",
+      "gold": [
+        "already_paid#3"
+      ],
+      "retrieved": [
+        "payment_methods#1",
+        "already_paid#3",
+        "already_paid#2",
+        "privacy_security#1"
+      ],
+      "scores": [
+        0.616397500038147,
+        0.6116581559181213,
+        0.6051629185676575,
+        0.534599244594574
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q058",
+      "mix": "devanagari",
+      "gold": [
+        "already_paid#0",
+        "already_paid#1"
+      ],
+      "retrieved": [
+        "already_paid#0",
+        "already_paid#1",
+        "already_paid#3",
+        "already_paid#2"
+      ],
+      "scores": [
+        0.6144333481788635,
+        0.5805790424346924,
+        0.567344069480896,
+        0.5610013008117676
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q059",
+      "mix": "devanagari",
+      "gold": [
+        "already_paid#3"
+      ],
+      "retrieved": [
+        "already_paid#3",
+        "account_information#1",
+        "late_fees#2",
+        "payment_methods#1"
+      ],
+      "scores": [
+        0.7085727453231812,
+        0.6121355891227722,
+        0.6002060770988464,
+        0.5873861312866211
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q060",
+      "mix": "tenglish",
+      "gold": [
+        "already_paid#0",
+        "already_paid#1"
+      ],
+      "retrieved": [
+        "already_paid#0",
+        "wrong_debit_disputes#1",
+        "already_paid#1",
+        "payment_methods#4"
+      ],
+      "scores": [
+        0.4941357374191284,
+        0.4856303334236145,
+        0.47370320558547974,
+        0.46767425537109375
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q061",
+      "mix": "tenglish",
+      "gold": [
+        "already_paid#2"
+      ],
+      "retrieved": [
+        "already_paid#2",
+        "payment_methods#0",
+        "already_paid#1",
+        "payment_methods#1"
+      ],
+      "scores": [
+        0.5455914735794067,
+        0.5248008370399475,
+        0.48891499638557434,
+        0.47025957703590393
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q062",
+      "mix": "english",
+      "gold": [
+        "already_paid#3"
+      ],
+      "retrieved": [
+        "already_paid#3",
+        "account_information#1",
+        "already_paid#0",
+        "late_fees#1"
+      ],
+      "scores": [
+        0.6817777156829834,
+        0.6351935267448425,
+        0.5960071086883545,
+        0.5928253531455994
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q063",
+      "mix": "english",
+      "gold": [
+        "already_paid#2"
+      ],
+      "retrieved": [
+        "already_paid#2",
+        "payment_methods#0",
+        "already_paid#1",
+        "already_paid#3"
+      ],
+      "scores": [
+        0.6857714653015137,
+        0.6114801168441772,
+        0.5786244869232178,
+        0.5657249093055725
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q064",
+      "mix": "hinglish",
+      "gold": [
+        "hardship_support#1"
+      ],
+      "retrieved": [
+        "hardship_support#1",
+        "partial_payments#3",
+        "already_paid#1",
+        "payment_methods#4"
+      ],
+      "scores": [
+        0.4463907480239868,
+        0.4193198084831238,
+        0.41458648443222046,
+        0.41300109028816223
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q065",
+      "mix": "hinglish",
+      "gold": [
+        "hardship_support#1"
+      ],
+      "retrieved": [
+        "hardship_support#1",
+        "late_fees#1",
+        "payment_methods#2",
+        "late_fees#0"
+      ],
+      "scores": [
+        0.5013605356216431,
+        0.48014533519744873,
+        0.4737967252731323,
+        0.46587884426116943
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q066",
+      "mix": "hinglish",
+      "gold": [
+        "hardship_support#2"
+      ],
+      "retrieved": [
+        "hardship_support#2",
+        "privacy_security#1",
+        "payment_methods#1",
+        "payment_methods#3"
+      ],
+      "scores": [
+        0.4415609836578369,
+        0.3915202021598816,
+        0.37398236989974976,
+        0.3704763948917389
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q067",
+      "mix": "hinglish",
+      "gold": [
+        "hardship_support#3"
+      ],
+      "retrieved": [
+        "hardship_support#3",
+        "extension_policy#0",
+        "extension_policy#2",
+        "extension_policy#1"
+      ],
+      "scores": [
+        0.6126512289047241,
+        0.5426653027534485,
+        0.52720707654953,
+        0.5211349725723267
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q068",
+      "mix": "devanagari",
+      "gold": [
+        "hardship_support#1"
+      ],
+      "retrieved": [
+        "hardship_support#1",
+        "hardship_support#3",
+        "wrong_debit_disputes#0",
+        "already_paid#3"
+      ],
+      "scores": [
+        0.6138963103294373,
+        0.568435788154602,
+        0.5331773161888123,
+        0.5299057364463806
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q069",
+      "mix": "devanagari",
+      "gold": [
+        "hardship_support#2"
+      ],
+      "retrieved": [
+        "hardship_support#2",
+        "already_paid#0",
+        "account_information#3",
+        "fair_collection_conduct#1"
+      ],
+      "scores": [
+        0.6696416139602661,
+        0.5407373309135437,
+        0.5260127782821655,
+        0.5255571603775024
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q070",
+      "mix": "devanagari",
+      "gold": [
+        "hardship_support#1",
+        "hardship_support#3"
+      ],
+      "retrieved": [
+        "partial_payments#2",
+        "payment_methods#2",
+        "extension_policy#2",
+        "payment_methods#0"
+      ],
+      "scores": [
+        0.5898315906524658,
+        0.5885790586471558,
+        0.5822724103927612,
+        0.5741570591926575
+      ],
+      "rank": null
+    },
+    {
+      "id": "q071",
+      "mix": "tenglish",
+      "gold": [
+        "hardship_support#1"
+      ],
+      "retrieved": [
+        "hardship_support#1",
+        "wrong_debit_disputes#1",
+        "hardship_support#3",
+        "extension_policy#0"
+      ],
+      "scores": [
+        0.5436602830886841,
+        0.5084566473960876,
+        0.4980222284793854,
+        0.49712473154067993
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q072",
+      "mix": "tenglish",
+      "gold": [
+        "hardship_support#2"
+      ],
+      "retrieved": [
+        "hardship_support#2",
+        "privacy_security#3",
+        "fair_collection_conduct#1",
+        "privacy_security#1"
+      ],
+      "scores": [
+        0.43809616565704346,
+        0.39702174067497253,
+        0.39592593908309937,
+        0.39066770672798157
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q073",
+      "mix": "english",
+      "gold": [
+        "hardship_support#1"
+      ],
+      "retrieved": [
+        "hardship_support#1",
+        "hardship_support#3",
+        "extension_policy#2",
+        "partial_payments#2"
+      ],
+      "scores": [
+        0.6942160129547119,
+        0.6414461135864258,
+        0.6119862198829651,
+        0.5992447137832642
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q074",
+      "mix": "hinglish",
+      "gold": [
+        "fair_collection_conduct#1"
+      ],
+      "retrieved": [
+        "privacy_security#3",
+        "grievance_escalation#1",
+        "fair_collection_conduct#1",
+        "fair_collection_conduct#3"
+      ],
+      "scores": [
+        0.4689560532569885,
+        0.46606725454330444,
+        0.46576011180877686,
+        0.45955294370651245
+      ],
+      "rank": 3
+    },
+    {
+      "id": "q075",
+      "mix": "hinglish",
+      "gold": [
+        "fair_collection_conduct#2",
+        "grievance_escalation#4"
+      ],
+      "retrieved": [
+        "already_paid#1",
+        "grievance_escalation#4",
+        "fair_collection_conduct#2",
+        "fair_collection_conduct#3"
+      ],
+      "scores": [
+        0.4750734269618988,
+        0.4366346001625061,
+        0.42777109146118164,
+        0.4243663549423218
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q076",
+      "mix": "hinglish",
+      "gold": [
+        "fair_collection_conduct#2"
+      ],
+      "retrieved": [
+        "fair_collection_conduct#3",
+        "privacy_security#2",
+        "privacy_security#3",
+        "fair_collection_conduct#4"
+      ],
+      "scores": [
+        0.4977916479110718,
+        0.4975520670413971,
+        0.4848502576351166,
+        0.4718504250049591
+      ],
+      "rank": null
+    },
+    {
+      "id": "q077",
+      "mix": "hinglish",
+      "gold": [
+        "fair_collection_conduct#4"
+      ],
+      "retrieved": [
+        "fair_collection_conduct#3",
+        "privacy_security#3",
+        "privacy_security#2",
+        "privacy_security#1"
+      ],
+      "scores": [
+        0.4670295715332031,
+        0.42728886008262634,
+        0.41648364067077637,
+        0.4130389988422394
+      ],
+      "rank": null
+    },
+    {
+      "id": "q078",
+      "mix": "devanagari",
+      "gold": [
+        "fair_collection_conduct#1"
+      ],
+      "retrieved": [
+        "fair_collection_conduct#1",
+        "hardship_support#2",
+        "grievance_escalation#1",
+        "fair_collection_conduct#4"
+      ],
+      "scores": [
+        0.5449228286743164,
+        0.5332095623016357,
+        0.5188092589378357,
+        0.5163869261741638
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q079",
+      "mix": "devanagari",
+      "gold": [
+        "fair_collection_conduct#2",
+        "grievance_escalation#4"
+      ],
+      "retrieved": [
+        "grievance_escalation#4",
+        "fair_collection_conduct#2",
+        "already_paid#1",
+        "fair_collection_conduct#3"
+      ],
+      "scores": [
+        0.581196665763855,
+        0.560467541217804,
+        0.520265519618988,
+        0.49681591987609863
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q080",
+      "mix": "english",
+      "gold": [
+        "fair_collection_conduct#1"
+      ],
+      "retrieved": [
+        "fair_collection_conduct#1",
+        "grievance_escalation#1",
+        "fair_collection_conduct#4",
+        "account_information#3"
+      ],
+      "scores": [
+        0.800715446472168,
+        0.6161125898361206,
+        0.6073354482650757,
+        0.6038793325424194
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q081",
+      "mix": "english",
+      "gold": [
+        "fair_collection_conduct#2"
+      ],
+      "retrieved": [
+        "extension_policy#1",
+        "hardship_support#2",
+        "account_information#1",
+        "hardship_support#1"
+      ],
+      "scores": [
+        0.6472042798995972,
+        0.6412925124168396,
+        0.6108766794204712,
+        0.6035528779029846
+      ],
+      "rank": null
+    },
+    {
+      "id": "q082",
+      "mix": "hinglish",
+      "gold": [
+        "grievance_escalation#1"
+      ],
+      "retrieved": [
+        "grievance_escalation#1",
+        "privacy_security#3",
+        "privacy_security#2",
+        "grievance_escalation#3"
+      ],
+      "scores": [
+        0.6146324276924133,
+        0.5573991537094116,
+        0.5496004223823547,
+        0.5187054872512817
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q083",
+      "mix": "hinglish",
+      "gold": [
+        "grievance_escalation#2"
+      ],
+      "retrieved": [
+        "grievance_escalation#2",
+        "grievance_escalation#3",
+        "grievance_escalation#0",
+        "grievance_escalation#1"
+      ],
+      "scores": [
+        0.601189136505127,
+        0.5768923759460449,
+        0.5355867147445679,
+        0.5214603543281555
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q084",
+      "mix": "hinglish",
+      "gold": [
+        "grievance_escalation#3"
+      ],
+      "retrieved": [
+        "grievance_escalation#3",
+        "grievance_escalation#1",
+        "grievance_escalation#2",
+        "hardship_support#1"
+      ],
+      "scores": [
+        0.5515576004981995,
+        0.506816029548645,
+        0.488519549369812,
+        0.47928258776664734
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q085",
+      "mix": "devanagari",
+      "gold": [
+        "grievance_escalation#1",
+        "grievance_escalation#0"
+      ],
+      "retrieved": [
+        "grievance_escalation#1",
+        "grievance_escalation#3",
+        "account_information#3",
+        "grievance_escalation#4"
+      ],
+      "scores": [
+        0.618173360824585,
+        0.5941892862319946,
+        0.5829207897186279,
+        0.5823944807052612
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q086",
+      "mix": "tenglish",
+      "gold": [
+        "grievance_escalation#1"
+      ],
+      "retrieved": [
+        "grievance_escalation#1",
+        "wrong_debit_disputes#1",
+        "extension_policy#3",
+        "grievance_escalation#3"
+      ],
+      "scores": [
+        0.5360947847366333,
+        0.4869675636291504,
+        0.47859999537467957,
+        0.45641452074050903
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q087",
+      "mix": "english",
+      "gold": [
+        "grievance_escalation#2"
+      ],
+      "retrieved": [
+        "grievance_escalation#3",
+        "grievance_escalation#1",
+        "grievance_escalation#2",
+        "wrong_debit_disputes#0"
+      ],
+      "scores": [
+        0.6604586839675903,
+        0.6483899354934692,
+        0.6424177289009094,
+        0.5244535803794861
+      ],
+      "rank": 3
+    },
+    {
+      "id": "q088",
+      "mix": "hinglish",
+      "gold": [
+        "privacy_security#1"
+      ],
+      "retrieved": [
+        "privacy_security#1",
+        "already_paid#1",
+        "fair_collection_conduct#3",
+        "already_paid#2"
+      ],
+      "scores": [
+        0.483816534280777,
+        0.43659985065460205,
+        0.4346199035644531,
+        0.41933220624923706
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q089",
+      "mix": "hinglish",
+      "gold": [
+        "privacy_security#1"
+      ],
+      "retrieved": [
+        "privacy_security#1",
+        "wrong_debit_disputes#2",
+        "payment_methods#1",
+        "already_paid#2"
+      ],
+      "scores": [
+        0.47847214341163635,
+        0.4740350842475891,
+        0.43850812315940857,
+        0.4205603003501892
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q090",
+      "mix": "hinglish",
+      "gold": [
+        "privacy_security#2"
+      ],
+      "retrieved": [
+        "privacy_security#2",
+        "privacy_security#3",
+        "grievance_escalation#1",
+        "privacy_security#1"
+      ],
+      "scores": [
+        0.5337608456611633,
+        0.5016699433326721,
+        0.4589866101741791,
+        0.4503440856933594
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q091",
+      "mix": "hinglish",
+      "gold": [
+        "privacy_security#3"
+      ],
+      "retrieved": [
+        "fair_collection_conduct#3",
+        "privacy_security#3",
+        "privacy_security#1",
+        "hardship_support#0"
+      ],
+      "scores": [
+        0.5678021907806396,
+        0.5625566840171814,
+        0.5408614277839661,
+        0.5245338082313538
+      ],
+      "rank": 2
+    },
+    {
+      "id": "q092",
+      "mix": "devanagari",
+      "gold": [
+        "privacy_security#1"
+      ],
+      "retrieved": [
+        "privacy_security#1",
+        "already_paid#2",
+        "privacy_security#2",
+        "fair_collection_conduct#3"
+      ],
+      "scores": [
+        0.6403093338012695,
+        0.6158397197723389,
+        0.5482293367385864,
+        0.5314489006996155
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q093",
+      "mix": "devanagari",
+      "gold": [
+        "privacy_security#2"
+      ],
+      "retrieved": [
+        "privacy_security#2",
+        "privacy_security#1",
+        "already_paid#2",
+        "account_information#1"
+      ],
+      "scores": [
+        0.6722738742828369,
+        0.5177465677261353,
+        0.5063607692718506,
+        0.4548250436782837
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q094",
+      "mix": "english",
+      "gold": [
+        "privacy_security#1"
+      ],
+      "retrieved": [
+        "privacy_security#2",
+        "wrong_debit_disputes#0",
+        "privacy_security#1",
+        "wrong_debit_disputes#1"
+      ],
+      "scores": [
+        0.5893247127532959,
+        0.5879426002502441,
+        0.5729906558990479,
+        0.5725053548812866
+      ],
+      "rank": 3
+    },
+    {
+      "id": "q095",
+      "mix": "hinglish",
+      "gold": [
+        "account_information#1"
+      ],
+      "retrieved": [
+        "account_information#1",
+        "wrong_debit_disputes#3",
+        "partial_payments#3",
+        "late_fees#1"
+      ],
+      "scores": [
+        0.4091934561729431,
+        0.3441387712955475,
+        0.3438494801521301,
+        0.3369302451610565
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q096",
+      "mix": "hinglish",
+      "gold": [
+        "account_information#2"
+      ],
+      "retrieved": [
+        "account_information#2",
+        "late_fees#0",
+        "late_fees#1",
+        "hardship_support#0"
+      ],
+      "scores": [
+        0.5403610467910767,
+        0.5139769911766052,
+        0.48767369985580444,
+        0.46684181690216064
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q097",
+      "mix": "hinglish",
+      "gold": [
+        "account_information#3"
+      ],
+      "retrieved": [
+        "account_information#3",
+        "privacy_security#3",
+        "grievance_escalation#1",
+        "extension_policy#3"
+      ],
+      "scores": [
+        0.553695023059845,
+        0.5258795022964478,
+        0.5003865957260132,
+        0.49022728204727173
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q098",
+      "mix": "devanagari",
+      "gold": [
+        "account_information#2"
+      ],
+      "retrieved": [
+        "account_information#1",
+        "late_fees#1",
+        "account_information#2",
+        "payment_methods#2"
+      ],
+      "scores": [
+        0.6193145513534546,
+        0.6150355339050293,
+        0.6137670874595642,
+        0.5527157187461853
+      ],
+      "rank": 3
+    },
+    {
+      "id": "q099",
+      "mix": "tenglish",
+      "gold": [
+        "account_information#1"
+      ],
+      "retrieved": [
+        "account_information#1",
+        "already_paid#2",
+        "payment_methods#1",
+        "privacy_security#2"
+      ],
+      "scores": [
+        0.5740434527397156,
+        0.5060360431671143,
+        0.500047504901886,
+        0.49895137548446655
+      ],
+      "rank": 1
+    },
+    {
+      "id": "q100",
+      "mix": "english",
+      "gold": [
+        "account_information#3"
+      ],
+      "retrieved": [
+        "account_information#3",
+        "fair_collection_conduct#1",
+        "grievance_escalation#4",
+        "privacy_security#3"
+      ],
+      "scores": [
+        0.6581658124923706,
+        0.5834400653839111,
+        0.5700727701187134,
+        0.5667635798454285
+      ],
+      "rank": 1
+    }
+  ]
+}

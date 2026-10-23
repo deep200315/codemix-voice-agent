@@ -23,6 +23,18 @@ Manifest `data/manifests/mucs_hi-en_test.jsonl`, 2026-10-10. RTF 0.26.
 
 Reproduce: `make data-mucs && make eval-asr`. Watch a run live with `make dashboard`.
 
+### Retrieval on code-mixed queries
+
+Recall@4 on 100 hand-written queries against the fictional lender's knowledge base (49 chunks):
+
+| Embedder | All | Romanized Hinglish | Devanagari | Tenglish | English |
+|---|---|---|---|---|---|
+| Char n-gram hashing (baseline) | 73.5% | 83.7% | 43.8% | 85.7% | 78.9% |
+| **BGE-M3** (multilingual) | **91.5%** | 90.7% | **93.8%** | 92.9% | 89.5% |
+
+The multilingual embedder closes the Devanagari gap: Hindi-script questions now find the English policy text.
+Reproduce: `codemix eval-rag collections --embedder hashing|bge_m3`.
+
 ## Development
 
 ```bash
