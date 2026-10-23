@@ -51,3 +51,25 @@ def test_embedder_name_falls_back_to_class_name() -> None:
             return np.ones((1, 1))
 
     assert embedder_name(Anon()) == "Anon"
+
+
+def test_resolve_model_dir_keeps_local_paths(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from codemix.components.rag.embedder import resolve_model_dir
+
+    def boom(*a: object, **kw: object) -> str:
+        raise AssertionError("must not download a local path")
+
+    assert resolve_model_dir(str(tmp_path), download_fn=boom) == str(tmp_path)
+
+
+def test_resolve_model_dir_prunes_unused_files() -> None:
+    from codemix.components.rag.embedder import UNUSED_REPO_FILES, resolve_model_dir
+
+    calls: list[dict[str, object]] = []
+
+    def fake(repo: str, **kw: object) -> str:
+        calls.append({"repo": repo, **kw})
+        return "/cache/bge-m3"
+
+    assert resolve_model_dir("BAAI/bge-m3", download_fn=fake) == "/cache/bge-m3"
+    assert calls[0]["ignore_patterns"] == UNUSED_REPO_FILES

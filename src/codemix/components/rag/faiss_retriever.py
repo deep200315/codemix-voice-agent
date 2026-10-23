@@ -1,10 +1,11 @@
 """Dense retriever over an index built by `codemix build-index` (Task 6).
 
 `cfg.index_dir` points at one built index, e.g. data/indexes/collections/bge_m3. Search
-is exact inner product over L2-normalized vectors (= cosine): a FAISS `IndexFlatIP`
-when `faiss` (the [rag] extra) is importable, otherwise the same computation in numpy.
-At KB scale (tens to thousands of chunks) both are well under the 30 ms budget and
-return the same ranking, up to ties.
+is exact inner product over L2-normalized vectors (= cosine). `backend="auto"` uses
+numpy below `FAISS_MIN_VECTORS` and a FAISS `IndexFlatIP` above it (when importable).
+At KB scale numpy is microseconds and returns the same ranking, up to ties. It also
+avoids loading faiss next to torch: on macOS both wheels bundle libomp, and importing
+both aborts the process ("OMP: Error #15").
 """
 
 import warnings
@@ -53,8 +54,11 @@ def _faiss_search(vectors: np.ndarray) -> SearchFn:
     return search
 
 
+FAISS_MIN_VECTORS = 50_000
+
+
 def make_search(vectors: np.ndarray, backend: Backend = "auto") -> SearchFn:
-    if backend == "numpy":
+    if backend == "numpy" or (backend == "auto" and len(vectors) < FAISS_MIN_VECTORS):
         return _numpy_search(vectors)
     try:
         return _faiss_search(vectors)

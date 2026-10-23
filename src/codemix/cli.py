@@ -358,5 +358,35 @@ def synth_ingest(
         typer.echo(f"REJECTED {r.rejection.reason}: {r.rejection.detail}  [{r.row.template_id}]")
 
 
+@app.command("chat")
+def chat(
+    config: Path = Path("configs/local_mlx.yaml"),
+    say: Annotated[
+        list[str] | None, typer.Option(help="Caller turns to send in order; omit for interactive")
+    ] = None,
+) -> None:
+    """Text-mode conversation with the configured LLM + retriever (no audio)."""
+    import time
+
+    from codemix.components.factory import build_llm, build_retriever
+    from codemix.services.dialogue.manager import DialogueManager
+
+    cfg = load_pipeline_config(config)
+    scenario = load_scenario(cfg.scenario, get_settings().scenarios_dir)
+    manager = DialogueManager(scenario, build_llm(cfg.llm.small), build_retriever(cfg.retriever))
+    turns = iter(say) if say else iter(lambda: input("caller> "), "")
+    for text in turns:
+        t0 = time.perf_counter()
+        step = manager.run_turn("cli", text)
+        r = step.reply
+        if say:
+            typer.echo(f"caller> {text}")
+        typer.echo(f"agent>  {r.text}")
+        typer.echo(
+            f"        [{r.emotion} | {r.action} | cites {list(r.citations)} | "
+            f"intent {step.signals.intent} | {time.perf_counter() - t0:.1f}s]"
+        )
+
+
 if __name__ == "__main__":
     app()

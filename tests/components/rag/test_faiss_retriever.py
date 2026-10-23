@@ -77,3 +77,17 @@ def test_factory_builds_hashing_retriever(make_scenario: MakeScenario, tmp_path:
     )
     retriever = build_retriever(FaissRetrieverConfig(embedder_kind="hashing", index_dir=out))
     assert retriever.search("OTP PIN maang rahe hai", k=1)[0].id == "policy#2"
+
+
+def test_auto_backend_uses_numpy_for_small_indexes(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import numpy as np
+
+    from codemix.components.rag import faiss_retriever as fr
+
+    def no_faiss(vectors: np.ndarray) -> fr.SearchFn:
+        raise AssertionError("faiss must not load for a small index")
+
+    monkeypatch.setattr(fr, "_faiss_search", no_faiss)
+    vectors = np.eye(3, dtype=np.float32)
+    _scores, ids = fr.make_search(vectors, "auto")(vectors[1], 1)
+    assert ids.tolist() == [1]

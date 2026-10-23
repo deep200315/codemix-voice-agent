@@ -1,4 +1,4 @@
-## Retrieval: collections (faiss:bge_m3:/Users/deeptanushkapaka/.cache/huggingface/hub/models--BAAI--bge-m3/snapshots/5617a9f61b028005a4858fdac845db406aefb181/)
+## Retrieval: collections (faiss:bge_m3:BAAI/bge-m3)
 
 | slice | queries | Recall@4 | Hit@4 | MRR@4 |
 |---|---:|---:|---:|---:|

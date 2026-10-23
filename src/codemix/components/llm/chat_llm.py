@@ -5,6 +5,7 @@ Backends (Qwen/transformers, MLX, OpenAI-compatible HTTP) differ only in their `
 
 from collections.abc import Callable, Sequence
 
+from codemix.components.llm.citations import normalize_citations
 from codemix.components.llm.prompt_builder import build_messages
 from codemix.components.llm.reply_parser import ParseResult, parse_reply_with_status
 from codemix.components.llm.scenario_prompt import ScenarioPrompt, load_scenario_prompt
@@ -39,7 +40,13 @@ class ChatLLM:
     def reply_with_status(self, history: Sequence[Turn], context: Sequence[Chunk]) -> ParseResult:
         """The reply plus whether the raw output met the schema (for the cascade, §6.2)."""
         raw = self._chat(self.messages(history, context), self.max_tokens, self.temperature)
-        return parse_reply_with_status(raw, allowed_actions=self.prompt.scenario.allowed_actions)
+        result = parse_reply_with_status(raw, allowed_actions=self.prompt.scenario.allowed_actions)
+        cites = normalize_citations(result.reply.citations, context)
+        if cites == result.reply.citations:
+            return result
+        return result.model_copy(
+            update={"reply": result.reply.model_copy(update={"citations": cites})}
+        )
 
     def reply(self, history: Sequence[Turn], context: Sequence[Chunk]) -> AgentReply:
         return self.reply_with_status(history, context).reply

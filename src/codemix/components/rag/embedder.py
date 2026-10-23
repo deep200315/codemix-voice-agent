@@ -5,6 +5,7 @@ only on the first `embed` call. Pass `encode_fn` to inject a backend in tests.
 """
 
 from collections.abc import Callable, Sequence
+from pathlib import Path
 
 import numpy as np
 
@@ -14,6 +15,23 @@ from codemix.interfaces.embedder import Embedder
 EncodeFn = Callable[[list[str]], np.ndarray]
 
 BGE_M3_DIM = 1024
+# The repo also ships ONNX exports and README images (~2.3 GB) that FlagEmbedding never reads.
+UNUSED_REPO_FILES = ["onnx/*", "imgs/*", "*.onnx", "*.onnx_data"]
+
+
+def resolve_model_dir(model: str, *, download_fn: Callable[..., str] | None = None) -> str:
+    """A local directory for `model`: itself if it is one, else a pruned HF snapshot.
+
+    Passing FlagEmbedding a local path stops it from fetching the whole repo, which also
+    makes cached models work with HF_HUB_OFFLINE=1.
+    """
+    if Path(model).is_dir():
+        return model
+    if download_fn is None:
+        from huggingface_hub import snapshot_download
+
+        download_fn = snapshot_download
+    return str(download_fn(model, ignore_patterns=UNUSED_REPO_FILES))
 
 
 def l2_normalize(vectors: np.ndarray) -> np.ndarray:
@@ -51,7 +69,7 @@ class BgeM3Embedder:
     def _load(self) -> EncodeFn:
         from FlagEmbedding import BGEM3FlagModel
 
-        model = BGEM3FlagModel(self.model, use_fp16=self.use_fp16)
+        model = BGEM3FlagModel(resolve_model_dir(self.model), use_fp16=self.use_fp16)
 
         def encode(texts: list[str]) -> np.ndarray:
             out = model.encode(texts, batch_size=self.batch_size, max_length=self.max_length)
