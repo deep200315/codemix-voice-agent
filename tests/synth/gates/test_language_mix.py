@@ -1,5 +1,6 @@
-import pytest
 from collections.abc import Callable
+
+import pytest
 
 from codemix.domain.enums import Lang
 from codemix.domain.synth import SynthPersona, SynthRow
