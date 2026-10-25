@@ -58,6 +58,9 @@ class LoraTrainConfig(ConfigModel):
     test: bool = Field(default=True, description="Report test loss/ppl after training")
     test_batches: int = Field(default=-1, ge=-1)
     adapter_path: Path = Path("models/llm_lora_mlx/collections")
+    resume_adapter_file: Path | None = Field(
+        default=None, description="LoRA weights to start from (see training/lora_resume.py)"
+    )
 
     @model_validator(mode="after")
     def _has_length(self) -> "LoraTrainConfig":
@@ -129,6 +132,9 @@ def to_mlx_lora_yaml(cfg: LoraTrainConfig, data_dir: str | Path) -> dict[str, An
         "grad_checkpoint": cfg.grad_checkpoint,
         "grad_accumulation_steps": cfg.grad_accumulation_steps,
         "lora_parameters": lora,
+        **(
+            {"resume_adapter_file": str(cfg.resume_adapter_file)} if cfg.resume_adapter_file else {}
+        ),
     }
 
 
@@ -151,17 +157,32 @@ def run_training(
     *,
     runner: Runner = subprocess.run,
     log_path: str | Path | None = None,
+    resume_from: int | None = None,
 ) -> TrainingLog:
-    """Write the YAML, run mlx-lm with its output streamed to `log_path`, parse the log."""
+    """Write the YAML, run mlx-lm with its output streamed to `log_path`, parse the log.
+
+    With `resume_from`, the log is appended to after a marker and parsed with global steps.
+    """
     write_mlx_lora_yaml(cfg, data_dir)
     cmd = train_command(cfg, data_dir)
     log = Path(log_path) if log_path is not None else cfg.adapter_path / "train.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "PYTHONUNBUFFERED": "1"}
     t0 = time.perf_counter()
-    with log.open("w", encoding="utf-8") as f:
+    with log.open("a" if resume_from is not None else "w", encoding="utf-8") as f:
+        if resume_from is not None:
+            from codemix.training.lora_resume import resume_marker
+
+            f.write(f"\n{resume_marker(resume_from)}\n")
+            f.flush()
         proc = runner(cmd, stdout=f, stderr=subprocess.STDOUT, env=env, check=False)
-    parsed = parse_training_log(log.read_text(encoding="utf-8", errors="replace"))
+    text = log.read_text(encoding="utf-8", errors="replace")
+    if resume_from is not None:
+        from codemix.training.lora_resume import parse_resumed_log
+
+        parsed = parse_resumed_log(text)
+    else:
+        parsed = parse_training_log(text)
     return parsed.model_copy(
         update={
             "command": tuple(cmd),

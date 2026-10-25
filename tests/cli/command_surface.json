@@ -5086,6 +5086,36 @@
           "show_choices": true,
           "show_envvar": true,
           "rich_help_panel": null
+        },
+        {
+          "name": "resume",
+          "kind": "option",
+          "opts": [
+            "--resume"
+          ],
+          "secondary_opts": [
+            "--no-resume"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Continue from the latest numbered checkpoint in the adapter path",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
         }
       ]
     },

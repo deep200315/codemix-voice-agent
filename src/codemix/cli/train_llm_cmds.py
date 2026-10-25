@@ -14,6 +14,9 @@ def train_llm(
     config: Path = Path("configs/train/llm_lora_mlx.yaml"),
     data: Annotated[Path, typer.Option(help="Output of `codemix prep-sft`")] = SFT_DIR,
     dry_run: bool = typer.Option(False, help="Write mlx-lm's YAML and print the command only"),
+    resume: bool = typer.Option(
+        False, help="Continue from the latest numbered checkpoint in the adapter path"
+    ),
 ) -> None:
     """QLoRA fine-tune of the dialogue LLM with mlx-lm (Apple Silicon)."""
     from codemix.config.loader import load_yaml
@@ -43,14 +46,40 @@ def train_llm(
                 "mlx-lm truncates from the end, cutting off the reply being trained on",
                 err=True,
             )
+    main_dir, resume_from = cfg.adapter_path, None
+    if resume:
+        from codemix.training.llm_lora_mlx import count_examples, total_iters
+        from codemix.training.lora_resume import latest_checkpoint, resume_config
+
+        ckpt = latest_checkpoint(main_dir)
+        if ckpt is None:
+            typer.echo(f"{main_dir}: no NNNNNNN_adapters.safetensors to resume from", err=True)
+            raise typer.Exit(1)
+        total = total_iters(cfg, count_examples(data / "train.jsonl"))
+        try:
+            cfg = resume_config(cfg, total=total, start=ckpt.iteration, checkpoint=ckpt.path)
+        except ValueError as e:
+            typer.echo(str(e), err=True)
+            raise typer.Exit(1) from e
+        resume_from = ckpt.iteration
+        typer.echo(
+            f"resuming from {ckpt.path.name}: {cfg.iters} of {total} steps left, "
+            f"lr {cfg.learning_rate:.3g} -> {cfg.min_learning_rate:.3g}, seed {cfg.seed}",
+            err=True,
+        )
     path = write_mlx_lora_yaml(cfg, data)
     typer.echo(path.read_text(encoding="utf-8"))
     typer.echo(" ".join(train_command(cfg, data)))
     if dry_run:
         return
-    typer.echo(f"training; log -> {cfg.adapter_path / 'train.log'} (tail -f to follow)", err=True)
-    log = run_training(cfg, data)
-    (cfg.adapter_path / "training_log.json").write_text(log.model_dump_json(indent=2), "utf-8")
+    log_path = main_dir / "train.log"
+    typer.echo(f"training; log -> {log_path} (tail -f to follow)", err=True)
+    log = run_training(cfg, data, log_path=log_path, resume_from=resume_from)
+    if resume_from is not None and log.returncode == 0:
+        from codemix.training.lora_resume import finalize_resume
+
+        finalize_resume(cfg.adapter_path, main_dir)
+    (main_dir / "training_log.json").write_text(log.model_dump_json(indent=2), "utf-8")
     out = write_result(log, f"train_{cfg.name}", get_settings().results_dir)
     best = log.best_val
     typer.echo(
