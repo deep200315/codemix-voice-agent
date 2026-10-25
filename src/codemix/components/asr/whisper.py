@@ -1,23 +1,27 @@
-"""Whisper ASR served with faster-whisper / CTranslate2 (CPU / CUDA). Needs the [asr] extra."""
+"""Whisper ASR served with faster-whisper / CTranslate2 (CPU / CUDA). Needs the [asr] extra.
+
+CTranslate2 can't apply a LoRA at load time, so `adapter` names a merged, CT2-converted
+checkpoint (Task 10's output), usually a `models:/` registry ref; it is loaded instead of `model`.
+"""
 
 from typing import Any
 
 import numpy as np
 
 from codemix.components.asr.common import confidence_from_logprobs, lang_tags_for
+from codemix.config.model_refs import resolve_adapter
 from codemix.config.stages import WhisperASRConfig
 from codemix.domain.transcript import Transcript
 
 
 class WhisperASR:
     def __init__(self, cfg: WhisperASRConfig) -> None:
-        if cfg.adapter is not None:
-            raise NotImplementedError("LoRA adapters are merged and converted in Task 10")
+        weights = resolve_adapter(cfg.adapter) or cfg.model
         from faster_whisper import WhisperModel
 
         self.cfg = cfg
         self._model: Any = WhisperModel(
-            cfg.model, device=cfg.device, compute_type=cfg.compute_type, cpu_threads=cfg.cpu_threads
+            weights, device=cfg.device, compute_type=cfg.compute_type, cpu_threads=cfg.cpu_threads
         )
 
     def transcribe(self, audio: np.ndarray, sr: int) -> Transcript:

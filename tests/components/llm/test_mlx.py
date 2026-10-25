@@ -69,3 +69,15 @@ def test_registered_and_selectable_by_kind() -> None:
         }
     )
     assert isinstance(cfg.llm.small, MlxLLMConfig)
+
+
+def test_registry_adapter_ref_is_resolved(
+    prompt: ScenarioPrompt, monkeypatch: pytest.MonkeyPatch, production_model: Any
+) -> None:
+    ref, path = production_model("llm-collections")
+    loaded: list[str | None] = []
+    mod = types.ModuleType("mlx_lm")
+    mod.load = lambda model, adapter_path=None: (loaded.append(adapter_path), object())  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "mlx_lm", mod)
+    MlxLLM(MlxLLMConfig(adapter=ref), prompt=prompt)
+    assert loaded == [path]

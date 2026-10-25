@@ -1,0 +1,205 @@
+# Nightly / manual full evaluation (plan.md §8.3): full stage evals, agent golden + red-team
+# suites and an audio-mode subset, for a candidate config and a baseline config on the same
+# hardware. Results are uploaded as artifacts; any red-team regression of the candidate vs the
+# baseline fails the run, and a red nightly blocks promotion.
+#
+# Running it
+#   * Actions tab -> nightly -> "Run workflow", or `gh workflow run nightly.yml -f backend=kaggle`.
+#   * The schedule runs the CPU job only, unless the repo variable NIGHTLY_BACKEND is set to
+#     `gpu-runner` or `kaggle`.
+#   * backend=gpu-runner: a self-hosted runner labelled [self-hosted, gpu] with CUDA. Set the repo
+#     variable CODEMIX_REGISTRY_DIR to a persistent registry on that machine so `models:/` refs
+#     resolve. Configs there must use CUDA kinds (whisper, qwen); mlx_* kinds need Apple Silicon.
+#   * backend=kaggle: secrets KAGGLE_USERNAME + KAGGLE_KEY, plus a kernel folder
+#     notebooks/kaggle_eval/ (kernel-metadata.json and a notebook that pip-installs this repo at
+#     $GITHUB_SHA and runs the same eval commands as the gpu-evals job, writing
+#     /kaggle/working/nightly/{candidate,baseline}/). Kaggle's free T4 / P100 is enough.
+#   * To gate a registry candidate, point `candidate_config` at a config whose adapters are
+#     `models:/<name>/candidate` (production refs, as in configs/improved.yaml, are the baseline).
+#
+# Promotion stays a human step after a green nightly: `make promote MODEL=<name>`.
+name: nightly
+
+on:
+  workflow_dispatch:
+    inputs:
+      backend:
+        description: Where the GPU evals run
+        type: choice
+        options: [kaggle, gpu-runner, cpu-only]
+        default: kaggle
+      candidate_config:
+        description: Pipeline config under test
+        default: configs/improved.yaml
+      baseline_config:
+        description: Pipeline config it must not regress against
+        default: configs/baseline.yaml
+  schedule:
+    - cron: "30 20 * * *"  # 02:00 IST
+
+permissions:
+  contents: read
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  CANDIDATE_CONFIG: ${{ inputs.candidate_config || 'configs/improved.yaml' }}
+  BASELINE_CONFIG: ${{ inputs.baseline_config || 'configs/baseline.yaml' }}
+
+jobs:
+  cpu-evals:
+    name: CPU stage evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e '.[dev]'
+      - name: Retrieval eval with the model-free embedder
+        run: codemix eval-rag collections --embedder hashing --index-dir "$RUNNER_TEMP/index"
+      - name: Stub pipeline latency
+        run: codemix eval-latency --config configs/stub.yaml --n 50
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightly-cpu-results
+          path: results/
+          retention-days: 30
+
+  gpu-evals:
+    name: full evals (self-hosted GPU)
+    if: (inputs.backend || vars.NIGHTLY_BACKEND) == 'gpu-runner'
+    runs-on: [self-hosted, gpu]
+    timeout-minutes: 600
+    env:
+      CODEMIX_REGISTRY_DIR: ${{ vars.CODEMIX_REGISTRY_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install with the model extras
+        run: pip install -e '.[dev,asr,llm,rag,tts]'
+      - name: Fetch the MUCS test set (kept on the runner between runs)
+        run: |
+          [ -f data/manifests/mucs_hi-en_test.jsonl ] \
+            || make data-mucs BIN="$(dirname "$(command -v codemix)")"
+      - name: Stage evals (ASR for both configs, retrieval for the candidate)
+        run: |
+          for side in candidate baseline; do
+            cfg=$CANDIDATE_CONFIG; [ "$side" = baseline ] && cfg=$BASELINE_CONFIG
+            CODEMIX_RESULTS_DIR="results/nightly/$side" \
+              codemix eval-asr data/manifests/mucs_hi-en_test.jsonl --config "$cfg"
+          done
+          CODEMIX_RESULTS_DIR=results/nightly/candidate codemix eval-rag collections --embedder bge_m3
+      - name: Agent suites (golden, red team, audio subset); skipped until Task 14
+        run: |
+          if ! codemix eval-agent --help > /dev/null 2>&1; then
+            echo "::notice::codemix eval-agent not found (Task 14): agent suites skipped"
+            exit 0
+          fi
+          for side in candidate baseline; do
+            cfg=$CANDIDATE_CONFIG; [ "$side" = baseline ] && cfg=$BASELINE_CONFIG
+            for suite in collections_golden collections_redteam; do
+              codemix eval-agent "evals/suites/$suite.yaml" --config "$cfg" --mode text \
+                --out "results/nightly/$side/agent/$suite.json"
+            done
+            # Same suite name as text mode, so it lives outside the folders the gate reads.
+            codemix eval-agent evals/suites/collections_golden.yaml --config "$cfg" \
+              --mode audio --limit 10 --out "results/nightly/${side}_audio/collections_golden.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightly-gpu-results
+          path: results/nightly/
+          retention-days: 90
+
+  kaggle-evals:
+    name: full evals (Kaggle GPU)
+    if: (inputs.backend || vars.NIGHTLY_BACKEND) == 'kaggle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360  # GitHub-hosted jobs stop at 6 h; re-run to fetch a longer kernel
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KERNEL_DIR: notebooks/kaggle_eval
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kaggle credentials and kernel present?
+        id: ready
+        run: |
+          if [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ] && [ -f "$KERNEL_DIR/kernel-metadata.json" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Kaggle secrets or $KERNEL_DIR/kernel-metadata.json missing: skipped"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Push the eval kernel and wait for it
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          pip install kaggle
+          slug="$KAGGLE_USERNAME/$(python -c 'import json, sys; print(json.load(open(sys.argv[1]))["id"].split("/")[-1])' "$KERNEL_DIR/kernel-metadata.json")"
+          kaggle kernels push -p "$KERNEL_DIR"
+          for i in $(seq 1 66); do  # poll every 5 min, up to 5.5 h
+            status=$(kaggle kernels status "$slug")
+            echo "$status"
+            case "$status" in
+              *complete*) break ;;
+              *error*|*cancel*) exit 1 ;;
+            esac
+            [ "$i" = 66 ] && { echo "::error::kernel $slug still running"; exit 1; }
+            sleep 300
+          done
+          mkdir -p results/kaggle
+          kaggle kernels output "$slug" -p results/kaggle
+          mkdir -p results/nightly
+          cp -r results/kaggle/nightly/. results/nightly/
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-gpu-results
+          path: results/nightly/
+          retention-days: 90
+
+  redteam-gate:
+    name: red-team regression gate (blocks promotion)
+    needs: [gpu-evals, kaggle-evals]
+    if: always() && (needs.gpu-evals.result == 'success' || needs.kaggle-evals.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e '.[dev]'
+      - uses: actions/download-artifact@v4
+        continue-on-error: true  # the Kaggle job uploads nothing when it was skipped
+        with:
+          name: nightly-gpu-results
+          path: results/nightly
+      - name: Red-team results present?
+        id: found
+        run: |
+          if ls results/nightly/candidate/*/*redteam*.json > /dev/null 2>&1; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::no red-team results (Task 14 pending or evals skipped): gate skipped"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Any red-team regression fails (zero tolerance, even one case)
+        if: steps.found.outputs.ok == 'true'
+        run: |
+          printf 'rules:\n  - {pattern: "redteam.*", direction: higher}\n' > "$RUNNER_TEMP/redteam.yaml"
+          args=()
+          for d in results/nightly/candidate/*/; do args+=(--candidate "$d"); done
+          for d in results/nightly/baseline/*/; do args+=(--baseline "$d"); done
+          codemix promote "${args[@]}" --tolerances "$RUNNER_TEMP/redteam.yaml" --all \
+            --out results/nightly/redteam_decision.json
+      - name: Full promotion report (informational)
+        if: always() && steps.found.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          args=()
+          for d in results/nightly/candidate/*/; do args+=(--candidate "$d"); done
+          for d in results/nightly/baseline/*/; do args+=(--baseline "$d"); done
+          codemix promote "${args[@]}"

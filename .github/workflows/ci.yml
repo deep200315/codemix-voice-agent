@@ -1,0 +1,139 @@
+# PR / main gate (plan.md §8.3): lint, types, layering and unit tests; a stub-pipeline smoke
+# run (CPU, no model downloads); and the agent golden-suite gate against main's stored score.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  checks:
+    name: lint, types, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install (core + dev only; heavy extras stay out of CI, plan.md §2.5)
+        run: pip install -e '.[dev]'
+      - name: Ruff lint
+        run: ruff check src tests
+      - name: Ruff format
+        run: ruff format --check src tests
+      - name: Mypy (strict)
+        run: mypy
+      - name: Import layering
+        run: lint-imports
+      - name: Unit tests
+        run: pytest
+
+  smoke:
+    name: stub pipeline smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e '.[dev]'
+      - name: Keep smoke outputs out of the checkout
+        run: echo "CODEMIX_RESULTS_DIR=$RUNNER_TEMP/results" >> "$GITHUB_ENV"
+      - name: Validate every pipeline config and the scenario pack
+        run: |
+          for f in configs/*.yaml; do
+            codemix validate-config "$f" > /dev/null
+            echo "ok: $f"
+          done
+          codemix validate-scenario collections
+      - name: Stub pipeline end to end (per-stage latency)
+        run: codemix eval-latency --config configs/stub.yaml --n 5
+      - name: Synthetic-data quality gate on a fixture
+        run: |
+          codemix synth-gate tests/fixtures/synth_rows.jsonl --out-dir "$RUNNER_TEMP/synth"
+          python -c 'import json, sys; s = json.load(open(sys.argv[1])); assert s["kept"] > 0, s' \
+            "$RUNNER_TEMP/synth/gate_stats.json"
+
+  # Placeholder until Task 14 lands `codemix eval-agent`: until then the guard step skips the
+  # job cleanly. Assumed interface (adjust here when Task 14 lands):
+  #   codemix eval-agent SUITE --config CONFIG --mode text --out REPORT.json  (a SuiteReport)
+  # Pushes to main store the score as the `agent-golden-main` artifact; PRs compare against
+  # the newest one with `codemix promote`, whose default tolerance for
+  # agent.<suite>.success_rate fails a drop of more than 2 pts.
+  agent-golden:
+    name: agent golden suite gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read  # download main's stored score
+    env:
+      SUITE: evals/suites/collections_golden.yaml
+      # Plan: a small quantized model on CPU. The stub keeps the gate's plumbing exercised
+      # until a CPU model config exists.
+      AGENT_CONFIG: configs/stub.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e '.[dev]'
+      - name: Is the agent eval harness here yet? (Task 14)
+        id: harness
+        run: |
+          if codemix eval-agent --help > /dev/null 2>&1 && [ -f "$SUITE" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::codemix eval-agent or $SUITE not found (Task 14): golden gate skipped"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Golden suite, text mode
+        if: steps.harness.outputs.ready == 'true'
+        run: >
+          codemix eval-agent "$SUITE" --config "$AGENT_CONFIG" --mode text
+          --out "$RUNNER_TEMP/agent-golden.json"
+      - name: Store main's score
+        if: steps.harness.outputs.ready == 'true' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-golden-main
+          path: ${{ runner.temp }}/agent-golden.json
+          retention-days: 90
+      - name: Fetch main's stored score
+        id: baseline
+        if: steps.harness.outputs.ready == 'true' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main \
+            --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run_id" ] && gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+              --name agent-golden-main --dir "$RUNNER_TEMP/main"; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::no stored golden score on main yet: nothing to compare against"
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Fail if the golden success rate dropped more than 2 pts vs main
+        if: steps.baseline.outputs.found == 'true'
+        run: >
+          codemix promote
+          --candidate "$RUNNER_TEMP/agent-golden.json"
+          --baseline "$RUNNER_TEMP/main/agent-golden.json"
+          --out "$RUNNER_TEMP/golden-decision.json"

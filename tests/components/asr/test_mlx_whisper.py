@@ -31,3 +31,16 @@ def test_adapts_mlx_output_and_passes_config() -> None:
 def test_no_segments_means_zero_confidence() -> None:
     asr = MlxWhisperASR(MlxWhisperASRConfig(), transcribe_fn=lambda a, **kw: {"text": ""})
     assert asr.transcribe(np.zeros(160, dtype=np.float32), 16_000).confidence == 0.0
+
+
+def test_registered_checkpoint_replaces_the_base_model(production_model: Any) -> None:
+    ref, path = production_model("asr-hi-en")
+    calls: list[dict[str, Any]] = []
+
+    def fake(audio: np.ndarray, **kw: Any) -> dict[str, Any]:
+        calls.append(kw)
+        return {"text": "ok"}
+
+    asr = MlxWhisperASR(MlxWhisperASRConfig(adapter=ref), transcribe_fn=fake)
+    asr.transcribe(np.zeros(160, dtype=np.float32), 16_000)
+    assert calls[0]["path_or_hf_repo"] == path

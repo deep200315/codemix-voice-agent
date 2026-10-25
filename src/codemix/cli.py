@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated
 
 import typer
 
+from codemix.apps import registry_cli
 from codemix.config.loader import ConfigError, load_pipeline_config, load_scenario
 from codemix.config.settings import get_settings
 
@@ -660,6 +661,12 @@ def mos_report(ratings: Path, name: str = typer.Option("mos", help="Result file 
     write_markdown(to_markdown(report), name, results_dir, day=day)
     typer.echo(to_markdown(report))
     typer.echo(f"-> {out}", err=True)
+
+
+# Model registry + promotion gate (Task 16); the commands live in apps/registry_cli.py.
+app.command("register")(registry_cli.register_cmd)
+app.command("promote")(registry_cli.promote_cmd)
+app.command("registry-list")(registry_cli.registry_list_cmd)
 
 
 if __name__ == "__main__":

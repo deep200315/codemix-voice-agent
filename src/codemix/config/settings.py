@@ -25,6 +25,7 @@ class AppSettings(BaseSettings):
     scenarios_dir: Path = Path("scenarios")
     data_dir: Path = Path("data")
     results_dir: Path = Path("results")
+    registry_dir: Path = Path("data/registry")  # file-based model registry (plan.md §8.2)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     llm_api_key: SecretStr | None = None
     otel_endpoint: str | None = None

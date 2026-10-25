@@ -29,6 +29,8 @@ VADConfig = Annotated[StubVADConfig | SileroVADConfig, Field(discriminator="kind
 
 # Whisper's default fallback: retry at higher temperature when decoding loops or fails.
 WHISPER_TEMPERATURES: tuple[float, ...] = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+# Neither Whisper backend applies a LoRA at load time: the fine-tune is merged and converted.
+_ASR_ADAPTER_DOC = "Merged fine-tuned checkpoint (models:/ ref, path or HF id); replaces `model`"
 
 
 class StubASRConfig(ConfigModel):
@@ -43,7 +45,7 @@ class WhisperASRConfig(ConfigModel):
         default="small", description="faster-whisper size name, CT2 repo id or local path"
     )
     language: str | None = Field(default=None, description="None = Whisper language ID")
-    adapter: str | None = Field(default=None, description="Registry ref or HF Hub id of a LoRA")
+    adapter: str | None = Field(default=None, description=_ASR_ADAPTER_DOC)
     compute_type: Literal["int8", "float16", "float32"] = "int8"
     device: Literal["auto", "cpu", "cuda"] = "auto"
     beam_size: int = Field(default=1, ge=1)
@@ -57,7 +59,7 @@ class MlxWhisperASRConfig(ConfigModel):
     kind: Literal["mlx_whisper"] = "mlx_whisper"
     model: str = "mlx-community/whisper-small-mlx"
     language: str | None = Field(default=None, description="None = Whisper language ID")
-    adapter: str | None = None
+    adapter: str | None = Field(default=None, description=_ASR_ADAPTER_DOC)
     temperature: float | tuple[float, ...] = WHISPER_TEMPERATURES
 
 

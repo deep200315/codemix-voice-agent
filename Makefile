@@ -55,4 +55,12 @@ TRAFFIC   ?= data/traffic/traffic.jsonl
 drift:
 	$(BIN)/codemix drift --reference $(DRIFT_REF) --window $(TRAFFIC) \
 		--review-queue data/review/queue.jsonl --fail-on-alert
-promote:   ; @echo "not implemented yet (Task 16)"; exit 1
+
+# Gate a registered candidate against production (plan.md §8.3) and, if it passes, advance it
+# one stage (candidate -> shadow -> production). DRY_RUN=1 only prints the decision.
+#   make promote MODEL=llm-collections [VERSION=3] [TO=production] [TOLERANCES=path.yaml]
+VERSION ?= candidate
+promote:
+	$(if $(MODEL),,$(error MODEL is required, e.g. make promote MODEL=llm-collections))
+	$(BIN)/codemix promote --candidate models:/$(MODEL)/$(VERSION) \
+		$(if $(TOLERANCES),--tolerances $(TOLERANCES)) $(if $(TO),--to $(TO)) $(if $(DRY_RUN),,--apply)
