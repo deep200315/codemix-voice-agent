@@ -23,7 +23,8 @@ from codemix.ops.telemetry.tracing import OTLP_MODULE, export_trace, setup_traci
 from codemix.services.pipeline.pipeline import Pipeline
 
 Split = Callable[[tuple[ReadableSpan, ...]], tuple[ReadableSpan, list[ReadableSpan]]]
-PIPELINE_ORDER = ["vad", "lid", "asr", "rag", "route", "llm", "guard", "tts"]
+# LID runs after ASR: it reads the transcript (Task 13), not raw-audio language logits.
+PIPELINE_ORDER = ["vad", "asr", "lid", "rag", "route", "llm", "guard", "tts"]
 SR = 16_000
 
 

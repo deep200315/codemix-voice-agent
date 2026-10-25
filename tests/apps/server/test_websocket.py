@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 
 from codemix.apps.server.app import create_app
 from codemix.audio.io import pcm16_to_float
-from codemix.domain.enums import StageName
 from codemix.domain.events import (
     AudioEndEvent,
     AudioStartEvent,
@@ -65,7 +64,7 @@ def test_fixture_wav_streams_transcript_reply_audio_latency_in_order(
     assert np.all(pcm16_to_float(audio) == 0.0)  # the stub TTS speaks silence
 
     stages = [s.stage for s in latency.trace.spans]
-    assert stages == [StageName.VAD, StageName.ASR, StageName.RAG, StageName.LLM, StageName.TTS]
+    assert [s.value for s in stages] == ["vad", "asr", "lid", "rag", "route", "llm", "guard", "tts"]
     assert all(s.cold for s in latency.trace.spans)
 
 

@@ -20,8 +20,8 @@ from codemix.services.pipeline.pipeline import Pipeline, PipelineResult
 
 _FULL: list[tuple[StageName, float, dict[str, AttrValue]]] = [
     (StageName.VAD, 280.0, {"n_segments": 1}),
-    (StageName.LID, 4.0, {"lang": "te-en"}),
     (StageName.ASR, 210.0, {"confidence": 0.82, "audio_ms": 3100}),
+    (StageName.LID, 4.0, {"lang": "te-en"}),
     (StageName.RAG, 18.0, {"n_chunks": 2, "chunk_ids": "policy-1,policy-7"}),
     (StageName.ROUTE, 1.5, {"route": "large", "reason": "dispute"}),
     (StageName.LLM, 640.0, {"emotion": "empathetic", "action": "continue", "schema_valid": False}),
@@ -53,7 +53,7 @@ def stub_pipeline(repo_root: Path) -> Pipeline:
 
 @pytest.fixture
 def full_trace() -> Trace:
-    """All eight stages, as the pipeline emits them once Task 13's spans land."""
+    """All eight stages in the order the routed pipeline emits them."""
     spans = tuple(
         StageSpan(stage=s, ms=ms, cold=s is StageName.ASR, model_version=f"v-{s}", attributes=a)
         for s, ms, a in _FULL

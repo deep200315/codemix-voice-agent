@@ -544,7 +544,7 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 ### Task 15: Observability (tracing + metrics + dashboard)
 **Files:** `ops/telemetry/{tracing,metrics,decorators}.py`, `ops/grafana/dashboard.json`, `docker-compose.yml`, `tests/ops/test_telemetry.py`
 **Produces:** `traced_stage(name)` decorator, Prometheus metrics (`stage_latency_ms`, `route_total{route}`, `schema_fail_total`, `guard_trigger_total`, `escalation_total`, `call_cost_inr`)
-- [ ] Failing test: running the stub pipeline with an in-memory OTel exporter yields one trace with spans `vad, lid, asr, rag, route, llm, guard, tts` in order, each carrying `model_version`
+- [ ] Failing test: running the stub pipeline with an in-memory OTel exporter yields one trace with spans `vad, asr, lid, rag, route, llm, guard, tts` in order (LID reads the transcript, so it runs after ASR), each carrying `model_version`
 - [ ] Implement; `docker compose --profile ops up` brings up Langfuse + Prometheus + Grafana; import the dashboard
 - [ ] Add alert rules (p95 latency, schema fail %, LARGE ratio) → commit
 
