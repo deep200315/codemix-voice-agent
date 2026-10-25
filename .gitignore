@@ -12,3 +12,4 @@ __pycache__/
 results/**/*.wav
 results/live/
 results/*/raw/
+results/traces*.jsonl
