@@ -1,0 +1,153 @@
+"""The turn router as a dialogue `Responder` (plan.md §6.2-6.3).
+
+Per caller turn: safety rules (HUMAN / CLARIFY need no retrieval or LLM call) -> retrieval ->
+route -> the chosen model, with the schema cascade -> policy guard. A guard violation is
+regenerated once on LARGE with the violation explained; a second violation hands the call to
+a human. Each step records a span (rag / route / llm / guard) through the dialogue timer.
+`DialogueManager` still applies its escalation rules before, and its post-processor after.
+"""
+
+from codemix.components.llm.status import reply_with_status
+from codemix.domain.enums import Route, StageName
+from codemix.domain.reply import AgentReply
+from codemix.domain.retrieval import Chunk
+from codemix.domain.routing import RouteDecision, Violation
+from codemix.interfaces.embedder import Embedder
+from codemix.interfaces.llm import LLM
+from codemix.interfaces.retriever import Retriever
+from codemix.services.dialogue.canned import CLARIFY_REPLY, HANDOFF_REPLY
+from codemix.services.dialogue.responder import TurnInput
+from codemix.services.dialogue.timing import StageTimer
+from codemix.services.guard.base import GuardContext
+from codemix.services.guard.guard import FEEDBACK_CHUNK_ID, Guard, feedback_chunk
+from codemix.services.routing.cascade import run_cascade
+from codemix.services.routing.features import extract_features
+from codemix.services.routing.turn_router import TurnRouter
+
+_CANNED = {Route.CLARIFY: CLARIFY_REPLY, Route.HUMAN: HANDOFF_REPLY}
+
+
+def _kinds(violations: list[Violation]) -> str:
+    return ",".join(v.kind.value for v in violations)
+
+
+class RoutedResponder:
+    """`last_decision` / `last_violations` describe the most recent `respond` call."""
+
+    def __init__(
+        self,
+        small: LLM,
+        large: LLM,
+        retriever: Retriever,
+        router: TurnRouter,
+        guard: Guard | None = None,
+        *,
+        k: int = 4,
+        embedder: Embedder | None = None,
+    ) -> None:
+        if router.learned is not None and router.learned.embed_dim and embedder is None:
+            raise ValueError("the learned router was trained with turn embeddings: pass embedder=")
+        self.embedder = embedder
+        self.small = small
+        self.large = large
+        self.retriever = retriever
+        self.router = router
+        self.guard = guard
+        self.k = k
+        self.last_decision: RouteDecision | None = None
+        self.last_violations: tuple[Violation, ...] = ()
+
+    def respond(self, turn: TurnInput, timer: StageTimer) -> AgentReply:
+        self.last_violations = ()
+        decision, chunks = self._route(turn, timer)
+        if decision.route in _CANNED:
+            self.last_decision = decision
+            return _CANNED[decision.route]
+        reply, decision = self._generate(turn, decision, chunks, timer)
+        reply, decision = self._guard(turn, decision, chunks, reply, timer)
+        self.last_decision = decision
+        return reply
+
+    def _route(self, turn: TurnInput, timer: StageTimer) -> tuple[RouteDecision, list[Chunk]]:
+        t = turn
+        decision = self.router.override(extract_features(t.transcript, t.signals, t.state))
+        chunks: list[Chunk] = []
+        if decision is None:
+            with timer(StageName.RAG) as span:
+                chunks = self.retriever.search(t.transcript.text, k=self.k)
+                span.set("n_chunks", len(chunks))
+        with timer(StageName.ROUTE) as span:
+            if decision is None:
+                features = extract_features(t.transcript, t.signals, t.state, chunks)
+                decision = self.router.route(
+                    features, call_id=t.state.session_id, embedding=self._embedding(t)
+                )
+            span.set("route", decision.route.value)
+            span.set("reason", decision.reason)
+            span.set("router", self.router.cfg.kind)
+        return decision, chunks
+
+    def _embedding(self, turn: TurnInput) -> list[float]:
+        learned = self.router.learned
+        if self.embedder is None or learned is None or not learned.embed_dim:
+            return []
+        return [float(v) for v in self.embedder.embed([turn.transcript.text])[0]]
+
+    def _generate(
+        self, turn: TurnInput, decision: RouteDecision, chunks: list[Chunk], timer: StageTimer
+    ) -> tuple[AgentReply, RouteDecision]:
+        retries = self.router.cfg.cascade_retries
+        with timer(StageName.LLM) as span:
+            result = run_cascade(
+                decision.route, self.small, self.large, turn.state.turns, chunks, retries=retries
+            )
+            span.set("model", result.route.value)
+            span.set("cascaded", result.cascaded)
+            span.set("schema_valid", result.ok)
+            span.set("emotion", str(result.reply.emotion))
+            span.set("action", str(result.reply.action))
+        if result.cascaded:
+            reason = f"{decision.reason}; cascade: {result.error}"
+            update = {"route": Route.LARGE, "cascaded": True, "reason": reason}
+            decision = decision.model_copy(update=update)
+        return result.reply, decision
+
+    def _guard(
+        self,
+        turn: TurnInput,
+        decision: RouteDecision,
+        chunks: list[Chunk],
+        reply: AgentReply,
+        timer: StageTimer,
+    ) -> tuple[AgentReply, RouteDecision]:
+        if self.guard is None:
+            return reply, decision
+        ctx = GuardContext(history=turn.state.turns, chunks=chunks)
+        first = self._check(reply, ctx, timer)
+        if not first:
+            return reply, decision
+        with timer(StageName.LLM) as span:
+            context = [*chunks, feedback_chunk(first)]
+            result = reply_with_status(self.large, turn.state.turns, context)
+            span.set("model", Route.LARGE.value)
+            span.set("regenerated", True)
+            span.set("schema_valid", result.ok)
+        cites = tuple(c for c in result.reply.citations if c != FEEDBACK_CHUNK_ID)
+        retry = result.reply.model_copy(update={"citations": cites})
+        second = self._check(retry, ctx, timer)
+        self.last_violations = (*first, *second)
+        if second:
+            reason = f"{decision.reason}; guard: {_kinds(first)} then {_kinds(second)}"
+            update = {"route": Route.HUMAN, "regenerated": True, "reason": reason}
+            return HANDOFF_REPLY, decision.model_copy(update=update)
+        reason = f"{decision.reason}; guard: {_kinds(first)}, regenerated on large"
+        update = {"route": Route.LARGE, "regenerated": True, "reason": reason}
+        return retry, decision.model_copy(update=update)
+
+    def _check(self, reply: AgentReply, ctx: GuardContext, timer: StageTimer) -> list[Violation]:
+        assert self.guard is not None
+        with timer(StageName.GUARD) as span:
+            violations = self.guard.check(reply, ctx)
+            span.set("n_violations", len(violations))
+            span.set("violations", _kinds(violations))  # "" when the reply passed
+        return violations

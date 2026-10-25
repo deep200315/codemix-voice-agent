@@ -7,6 +7,7 @@ Task 13's turn router plugs in as another `Responder` (small / large / clarify /
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from codemix.components.llm.status import reply_with_status
 from codemix.domain.dialogue import SessionState
 from codemix.domain.enums import StageName
 from codemix.domain.reply import AgentReply
@@ -45,7 +46,9 @@ class RagLLMResponder:
             span.set("n_chunks", len(chunks))
             span.set("chunk_ids", ",".join(c.id for c in chunks))
         with timer(StageName.LLM) as span:
-            reply = self.llm.reply(turn.state.turns, chunks)
+            result = reply_with_status(self.llm, turn.state.turns, chunks)
+            reply = result.reply
+            span.set("schema_valid", result.ok)
             span.set("emotion", str(reply.emotion))
             span.set("action", str(reply.action))
         return reply

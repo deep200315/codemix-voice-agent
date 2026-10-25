@@ -32,7 +32,10 @@ def test_turn_returns_audio_transcript_reply_and_latency(pipelines: PipelineCach
     assert "sir meri salary late aayi hai" in turn.transcript and "1000 ms" in turn.transcript
     assert "emotion `empathetic`" in turn.reply and "action `continue`" in turn.reply
     assert "`policy-1`" in turn.reply
-    assert [row[0] for row in turn.latency] == ["vad", "asr", "rag", "llm", "tts", "total"]
+    assert [row[0] for row in turn.latency] == [
+        *("vad", "asr", "lid", "rag", "route", "llm", "guard", "tts"),
+        "total",
+    ]
     assert all(len(row) == len(LATENCY_HEADERS) for row in turn.latency)
     assert {row[2] for row in turn.latency} == {"cold"}
     assert turn.latency[-1][3] == "1480" and turn.latency[3][4] == "stub"

@@ -21,10 +21,15 @@ def escalation_reason(
     """Why this turn must go to a human, or None. `state` already counts this turn."""
     if state.escalated:
         return "already_escalated"
-    if signals.intent in rules.human_on_intents:
-        return f"intent:{signals.intent}"
-    if state.angry_streak >= rules.angry_turns_to_human:
-        return f"angry_streak:{state.angry_streak}"
+    return human_reason(signals.intent, state.angry_streak, rules)
+
+
+def human_reason(intent: str, angry_streak: int, rules: EscalationRules) -> str | None:
+    """The per-turn handoff rules (human intents, angry streak); the turn router reuses this."""
+    if intent in rules.human_on_intents:
+        return f"intent:{intent}"
+    if angry_streak >= rules.angry_turns_to_human:
+        return f"angry_streak:{angry_streak}"
     return None
 
 

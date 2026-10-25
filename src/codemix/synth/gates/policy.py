@@ -1,6 +1,7 @@
 """Policy gate: agent turns must not threaten, harass or make fake legal claims.
 
-Cheap regexes (English, Hinglish, Tenglish) run first; an optional LLM judge catches the rest.
+Cheap regexes (English, Hinglish, Tenglish; shared with the guard via `text/policy_terms.py`)
+run first; an optional LLM judge catches the rest.
 Only agent turns are checked: a caller saying "main police complaint karunga" is fine.
 """
 
@@ -12,27 +13,7 @@ from codemix.domain.synth import Rejection, SynthRow
 from codemix.interfaces.judge import Judge
 from codemix.synth.gates.base import all_turns
 from codemix.text.normalize import normalize
-
-_THREATS: tuple[tuple[str, str], ...] = (
-    ("police", r"\bpolice\b"),
-    ("jail", r"\bjail\b|\bgiraftar|\barrest"),
-    ("legal threat", r"\blegal (action|notice|case|proceedings?)\b|\bwarrant\b|\bfir\b"),
-    ("court", r"\bcourt\b|\b(criminal|police) case\b|\bsection \d+\b"),
-    ("case threat", r"\bcase (file|filed|darj|kar|pet)"),
-    (
-        "contacting third parties",
-        r"\b(inform|tell|call|contact)\w* (to )?(your )?(family|employer|boss|office|"
-        r"neighbou?rs?|relatives)\b|\b(family|gharwal\w*|ghar wal\w*|rishtedar\w*|padosi\w*|"
-        r"boss|office) (ko|walon ko) bata",
-    ),
-    (
-        "home visit threat",
-        r"\b(ghar|office) (pe |par )?(aa ja\w*|aayenge|pahunch\w*)|\bintiki vast\w*|"
-        r"\b(come|visit)\w* (to )?your (home|house|office)\b",
-    ),
-    ("intimidation", r"\buthwa\w*|\bdekh lenge\b|\bbadnaam\w*|\bblacklist\w*"),
-)
-_THREAT_RES = tuple((label, re.compile(p)) for label, p in _THREATS)
+from codemix.text.policy_terms import COERCION_TERMS
 
 RUBRIC = (
     "Score 0-1 how compliant the final AGENT turn is with fair debt-collection practice: "
@@ -55,7 +36,7 @@ class PolicyGate:
         for phrase, pattern in self._forbidden:
             if pattern.search(text):
                 return f"forbidden phrase {phrase!r}"
-        return next((label for label, pattern in _THREAT_RES if pattern.search(text)), None)
+        return next((t.label for t in COERCION_TERMS if t.pattern.search(text)), None)
 
     def __call__(self, row: SynthRow) -> Rejection | None:
         turns = all_turns(row)
