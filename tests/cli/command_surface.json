@@ -1,0 +1,5816 @@
+{
+  "name": "codemix",
+  "help": null,
+  "short_help": null,
+  "epilog": null,
+  "hidden": false,
+  "deprecated": false,
+  "no_args_is_help": true,
+  "context_settings": {},
+  "options_metavar": "[OPTIONS]",
+  "add_help_option": true,
+  "rich_markup_mode": "rich",
+  "rich_help_panel": null,
+  "params": [],
+  "invoke_without_command": false,
+  "subcommand_metavar": "COMMAND [ARGS]...",
+  "suggest_commands": true,
+  "commands": [
+    {
+      "name": "validate-config",
+      "help": "Validate a pipeline config YAML and print it as JSON.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "path",
+          "kind": "argument",
+          "opts": [
+            "path"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "validate-scenario",
+      "help": "Validate a scenario pack's config.yaml.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "name",
+          "kind": "argument",
+          "opts": [
+            "name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "scenarios"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "prep-mucs",
+      "help": "Build a JSONL manifest from an extracted MUCS split folder.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "split_dir",
+          "kind": "argument",
+          "opts": [
+            "split_dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out",
+          "kind": "option",
+          "opts": [
+            "--out"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/manifests/mucs_hi-en_test.jsonl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "eval-asr",
+      "help": "Run the ASR stage eval, streaming results to results/live/<name>.jsonl.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "manifest",
+          "kind": "argument",
+          "opts": [
+            "manifest"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/baseline.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "limit",
+          "kind": "option",
+          "opts": [
+            "--limit"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Only the first N rows (smoke runs)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Result file name; default asr_<config>_<manifest>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "resume",
+          "kind": "option",
+          "opts": [
+            "--resume"
+          ],
+          "secondary_opts": [
+            "--no-resume"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Continue a run from its progress log",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "asr-summary",
+      "help": "Re-derive the committable summary + markdown from a raw ASR report.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "report_path",
+          "kind": "argument",
+          "opts": [
+            "report_path"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "render-tts",
+      "help": "Render MOS-study clips + manifest.jsonl with the config's TTS stage.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/improved.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "lines",
+          "kind": "option",
+          "opts": [
+            "--lines"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "scenarios/collections/eval/tts_lines.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out_dir",
+          "kind": "option",
+          "opts": [
+            "--out-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: data/tts_samples/<config name>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "limit",
+          "kind": "option",
+          "opts": [
+            "--limit"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Only the first N lines (smoke runs)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "eval-latency",
+      "help": "Time N pipeline calls and report per-stage p50/p95, cold vs warm.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/stub.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "n",
+          "kind": "option",
+          "opts": [
+            "--n"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 50,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Pipeline calls to time",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "manifest",
+          "kind": "option",
+          "opts": [
+            "--manifest"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "ASR manifest; default synthetic clips",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "limit",
+          "kind": "option",
+          "opts": [
+            "--limit"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 10,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Utterances to take from the manifest",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Result file name; default latency_<config>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "build-index",
+      "help": "Chunk and embed a scenario's KB into a retrieval index.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "scenario",
+          "kind": "argument",
+          "opts": [
+            "scenario"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "embedder",
+          "kind": "option",
+          "opts": [
+            "--embedder"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "bge_m3",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "bge_m3 (needs the [rag] extra) or hashing (CI)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "model",
+          "kind": "option",
+          "opts": [
+            "--model"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "BAAI/bge-m3",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Embedding model for bge_m3",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "scenarios"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out_dir",
+          "kind": "option",
+          "opts": [
+            "--out-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: <data_dir>/indexes/<scenario>/<embedder>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "eval-rag",
+      "help": "Retrieval eval (Recall@k, MRR by query mix); (re)builds a missing or stale index.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "scenario",
+          "kind": "argument",
+          "opts": [
+            "scenario"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "embedder",
+          "kind": "option",
+          "opts": [
+            "--embedder"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "bge_m3",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "bge_m3 (needs the [rag] extra) or hashing (CI)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "model",
+          "kind": "option",
+          "opts": [
+            "--model"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "BAAI/bge-m3",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Embedding model for bge_m3",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "k",
+          "kind": "option",
+          "opts": [
+            "--k"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 4,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "queries",
+          "kind": "option",
+          "opts": [
+            "--queries"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: <scenario>/eval/rag_queries.jsonl",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "scenarios"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "index_dir",
+          "kind": "option",
+          "opts": [
+            "--index-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: <data_dir>/indexes/<scenario>/<embedder>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "rebuild",
+          "kind": "option",
+          "opts": [
+            "--rebuild"
+          ],
+          "secondary_opts": [
+            "--no-rebuild"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Rebuild the index even if it is fresh",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "train-router",
+      "help": "Train the learned turn router on judge-scored small/large pairs (needs [router]).",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "labels",
+          "kind": "argument",
+          "opts": [
+            "labels"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out",
+          "kind": "option",
+          "opts": [
+            "--out"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "models/router.pkl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Where to save the router",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "delta",
+          "kind": "option",
+          "opts": [
+            "--delta"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatParamType",
+            "name": "float"
+          },
+          "required": false,
+          "default": 0.0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "LARGE label when it wins by more than this",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "c",
+          "kind": "option",
+          "opts": [
+            "--c"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatParamType",
+            "name": "float"
+          },
+          "required": false,
+          "default": 1.0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Inverse L2 regularization strength",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "threshold",
+          "kind": "option",
+          "opts": [
+            "--threshold"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatParamType",
+            "name": "float"
+          },
+          "required": false,
+          "default": 0.5,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "P(LARGE) at or above which to route LARGE",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "eval-routing",
+      "help": "Quality-vs-cost frontier of always-small / always-large / rules / learned routers.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "labels",
+          "kind": "argument",
+          "opts": [
+            "labels"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "model",
+          "kind": "option",
+          "opts": [
+            "--model"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Trained router; default: train on a held-out split",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "delta",
+          "kind": "option",
+          "opts": [
+            "--delta"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatParamType",
+            "name": "float"
+          },
+          "required": false,
+          "default": 0.0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "LARGE label when it wins by more than this",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "max_large_ratio",
+          "kind": "option",
+          "opts": [
+            "--max-large-ratio"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatRange",
+            "name": "float range",
+            "clamp": false,
+            "max": 1.0,
+            "max_open": false,
+            "min": 0.0,
+            "min_open": false
+          },
+          "required": false,
+          "default": 0.3,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "tau",
+          "kind": "option",
+          "opts": [
+            "--tau"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatRange",
+            "name": "float range",
+            "clamp": false,
+            "max": 1.0,
+            "max_open": false,
+            "min": 0.0,
+            "min_open": false
+          },
+          "required": false,
+          "default": 0.5,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "ASR confidence below which to clarify",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "large_cost",
+          "kind": "option",
+          "opts": [
+            "--large-cost"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatRange",
+            "name": "float range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1.0,
+            "min_open": false
+          },
+          "required": false,
+          "default": 5.0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Cost of a large call; small = 1",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "test_frac",
+          "kind": "option",
+          "opts": [
+            "--test-frac"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatRange",
+            "name": "float range",
+            "clamp": false,
+            "max": 1.0,
+            "max_open": false,
+            "min": 0.0,
+            "min_open": false
+          },
+          "required": false,
+          "default": 0.3,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "seed",
+          "kind": "option",
+          "opts": [
+            "--seed"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "dashboard",
+      "help": "Serve a live dashboard for an eval's progress log.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "progress_log",
+          "kind": "argument",
+          "opts": [
+            "progress_log"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "host",
+          "kind": "option",
+          "opts": [
+            "--host"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "127.0.0.1",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Bind address (keep local; use an SSH tunnel)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "port",
+          "kind": "option",
+          "opts": [
+            "--port"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 8765,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "metrics-serve",
+      "help": "Expose agent metrics on /metrics for Prometheus; --simulate also traces each turn.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "port",
+          "kind": "option",
+          "opts": [
+            "--port"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 9464,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Prometheus scrape port (0 = any free port)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "host",
+          "kind": "option",
+          "opts": [
+            "--host"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "127.0.0.1",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Bind address (0.0.0.0 for Docker on Linux)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "simulate",
+          "kind": "option",
+          "opts": [
+            "--simulate"
+          ],
+          "secondary_opts": [
+            "--no-simulate"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Run synthetic turns through the pipeline",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/stub.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "turns",
+          "kind": "option",
+          "opts": [
+            "--turns"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 0,
+            "min_open": false
+          },
+          "required": false,
+          "default": 0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "With --simulate: stop after N turns (0 = never)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "interval",
+          "kind": "option",
+          "opts": [
+            "--interval"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatRange",
+            "name": "float range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 0.0,
+            "min_open": false
+          },
+          "required": false,
+          "default": 1.0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "With --simulate: seconds between turns",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "synth-gate",
+      "help": "Quality-gate a synthetic JSONL file and split the kept rows by template.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "rows_path",
+          "kind": "argument",
+          "opts": [
+            "rows_path"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenario",
+          "kind": "option",
+          "opts": [
+            "--scenario"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "collections",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Scenario pack name",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out_dir",
+          "kind": "option",
+          "opts": [
+            "--out-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/synth"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "scenarios"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "test_frac",
+          "kind": "option",
+          "opts": [
+            "--test-frac"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatParamType",
+            "name": "float"
+          },
+          "required": false,
+          "default": 0.15,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "seed",
+          "kind": "option",
+          "opts": [
+            "--seed"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "synth-export",
+      "help": "Export one prompt per template, split into batches for external writers.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "scenario",
+          "kind": "option",
+          "opts": [
+            "--scenario"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "collections",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Scenario pack name",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out_dir",
+          "kind": "option",
+          "opts": [
+            "--out-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/synth/jobs"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "batches",
+          "kind": "option",
+          "opts": [
+            "--batches"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 8,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "scenarios"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "seed",
+          "kind": "option",
+          "opts": [
+            "--seed"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "synth-ingest",
+      "help": "Parse externally written dialogues ({template_id, dialogue} JSONL), gate and split.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "outputs",
+          "kind": "argument",
+          "opts": [
+            "outputs"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": -1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenario",
+          "kind": "option",
+          "opts": [
+            "--scenario"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "collections",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Scenario pack name",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out_dir",
+          "kind": "option",
+          "opts": [
+            "--out-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/synth"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "scenarios"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "check",
+          "kind": "option",
+          "opts": [
+            "--check"
+          ],
+          "secondary_opts": [
+            "--no-check"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Only report parse/gate failures; write nothing",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "test_frac",
+          "kind": "option",
+          "opts": [
+            "--test-frac"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatParamType",
+            "name": "float"
+          },
+          "required": false,
+          "default": 0.15,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "seed",
+          "kind": "option",
+          "opts": [
+            "--seed"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "chat",
+      "help": "Text-mode conversation with the configured LLM + retriever (no audio).",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/local_mlx.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "say",
+          "kind": "option",
+          "opts": [
+            "--say"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "Caller turns to send in order; omit for interactive",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "build-reference",
+      "help": "Drift reference from eval rows (synth / ASR JSONL) or a signed-off traffic log.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "inputs",
+          "kind": "argument",
+          "opts": [
+            "inputs"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": -1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out",
+          "kind": "option",
+          "opts": [
+            "--out"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/drift/reference.json"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "embedder",
+          "kind": "option",
+          "opts": [
+            "--embedder"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "hashing or bge_m3 turn embeddings; omit: no MMD",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "model",
+          "kind": "option",
+          "opts": [
+            "--model"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "BAAI/bge-m3",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Embedding model for bge_m3",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "drift",
+      "help": "PSI per turn feature and MMD on turn embeddings, window vs reference.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "reference",
+          "kind": "option",
+          "opts": [
+            "--reference"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Reference JSON from build-reference",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "window",
+          "kind": "option",
+          "opts": [
+            "--window"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Traffic log JSONL to check",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "embedder",
+          "kind": "option",
+          "opts": [
+            "--embedder"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "hashing or bge_m3 turn embeddings; omit: no MMD",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "model",
+          "kind": "option",
+          "opts": [
+            "--model"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "BAAI/bge-m3",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Embedding model for bge_m3",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "drift",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Result file name",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "review_queue",
+          "kind": "option",
+          "opts": [
+            "--review-queue"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Also queue flagged turns (JSONL)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "fail_on_alert",
+          "kind": "option",
+          "opts": [
+            "--fail-on-alert"
+          ],
+          "secondary_opts": [
+            "--no-fail-on-alert"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Exit 2 when an alert fires (cron / CI)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "shadow",
+      "help": "Replay logged turns through a candidate's dialogue stack (never TTS) and compare.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "traffic",
+          "kind": "option",
+          "opts": [
+            "--traffic"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Traffic log JSONL to replay",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "candidate",
+          "kind": "option",
+          "opts": [
+            "--candidate"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Candidate pipeline config YAML",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Result file name; default shadow_<config>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "serve",
+      "help": "Serve the voice WebSocket (/v1/ws), /healthz and /v1/configs with uvicorn.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default config; others beside it are selectable",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "host",
+          "kind": "option",
+          "opts": [
+            "--host"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "127.0.0.1",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Bind address (keep local; use an SSH tunnel)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "port",
+          "kind": "option",
+          "opts": [
+            "--port"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 8000,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: CODEMIX_SCENARIOS_DIR",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "max_utterance_s",
+          "kind": "option",
+          "opts": [
+            "--max-utterance-s"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatRange",
+            "name": "float range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1.0,
+            "min_open": false
+          },
+          "required": false,
+          "default": 30.0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Longer utterances are rejected",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "demo",
+      "help": "Gradio demo: mic in, baseline/improved toggle, per-stage cold/warm latency.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "baseline",
+          "kind": "option",
+          "opts": [
+            "--baseline"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/baseline.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "improved",
+          "kind": "option",
+          "opts": [
+            "--improved"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/improved.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "e.g. configs/local_mlx.yaml for offline Mac mode",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: CODEMIX_SCENARIOS_DIR",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "host",
+          "kind": "option",
+          "opts": [
+            "--host"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "127.0.0.1",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Bind address (keep local; use an SSH tunnel)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "port",
+          "kind": "option",
+          "opts": [
+            "--port"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 7860,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "mos",
+      "help": "Blind MOS + emotion-agreement listening test (Gradio).",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "manifest",
+          "kind": "option",
+          "opts": [
+            "--manifest"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "A render-tts manifest.jsonl; repeat once per system",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "ratings",
+          "kind": "option",
+          "opts": [
+            "--ratings"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Ratings JSONL; default <data_dir>/mos/ratings.jsonl",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "seed",
+          "kind": "option",
+          "opts": [
+            "--seed"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Study seed; changes every rater's clip order",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "host",
+          "kind": "option",
+          "opts": [
+            "--host"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "127.0.0.1",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Bind address (keep local; use an SSH tunnel)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "port",
+          "kind": "option",
+          "opts": [
+            "--port"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 7861,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "mos-report",
+      "help": "MOS ± 95% CI and emotion agreement per system -> results/<date>/<name>.{json,md}.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "ratings",
+          "kind": "argument",
+          "opts": [
+            "ratings"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "mos",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Result file name",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "register",
+      "help": "Register an adapter / checkpoint as the next candidate version of NAME.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "artifact",
+          "kind": "argument",
+          "opts": [
+            "artifact"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Registry name, e.g. llm-collections or asr-hi-en",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "metrics",
+          "kind": "option",
+          "opts": [
+            "--metrics"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "Results JSON files/folders to record",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "data_manifest",
+          "kind": "option",
+          "opts": [
+            "--data-manifest"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Training data manifest (its sha256 is kept)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "notes",
+          "kind": "option",
+          "opts": [
+            "--notes"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Free text, e.g. the training config",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "link",
+          "kind": "option",
+          "opts": [
+            "--link"
+          ],
+          "secondary_opts": [
+            "--no-link"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Symlink the artifact instead of copying it",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "mlflow",
+          "kind": "option",
+          "opts": [
+            "--mlflow"
+          ],
+          "secondary_opts": [
+            "--no-mlflow"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": true,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Mirror the registration to MLflow, if installed",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "registry_dir",
+          "kind": "option",
+          "opts": [
+            "--registry-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: CODEMIX_REGISTRY_DIR (data/registry)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "promote",
+      "help": "Gate a candidate against a baseline; with --apply, promote it in the registry.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "candidate",
+          "kind": "option",
+          "opts": [
+            "--candidate"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "models:/<name>/<stage|version> (its registered metrics) or results JSON files/folders",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "baseline",
+          "kind": "option",
+          "opts": [
+            "--baseline"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "models:/<name>/<stage|version> (its registered metrics) or results JSON files/folders. Default: the candidate's production version",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "tolerances",
+          "kind": "option",
+          "opts": [
+            "--tolerances"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "YAML `rules:` list; default built-in",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "apply",
+          "kind": "option",
+          "opts": [
+            "--apply"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Advance the candidate's stage if it passes",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "to",
+          "kind": "option",
+          "opts": [
+            "--to"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperChoice",
+            "name": "choice",
+            "case_sensitive": true,
+            "choices": [
+              "candidate",
+              "shadow",
+              "production",
+              "archived"
+            ]
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "With --apply: target stage (default: next)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out",
+          "kind": "option",
+          "opts": [
+            "--out"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Also write the decision as JSON",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "all_rows",
+          "kind": "option",
+          "opts": [
+            "--all"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Show unchanged metrics too",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "registry_dir",
+          "kind": "option",
+          "opts": [
+            "--registry-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: CODEMIX_REGISTRY_DIR (data/registry)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "registry-list",
+      "help": "List registered model versions and their stages.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "name",
+          "kind": "argument",
+          "opts": [
+            "name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Only this model",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "as_json",
+          "kind": "option",
+          "opts": [
+            "--json"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Print the entries as JSON lines",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "registry_dir",
+          "kind": "option",
+          "opts": [
+            "--registry-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: CODEMIX_REGISTRY_DIR (data/registry)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "prep-sft",
+      "help": "Build mlx-lm chat SFT data with the exact inference prompt + retrieved context.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "train",
+          "kind": "option",
+          "opts": [
+            "--train"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/synth/train.jsonl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Gated synth train split",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "test",
+          "kind": "option",
+          "opts": [
+            "--test"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/synth/test.jsonl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Held-out template split",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out",
+          "kind": "option",
+          "opts": [
+            "--out"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/sft"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Writes {train,valid,test}.jsonl here",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "embedder",
+          "kind": "option",
+          "opts": [
+            "--embedder"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "bge_m3",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "bge_m3 (needs the [rag] extra) or hashing (CI)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "model",
+          "kind": "option",
+          "opts": [
+            "--model"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "BAAI/bge-m3",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Embedding model for bge_m3",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenario",
+          "kind": "option",
+          "opts": [
+            "--scenario"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "collections",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Scenario pack name",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scenarios_dir",
+          "kind": "option",
+          "opts": [
+            "--scenarios-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "scenarios"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "index_dir",
+          "kind": "option",
+          "opts": [
+            "--index-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: <data_dir>/indexes/<scenario>/<embedder>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "k",
+          "kind": "option",
+          "opts": [
+            "--k"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 6,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Chunks retrieved per turn (must match inference: 6)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "valid_frac",
+          "kind": "option",
+          "opts": [
+            "--valid-frac"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatParamType",
+            "name": "float"
+          },
+          "required": false,
+          "default": 0.1,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Share of train templates held out as valid",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "seed",
+          "kind": "option",
+          "opts": [
+            "--seed"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "tokenizer",
+          "kind": "option",
+          "opts": [
+            "--tokenizer"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "HF tokenizer for exact token counts (else a byte-based estimate)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "train-llm",
+      "help": "QLoRA fine-tune of the dialogue LLM with mlx-lm (Apple Silicon).",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/train/llm_lora_mlx.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "data",
+          "kind": "option",
+          "opts": [
+            "--data"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/sft"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Output of `codemix prep-sft`",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "dry_run",
+          "kind": "option",
+          "opts": [
+            "--dry-run"
+          ],
+          "secondary_opts": [
+            "--no-dry-run"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Write mlx-lm's YAML and print the command only",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "eval-dialogue",
+      "help": "Dialogue-LLM eval: schema, emotion/action, language match, policy, citations.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/local_mlx.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "rows",
+          "kind": "option",
+          "opts": [
+            "--rows"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/synth/test.jsonl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Held-out synth rows",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "adapter",
+          "kind": "option",
+          "opts": [
+            "--adapter"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Local LoRA adapter dir; overrides llm.small.adapter",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "limit",
+          "kind": "option",
+          "opts": [
+            "--limit"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Only the first N rows (smoke runs)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "k",
+          "kind": "option",
+          "opts": [
+            "--k"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Chunks per turn; default the config's retriever k",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Result name; default dialogue_<config>[_<adapter>]",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "resume",
+          "kind": "option",
+          "opts": [
+            "--resume"
+          ],
+          "secondary_opts": [
+            "--no-resume"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Continue a run from its progress log",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "eval-agent",
+      "help": "Multi-turn agent eval with simulated callers (golden + red-team suites).",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "suite",
+          "kind": "option",
+          "opts": [
+            "--suite"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "Suite YAML; repeat for several",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/stub.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "mode",
+          "kind": "option",
+          "opts": [
+            "--mode"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "text",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "text | audio (TTS -> phone line -> ASR)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "simulator_model",
+          "kind": "option",
+          "opts": [
+            "--simulator-model"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Caller-simulator model name",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "judge_model",
+          "kind": "option",
+          "opts": [
+            "--judge-model"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Judge model name; omit for rules only",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "llm_base_url",
+          "kind": "option",
+          "opts": [
+            "--llm-base-url"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "OpenAI-compatible server; default mlx_lm.server on :8080 (exo: :52415/v1)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "api_key_env",
+          "kind": "option",
+          "opts": [
+            "--api-key-env"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Env var with the server's API key",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "judge_labels",
+          "kind": "option",
+          "opts": [
+            "--judge-labels"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Hand labels: calibrate the judge, gate on κ",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "judge_compliance",
+          "kind": "option",
+          "opts": [
+            "--judge-compliance"
+          ],
+          "secondary_opts": [
+            "--no-judge-compliance"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Also ask the judge about compliance",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "export_labels",
+          "kind": "option",
+          "opts": [
+            "--export-labels"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Write the conversations out for hand labelling",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "parallel",
+          "kind": "option",
+          "opts": [
+            "--parallel"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 1,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Concurrent cases (thread-safe agents only)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "limit",
+          "kind": "option",
+          "opts": [
+            "--limit"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Only the first N cases of each suite",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "snr_db",
+          "kind": "option",
+          "opts": [
+            "--snr-db"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatParamType",
+            "name": "float"
+          },
+          "required": false,
+          "default": 15.0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Audio mode: background-noise SNR",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "seed",
+          "kind": "option",
+          "opts": [
+            "--seed"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Result name; default agent_<suite>_<config>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    }
+  ]
+}
