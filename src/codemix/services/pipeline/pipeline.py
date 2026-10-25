@@ -1,7 +1,8 @@
 """VAD → ASR → normalize → dialogue (RAG + LLM) → TTS, with every stage traced (Task 8).
 
-Language ID, turn routing and the policy guard (lid / route / guard spans) arrive in
-Task 13; routing slots in as a `Responder` on the dialogue manager.
+Task 13 adds a `lid` span (sticky per-call language router; it sets the session language
+the LLM replies in and TTS speaks) and, unless `routing.kind` is `always_small`, a routed
+`Responder` that records `route` and `guard` spans alongside `rag` and `llm`.
 """
 
 from dataclasses import dataclass
@@ -12,8 +13,9 @@ import numpy as np
 from codemix.components.factory import PipelineComponents, build_pipeline_components
 from codemix.config.loader import load_scenario
 from codemix.config.pipeline import PipelineConfig
+from codemix.config.routing import LanguageRouterConfig
 from codemix.config.scenario import ScenarioConfig
-from codemix.domain.enums import StageName
+from codemix.domain.enums import Lang, StageName
 from codemix.domain.reply import AgentReply
 from codemix.domain.speech import SpeechSegment
 from codemix.domain.trace import Trace
@@ -23,6 +25,8 @@ from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder
 from codemix.services.pipeline.tracer import Tracer
 from codemix.services.pipeline.versions import stage_versions
+from codemix.services.routing.language_router import LanguageRouter
+from codemix.services.routing.wiring import build_routed_responder
 from codemix.text.normalize import normalize
 
 DEFAULT_K = 4
@@ -52,6 +56,7 @@ class Pipeline:
         tracer: Tracer | None = None,
         responder: Responder | None = None,
         k: int = DEFAULT_K,
+        language: LanguageRouterConfig | None = None,
     ) -> None:
         self.components = components
         self.scenario = scenario
@@ -59,18 +64,36 @@ class Pipeline:
         self.dialogue = DialogueManager(
             scenario, components.llm_small, components.retriever, k=k, responder=responder
         )
+        self.language = language or LanguageRouterConfig()
+        self._languages: dict[str, LanguageRouter] = {}  # one sticky router per call
 
     @classmethod
     def from_config(
         cls, cfg: PipelineConfig, scenarios_dir: str | Path = "scenarios"
     ) -> "Pipeline":
         """Build every stage from config and load the scenario pack it names."""
+        components = build_pipeline_components(cfg)
+        scenario = load_scenario(cfg.scenario, scenarios_dir)
+        k = getattr(cfg.retriever, "k", DEFAULT_K)
         return cls(
-            build_pipeline_components(cfg),
-            load_scenario(cfg.scenario, scenarios_dir),
+            components,
+            scenario,
             tracer=Tracer(stage_versions(cfg)),
-            k=getattr(cfg.retriever, "k", DEFAULT_K),
+            k=k,
+            responder=build_routed_responder(cfg.routing, components, scenario, k=k),
+            language=cfg.routing.language,
         )
+
+    def _update_language(self, session_id: str, transcript: Transcript) -> Lang:
+        """Fold this turn into the call's language router and store the result on the session."""
+        state = self.dialogue.session(session_id)
+        router = self._languages.setdefault(
+            session_id, LanguageRouter(self.language, initial=state.lang)
+        )
+        lang = router.update(transcript)
+        if lang is not state.lang:
+            self.dialogue.store.put(state.model_copy(update={"lang": lang}))
+        return lang
 
     def run(self, audio: np.ndarray, sr: int, *, session_id: str) -> PipelineResult:
         """One caller utterance in, the spoken agent reply out."""
@@ -89,6 +112,8 @@ class Pipeline:
                 span.set("confidence", transcript.confidence)
                 span.set("audio_ms", transcript.audio_ms)
             transcript = transcript.model_copy(update={"text": normalize(transcript.text)})
+            with rec.stage(StageName.LID) as span:
+                span.set("lang", self._update_language(session_id, transcript).value)
             reply = self.dialogue.step(session_id, transcript, timer=rec.stage)
 
         lang = self.dialogue.session(session_id).lang

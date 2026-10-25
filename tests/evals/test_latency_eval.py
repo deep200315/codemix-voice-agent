@@ -19,7 +19,16 @@ def test_reports_one_cold_sample_and_warm_rest(repo_root: Path) -> None:
     report = evaluate_latency(pipeline, clips, n=12, config_name=cfg.name)
 
     assert report.n_runs == 12 and report.n_utterances == 2
-    assert [r.stage for r in report.stages] == ["vad", "asr", "rag", "llm", "tts"]
+    assert [r.stage for r in report.stages] == [
+        "vad",
+        "lid",
+        "asr",
+        "rag",
+        "route",
+        "llm",
+        "guard",
+        "tts",
+    ]
     for row in report.stages:
         assert row.cold is not None and row.cold.n == 1
         assert row.warm is not None and row.warm.n == 11

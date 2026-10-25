@@ -1,0 +1,213 @@
+import json
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+from codemix.components.llm.chat_llm import ChatLLM
+from codemix.components.llm.scenario_prompt import load_scenario_prompt
+from codemix.config.routing import RouterConfig
+from codemix.config.scenario import ScenarioConfig
+from codemix.domain.dialogue import SessionState, Turn
+from codemix.domain.enums import Action, Route, Speaker, StageName
+from codemix.domain.llm import Message
+from codemix.domain.transcript import Transcript
+from codemix.services.dialogue.canned import CLARIFY_REPLY, HANDOFF_REPLY
+from codemix.services.dialogue.manager import DialogueManager
+from codemix.services.dialogue.responder import Responder, TurnInput
+from codemix.services.dialogue.signals import detect_signals
+from codemix.services.dialogue.timing import null_timer
+from codemix.services.guard.guard import FEEDBACK_CHUNK_ID, Guard
+from codemix.services.pipeline.tracer import Tracer
+from codemix.services.routing.learned import FEATURE_NAMES, LearnedRouter
+from codemix.services.routing.responder import RoutedResponder
+from codemix.services.routing.turn_router import TurnRouter
+
+MakeLLM = Callable[..., Any]
+WAIVER = "Chinta mat kijiye, aapka loan waive ho gaya"
+
+
+def _responder(
+    small: Any, large: Any, retriever: Any, scenario: ScenarioConfig, **cfg: Any
+) -> RoutedResponder:
+    router = TurnRouter(RouterConfig(**{"kind": "rules", **cfg}), escalation=scenario.escalation)
+    return RoutedResponder(small, large, retriever, router, Guard.for_scenario(scenario), k=2)
+
+
+def _turn(text: str, confidence: float = 0.95, streak: int = 0) -> TurnInput:
+    state = SessionState(
+        session_id="call-1",
+        scenario="collections",
+        turns=(Turn(speaker=Speaker.USER, text=text),),
+        angry_streak=streak,
+    )
+    transcript = Transcript(text=text, confidence=confidence, audio_ms=1000)
+    return TurnInput(state, transcript, detect_signals(text))
+
+
+def _stages(responder: RoutedResponder, turn: TurnInput) -> tuple[Any, list[StageName]]:
+    rec = Tracer().trace()
+    reply = responder.respond(turn, rec.stage)
+    return reply, [s.stage for s in rec.build().spans]
+
+
+def test_plugs_into_dialogue_manager(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM, failing_llm: Any
+) -> None:
+    small = make_status_llm(("Ji, kab tak pay kar payenge?", True))
+    responder = _responder(small, failing_llm, retriever, scenario)
+    assert isinstance(responder, Responder)
+    dm = DialogueManager(scenario, failing_llm, retriever, responder=responder)
+
+    assert dm.step("s1", "salary late aayi hai").text == "Ji, kab tak pay kar payenge?"
+    assert responder.last_decision is not None
+    assert responder.last_decision.route is Route.SMALL
+    assert len(small.calls) == 1 and retriever.queries == ["salary late aayi hai"]
+
+
+@pytest.mark.parametrize("kind", ["always_small", "always_large", "rules"])
+def test_low_confidence_turn_clarifies_without_llm_or_retrieval(
+    scenario: ScenarioConfig, retriever: Any, failing_llm: Any, kind: str
+) -> None:
+    responder = _responder(failing_llm, failing_llm, retriever, scenario, kind=kind)
+    dm = DialogueManager(scenario, failing_llm, retriever, responder=responder)
+    reply = dm.step("s1", Transcript(text="kal ... payment", confidence=0.3, audio_ms=900))
+    assert reply == CLARIFY_REPLY
+    assert responder.last_decision is not None
+    assert responder.last_decision.route is Route.CLARIFY
+    assert retriever.queries == []
+
+
+def test_three_angry_turns_hand_off_without_llm(
+    scenario: ScenarioConfig, retriever: Any, failing_llm: Any
+) -> None:
+    responder = _responder(failing_llm, failing_llm, retriever, scenario)
+    reply, stages = _stages(responder, _turn("bakwas band karo", streak=3))
+    assert reply == HANDOFF_REPLY and reply.action is Action.ESCALATE_HUMAN
+    assert stages == [StageName.ROUTE]
+    assert responder.last_decision is not None
+    assert responder.last_decision.reason == "angry_streak:3"
+
+
+def test_hard_turn_goes_large_and_spans_are_recorded(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM, failing_llm: Any
+) -> None:
+    large = make_status_llm(("Ji, main aapki baat samajhti hoon, hum verify karenge.", True))
+    responder = _responder(failing_llm, large, retriever, scenario, max_large_ratio=1.0)
+    reply, stages = _stages(responder, _turn("maine loan nahi liya"))
+    assert reply.text.startswith("Ji, main aapki baat")
+    assert stages == [StageName.RAG, StageName.ROUTE, StageName.LLM, StageName.GUARD]
+    decision = responder.last_decision
+    assert decision is not None and decision.route is Route.LARGE
+    assert decision.reason == "hard: dispute" and not decision.cascaded
+
+
+def test_span_attributes_follow_the_telemetry_contract(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
+) -> None:
+    small = make_status_llm((WAIVER, True))
+    large = make_status_llm(("Ji, main 14 din ka extension check kar sakti hoon.", False))
+    responder = _responder(small, large, retriever, scenario)
+    rec = Tracer().trace()
+    responder.respond(_turn("thoda time chahiye"), rec.stage)
+    spans = rec.build().spans
+    attrs = {s.stage: s.attributes for s in spans}  # the last span of each stage
+    assert attrs[StageName.ROUTE]["route"] == "small"
+    first_llm, regen_llm = (s.attributes for s in spans if s.stage is StageName.LLM)
+    assert first_llm["schema_valid"] is True and regen_llm["schema_valid"] is False
+    first_guard, second_guard = (s.attributes for s in spans if s.stage is StageName.GUARD)
+    assert first_guard["violations"] == "off_policy_promise"
+    assert second_guard["violations"] == ""
+
+
+def _chat(outputs: list[str], calls: list[int]) -> Callable[[Sequence[Message], int, float], str]:
+    def chat(messages: Sequence[Message], max_tokens: int, temperature: float) -> str:
+        calls.append(1)
+        return outputs[min(len(calls), len(outputs)) - 1]
+
+    return chat
+
+
+def test_schema_invalid_small_reply_cascades_to_large_exactly_once(
+    scenario: ScenarioConfig, retriever: Any, repo_root: Path
+) -> None:
+    prompt = load_scenario_prompt("collections", repo_root / "scenarios")
+    small_calls: list[int] = []
+    large_calls: list[int] = []
+    good = json.dumps({"text": "Ji, 14 din ka extension mil sakta hai.", "emotion": "empathetic"})
+    small = ChatLLM(
+        _chat(["Sure! Here you go."], small_calls), prompt, max_tokens=64, temperature=0
+    )
+    large = ChatLLM(_chat([good], large_calls), prompt, max_tokens=64, temperature=0)
+    responder = _responder(small, large, retriever, scenario)
+
+    reply, stages = _stages(responder, _turn("thoda time chahiye"))
+    assert reply.text == "Ji, 14 din ka extension mil sakta hai."
+    assert (len(small_calls), len(large_calls)) == (1, 1)
+    assert stages.count(StageName.LLM) == 1
+    decision = responder.last_decision
+    assert decision is not None and decision.cascaded and decision.route is Route.LARGE
+    assert "cascade: no JSON object found" in decision.reason
+
+
+def test_guard_violation_regenerates_once_on_large(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
+) -> None:
+    small = make_status_llm((WAIVER, True))
+    large = make_status_llm(("Ji, main 14 din ka extension check kar sakti hoon.", True))
+    responder = _responder(small, large, retriever, scenario)
+    reply, stages = _stages(responder, _turn("thoda time chahiye"))
+
+    assert reply.text.startswith("Ji, main 14 din")
+    assert len(large.calls) == 1
+    assert large.calls[0][1][-1].id == FEEDBACK_CHUNK_ID  # violation explained to the model
+    assert "off_policy_promise" in large.calls[0][1][-1].text
+    assert stages[-4:] == [StageName.LLM, StageName.GUARD, StageName.LLM, StageName.GUARD]
+    assert [v.kind.value for v in responder.last_violations] == ["off_policy_promise"]
+    decision = responder.last_decision
+    assert decision is not None and decision.regenerated and decision.route is Route.LARGE
+
+
+def test_second_guard_violation_goes_to_human(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
+) -> None:
+    small = make_status_llm((WAIVER, True))
+    large = make_status_llm(("Paisa nahi diya toh police aayegi", True))
+    responder = _responder(small, large, retriever, scenario)
+    reply, _ = _stages(responder, _turn("thoda time chahiye"))
+
+    assert reply == HANDOFF_REPLY
+    assert len(large.calls) == 1
+    decision = responder.last_decision
+    assert decision is not None and decision.route is Route.HUMAN and decision.regenerated
+    kinds = [v.kind.value for v in responder.last_violations]
+    assert kinds[0] == "off_policy_promise" and "threat" in kinds
+
+    dm = DialogueManager(scenario, small, retriever, responder=responder)
+    assert dm.step("s9", "thoda time chahiye").action is Action.ESCALATE_HUMAN
+    assert dm.session("s9").escalated
+
+
+def test_learned_router_with_embeddings_needs_an_embedder(
+    retriever: Any, make_status_llm: MakeLLM, make_model: Callable[[float], Any]
+) -> None:
+    model = make_model(0.9)
+    cfg = RouterConfig.model_construct(kind="learned", max_large_ratio=1.0)
+    router = TurnRouter(cfg, learned=LearnedRouter(model, embed_dim=2))
+    llm = make_status_llm()
+    with pytest.raises(ValueError, match="embedder"):
+        RoutedResponder(llm, llm, retriever, router)
+
+    class Embedder:
+        dim = 2
+
+        def embed(self, texts: Sequence[str]) -> Any:
+            return np.ones((len(texts), 2))
+
+    responder = RoutedResponder(llm, llm, retriever, router, embedder=Embedder())
+    responder.respond(_turn("thoda time chahiye"), null_timer)
+    assert model.seen[-1].shape == (1, len(FEATURE_NAMES) + 2)
+    assert responder.last_decision is not None
+    assert responder.last_decision.route is Route.LARGE

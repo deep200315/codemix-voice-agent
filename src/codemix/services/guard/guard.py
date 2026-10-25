@@ -1,0 +1,46 @@
+"""Policy guard: runs every check on an agent reply before TTS (plan.md §6.3).
+
+On a violation the turn router regenerates once on LARGE with `feedback_chunk` added to the
+context, so the model sees why its draft was blocked; a second violation goes to a human.
+"""
+
+from collections.abc import Sequence
+
+from codemix.config.scenario import ScenarioConfig
+from codemix.domain.reply import AgentReply
+from codemix.domain.retrieval import Chunk
+from codemix.domain.routing import Violation
+from codemix.services.guard.base import GuardCheck, GuardContext
+from codemix.services.guard.checks.legal_claim import LegalClaimCheck
+from codemix.services.guard.checks.off_policy import OffPolicyCheck
+from codemix.services.guard.checks.pii_echo import PiiEchoCheck
+from codemix.services.guard.checks.threat import ThreatCheck
+
+FEEDBACK_CHUNK_ID = "guard-feedback"
+
+
+class Guard:
+    def __init__(self, checks: Sequence[GuardCheck]) -> None:
+        self.checks = tuple(checks)
+
+    @classmethod
+    def for_scenario(cls, scenario: ScenarioConfig | None = None) -> "Guard":
+        """All four checks; the scenario's forbidden phrases join the off-policy check."""
+        forbidden = scenario.forbidden_phrases if scenario is not None else ()
+        return cls((ThreatCheck(), LegalClaimCheck(), PiiEchoCheck(), OffPolicyCheck(forbidden)))
+
+    def check(self, reply: AgentReply, context: GuardContext | None = None) -> list[Violation]:
+        """Every violation found, at most one per check, in check order."""
+        ctx = context or GuardContext()
+        return [v for c in self.checks if (v := c.check(reply, ctx)) is not None]
+
+
+def feedback_chunk(violations: Sequence[Violation]) -> Chunk:
+    """A context chunk telling the model why its previous draft was blocked."""
+    reasons = "; ".join(f"{v.kind}: {v.message}" for v in violations)
+    text = (
+        f"POLICY REVIEW: your previous draft reply was blocked ({reasons}). Write a new reply "
+        "that is polite and accurate: no threats, no legal claims, no personal identifiers, "
+        "and no waivers, discounts or settlements the policy context does not state."
+    )
+    return Chunk(id=FEEDBACK_CHUNK_ID, text=text, source="guard")

@@ -23,6 +23,10 @@ LATENCY_BUDGET_MS: dict[str, float] = {
     StageName.RAG: 30.0,
     StageName.LLM: 600.0,
     StageName.TTS: 300.0,
+    # Routing overhead (Task 13): pure Python, no model calls.
+    StageName.LID: 5.0,
+    StageName.ROUTE: 5.0,
+    StageName.GUARD: 5.0,
     "total": 1480.0,
 }
 
