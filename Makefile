@@ -49,5 +49,10 @@ RUN ?= asr_baseline_mucs_hi-en_test
 dashboard:
 	$(BIN)/codemix dashboard results/live/$(RUN).jsonl
 demo:      ; @echo "not implemented yet (Task 12)"; exit 1
-drift:     ; @echo "not implemented yet (Task 17)"; exit 1
+# Weekly drift job (cron). Build the reference once: codemix build-reference <eval or traffic JSONL>.
+DRIFT_REF ?= data/drift/reference.json
+TRAFFIC   ?= data/traffic/traffic.jsonl
+drift:
+	$(BIN)/codemix drift --reference $(DRIFT_REF) --window $(TRAFFIC) \
+		--review-queue data/review/queue.jsonl --fail-on-alert
 promote:   ; @echo "not implemented yet (Task 16)"; exit 1
