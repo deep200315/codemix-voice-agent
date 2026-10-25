@@ -1,6 +1,8 @@
 # local_mlx_sft with the LoRA fused into the 4-bit weights (`python -m mlx_lm fuse`, no
 # --dequantize): no adapter math at inference. Fusing re-quantizes the merged weights to
 # 4-bit, so compare `codemix eval-dialogue` on this vs configs/local_mlx_sft.yaml.
+# Measured: the re-rounding loses most of the LoRA update (schema 99.7% -> 90.5%, citation
+# recall 0.75 -> 0.16); use local_mlx_sft or the 8-bit/bf16 merges instead.
 name: local_mlx_fused
 scenario: collections
 vad: {kind: stub}
