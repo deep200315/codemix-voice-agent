@@ -29,8 +29,10 @@ VADConfig = Annotated[StubVADConfig | SileroVADConfig, Field(discriminator="kind
 
 # Whisper's default fallback: retry at higher temperature when decoding loops or fails.
 WHISPER_TEMPERATURES: tuple[float, ...] = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
-# Neither Whisper backend applies a LoRA at load time: the fine-tune is merged and converted.
+# The CT2 and MLX backends can't apply a LoRA at load time: the fine-tune is merged and converted
+# (hf_whisper applies it directly).
 _ASR_ADAPTER_DOC = "Merged fine-tuned checkpoint (models:/ ref, path or HF id); replaces `model`"
+_LOOP_GUARD_DOC = "Collapse repetition loops, cap words per second (components/asr/loop_guard.py)"
 
 
 class StubASRConfig(ConfigModel):
@@ -51,6 +53,7 @@ class WhisperASRConfig(ConfigModel):
     beam_size: int = Field(default=1, ge=1)
     cpu_threads: int = Field(default=0, ge=0, description="0 = CTranslate2 default")
     temperature: float | tuple[float, ...] = WHISPER_TEMPERATURES
+    loop_guard: bool = Field(default=False, description=_LOOP_GUARD_DOC)
 
 
 class MlxWhisperASRConfig(ConfigModel):
@@ -61,10 +64,43 @@ class MlxWhisperASRConfig(ConfigModel):
     language: str | None = Field(default=None, description="None = Whisper language ID")
     adapter: str | None = Field(default=None, description=_ASR_ADAPTER_DOC)
     temperature: float | tuple[float, ...] = WHISPER_TEMPERATURES
+    loop_guard: bool = Field(default=False, description=_LOOP_GUARD_DOC)
+
+
+class HfWhisperASRConfig(ConfigModel):
+    """Whisper via transformers on MPS / CUDA / CPU; applies a PEFT LoRA at load time (Task 10).
+
+    At most `tokens_per_s` x clip seconds + `extra_tokens` new tokens are decoded, so a
+    repetition loop stops near the length a real transcript could have.
+    """
+
+    kind: Literal["hf_whisper"] = "hf_whisper"
+    model: str = Field(default="openai/whisper-small", description="HF id or path (or merged)")
+    adapter: str | None = Field(
+        default=None, description="PEFT LoRA adapter (models:/ ref, path or HF id) merged at load"
+    )
+    language: str | None = Field(default="hi", description="None = Whisper language ID")
+    task: Literal["transcribe", "translate"] = "transcribe"
+    device: Literal["auto", "mps", "cuda", "cpu"] = "auto"
+    dtype: Literal["auto", "float32", "float16"] = Field(
+        default="auto", description="auto = float16 on CUDA, float32 elsewhere"
+    )
+    num_beams: int = Field(default=1, ge=1)
+    no_repeat_ngram_size: int = Field(
+        default=0, ge=0, description="0 = off; Hindi repeats 5-11 token n-grams legitimately"
+    )
+    repetition_penalty: float = Field(default=1.0, gt=0.0, description="1.0 = off")
+    tokens_per_s: float = Field(default=12.0, gt=0.0, description="New-token budget per second")
+    extra_tokens: int = Field(default=16, ge=1)
+    max_new_tokens: int = Field(
+        default=444, ge=1, le=444, description="Whisper's 448 positions minus the 4-token prompt"
+    )
+    loop_guard: bool = Field(default=False, description=_LOOP_GUARD_DOC)
 
 
 ASRConfig = Annotated[
-    StubASRConfig | WhisperASRConfig | MlxWhisperASRConfig, Field(discriminator="kind")
+    StubASRConfig | WhisperASRConfig | MlxWhisperASRConfig | HfWhisperASRConfig,
+    Field(discriminator="kind"),
 ]
 
 # --- LLM ---------------------------------------------------------------------------------

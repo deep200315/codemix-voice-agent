@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from codemix.components.asr.common import confidence_from_logprobs, lang_tags_for
+from codemix.components.asr.common import confidence_from_logprobs, finish_text, lang_tags_for
 from codemix.config.model_refs import resolve_adapter
 from codemix.config.stages import WhisperASRConfig
 from codemix.domain.transcript import Transcript
@@ -37,7 +37,11 @@ class WhisperASR:
         )
         segs = list(segments)
         return Transcript(
-            text=" ".join(s.text.strip() for s in segs),
+            text=finish_text(
+                " ".join(s.text.strip() for s in segs),
+                audio.size / sr,
+                loop_guard=self.cfg.loop_guard,
+            ),
             confidence=confidence_from_logprobs((s.avg_logprob, s.end - s.start) for s in segs),
             audio_ms=round(1000 * audio.size / sr),
             lang_tags=lang_tags_for(info.language),

@@ -131,7 +131,7 @@ def test_every_command_matches_snapshot(expected: dict[str, Any], actual: dict[s
 
 def test_snapshot_is_not_trivial(expected: dict[str, Any]) -> None:
     names = [c["name"] for c in expected["commands"]]
-    assert len(names) == len(set(names)) == 32
+    assert len(names) == len(set(names)) == 34
     assert sum(len(c["params"]) for c in expected["commands"]) > 150
 
 

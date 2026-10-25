@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from codemix.components.asr.common import confidence_from_logprobs, lang_tags_for
+from codemix.components.asr.common import confidence_from_logprobs, finish_text, lang_tags_for
 from codemix.config.model_refs import resolve_adapter
 from codemix.config.stages import MlxWhisperASRConfig
 from codemix.domain.transcript import Transcript
@@ -40,7 +40,9 @@ class MlxWhisperASR:
         )
         segs = out.get("segments", [])
         return Transcript(
-            text=str(out.get("text", "")).strip(),
+            text=finish_text(
+                str(out.get("text", "")).strip(), audio.size / sr, loop_guard=self.cfg.loop_guard
+            ),
             confidence=confidence_from_logprobs(
                 (s["avg_logprob"], s["end"] - s["start"]) for s in segs
             ),
