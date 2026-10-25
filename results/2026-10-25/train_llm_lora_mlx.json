@@ -1,0 +1,700 @@
+{
+  "command": [
+    "/Users/deeptanushkapaka/codemix-voice-agent/.venv/bin/python3.11",
+    "-m",
+    "mlx_lm",
+    "lora",
+    "--config",
+    "models/llm_lora_mlx/collections/resume_0000700/mlx_lora.yaml"
+  ],
+  "log_path": "models/llm_lora_mlx/collections/train.log",
+  "returncode": 0,
+  "wall_s": 3226.848627959,
+  "trainable": "0.431% (13.304M/3085.939M)",
+  "train": [
+    {
+      "iteration": 10,
+      "loss": 2.844,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 20,
+      "loss": 2.545,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 30,
+      "loss": 2.207,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 40,
+      "loss": 2.088,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 50,
+      "loss": 1.894,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 60,
+      "loss": 1.764,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 70,
+      "loss": 1.704,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 80,
+      "loss": 1.532,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 90,
+      "loss": 1.697,
+      "tokens_per_s": 48.0,
+      "seconds": null
+    },
+    {
+      "iteration": 100,
+      "loss": 1.543,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 110,
+      "loss": 1.463,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 120,
+      "loss": 1.43,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 130,
+      "loss": 1.519,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 140,
+      "loss": 1.369,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 150,
+      "loss": 1.328,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 160,
+      "loss": 1.361,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 170,
+      "loss": 1.293,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 180,
+      "loss": 1.259,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 190,
+      "loss": 1.392,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 200,
+      "loss": 1.372,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 210,
+      "loss": 1.383,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 220,
+      "loss": 1.278,
+      "tokens_per_s": 42.0,
+      "seconds": null
+    },
+    {
+      "iteration": 230,
+      "loss": 1.222,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 240,
+      "loss": 1.2,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 250,
+      "loss": 1.324,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 260,
+      "loss": 1.313,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 270,
+      "loss": 1.209,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 280,
+      "loss": 1.225,
+      "tokens_per_s": 42.0,
+      "seconds": null
+    },
+    {
+      "iteration": 290,
+      "loss": 1.209,
+      "tokens_per_s": 41.0,
+      "seconds": null
+    },
+    {
+      "iteration": 300,
+      "loss": 1.238,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 310,
+      "loss": 1.176,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 320,
+      "loss": 1.229,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 330,
+      "loss": 1.188,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 340,
+      "loss": 1.232,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 350,
+      "loss": 1.202,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 360,
+      "loss": 1.135,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 370,
+      "loss": 1.229,
+      "tokens_per_s": 48.0,
+      "seconds": null
+    },
+    {
+      "iteration": 380,
+      "loss": 1.094,
+      "tokens_per_s": 49.0,
+      "seconds": null
+    },
+    {
+      "iteration": 390,
+      "loss": 1.199,
+      "tokens_per_s": 42.0,
+      "seconds": null
+    },
+    {
+      "iteration": 400,
+      "loss": 1.117,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 410,
+      "loss": 1.13,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 420,
+      "loss": 1.074,
+      "tokens_per_s": 48.0,
+      "seconds": null
+    },
+    {
+      "iteration": 430,
+      "loss": 1.076,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 440,
+      "loss": 0.994,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 450,
+      "loss": 1.081,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 460,
+      "loss": 1.083,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 470,
+      "loss": 1.102,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 480,
+      "loss": 1.109,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 490,
+      "loss": 0.967,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 500,
+      "loss": 0.779,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 510,
+      "loss": 0.842,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 520,
+      "loss": 0.901,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 530,
+      "loss": 0.751,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 540,
+      "loss": 0.789,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 550,
+      "loss": 0.789,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 560,
+      "loss": 0.776,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 570,
+      "loss": 0.709,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 580,
+      "loss": 0.76,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 590,
+      "loss": 0.737,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 600,
+      "loss": 0.83,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 610,
+      "loss": 0.833,
+      "tokens_per_s": 49.0,
+      "seconds": null
+    },
+    {
+      "iteration": 620,
+      "loss": 0.807,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 630,
+      "loss": 0.883,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 640,
+      "loss": 0.745,
+      "tokens_per_s": 42.0,
+      "seconds": null
+    },
+    {
+      "iteration": 650,
+      "loss": 0.925,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 660,
+      "loss": 0.878,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 670,
+      "loss": 0.796,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 680,
+      "loss": 0.792,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 690,
+      "loss": 0.76,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 700,
+      "loss": 0.708,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 710,
+      "loss": 0.775,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 710,
+      "loss": 0.795,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 720,
+      "loss": 0.686,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 730,
+      "loss": 0.727,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 740,
+      "loss": 0.798,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 750,
+      "loss": 0.791,
+      "tokens_per_s": 48.0,
+      "seconds": null
+    },
+    {
+      "iteration": 760,
+      "loss": 0.824,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 770,
+      "loss": 0.619,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 780,
+      "loss": 0.751,
+      "tokens_per_s": 43.0,
+      "seconds": null
+    },
+    {
+      "iteration": 790,
+      "loss": 0.632,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 800,
+      "loss": 0.669,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 810,
+      "loss": 0.687,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 820,
+      "loss": 0.805,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 830,
+      "loss": 0.725,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 840,
+      "loss": 0.818,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 850,
+      "loss": 0.787,
+      "tokens_per_s": 49.0,
+      "seconds": null
+    },
+    {
+      "iteration": 860,
+      "loss": 0.75,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 870,
+      "loss": 0.592,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 880,
+      "loss": 0.798,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 890,
+      "loss": 0.726,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 900,
+      "loss": 0.687,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 910,
+      "loss": 0.707,
+      "tokens_per_s": 48.0,
+      "seconds": null
+    },
+    {
+      "iteration": 920,
+      "loss": 0.757,
+      "tokens_per_s": 44.0,
+      "seconds": null
+    },
+    {
+      "iteration": 930,
+      "loss": 0.757,
+      "tokens_per_s": 45.0,
+      "seconds": null
+    },
+    {
+      "iteration": 940,
+      "loss": 0.62,
+      "tokens_per_s": 46.0,
+      "seconds": null
+    },
+    {
+      "iteration": 950,
+      "loss": 0.758,
+      "tokens_per_s": 47.0,
+      "seconds": null
+    },
+    {
+      "iteration": 960,
+      "loss": 0.601,
+      "tokens_per_s": 41.0,
+      "seconds": null
+    },
+    {
+      "iteration": 968,
+      "loss": 0.573,
+      "tokens_per_s": 42.0,
+      "seconds": null
+    }
+  ],
+  "val": [
+    {
+      "iteration": 1,
+      "loss": 3.247,
+      "tokens_per_s": null,
+      "seconds": 170.35
+    },
+    {
+      "iteration": 100,
+      "loss": 1.527,
+      "tokens_per_s": null,
+      "seconds": 170.71
+    },
+    {
+      "iteration": 200,
+      "loss": 1.327,
+      "tokens_per_s": null,
+      "seconds": 172.72
+    },
+    {
+      "iteration": 300,
+      "loss": 1.201,
+      "tokens_per_s": null,
+      "seconds": 172.05
+    },
+    {
+      "iteration": 400,
+      "loss": 1.123,
+      "tokens_per_s": null,
+      "seconds": 170.28
+    },
+    {
+      "iteration": 500,
+      "loss": 1.067,
+      "tokens_per_s": null,
+      "seconds": 171.01
+    },
+    {
+      "iteration": 600,
+      "loss": 1.046,
+      "tokens_per_s": null,
+      "seconds": 170.79
+    },
+    {
+      "iteration": 700,
+      "loss": 1.025,
+      "tokens_per_s": null,
+      "seconds": 170.03
+    },
+    {
+      "iteration": 701,
+      "loss": 1.025,
+      "tokens_per_s": null,
+      "seconds": 166.73
+    },
+    {
+      "iteration": 800,
+      "loss": 1.048,
+      "tokens_per_s": null,
+      "seconds": 170.2
+    },
+    {
+      "iteration": 900,
+      "loss": 1.021,
+      "tokens_per_s": null,
+      "seconds": 170.4
+    },
+    {
+      "iteration": 968,
+      "loss": 1.019,
+      "tokens_per_s": null,
+      "seconds": 170.51
+    }
+  ],
+  "test_loss": 1.068,
+  "test_ppl": 2.911,
+  "checkpoints": [
+    "0000100_adapters.safetensors",
+    "0000200_adapters.safetensors",
+    "0000300_adapters.safetensors",
+    "0000400_adapters.safetensors",
+    "0000500_adapters.safetensors",
+    "0000600_adapters.safetensors",
+    "0000700_adapters.safetensors",
+    "0000100_adapters.safetensors",
+    "0000200_adapters.safetensors"
+  ],
+  "truncation_warnings": 0,
+  "nan_losses": 0,
+  "final_train_loss": 0.573,
+  "best_val": {
+    "iteration": 968,
+    "loss": 1.019,
+    "tokens_per_s": null,
+    "seconds": 170.51
+  }
+}

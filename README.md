@@ -35,6 +35,24 @@ Recall@4 on 100 hand-written queries against the fictional lender's knowledge ba
 The multilingual embedder closes the Devanagari gap: Hindi-script questions now find the English policy text.
 Reproduce: `codemix eval-rag collections --embedder hashing|bge_m3`.
 
+### Dialogue LLM fine-tune (QLoRA)
+
+Qwen2.5-3B-Instruct (4-bit, MLX) + a rank-16 LoRA trained on 1,937 synthetic call turns (2 epochs, Mac mini, ~4 h incl. a resume after a power cut). Scored on 379 held-out turns from templates never seen in training, with the same BGE-M3 retrieval (k=6) as at inference:
+
+| Metric | Off-the-shelf | **Fine-tuned** |
+|---|---|---|
+| Valid reply schema (no repair) | 73.9% | **99.7%** |
+| Reply matches the caller's language mix | 80.5% | **95.3%** |
+| Pure-English reply to a code-mixed caller | 10.7% | **0.0%** |
+| Policy violations | 1.8% | **0.0%** |
+| Emotion accuracy | 40.6% | **62.8%** |
+| Action accuracy | 62.8% | **69.4%** |
+| Citation recall (gold chunk was retrieved) | 0.05 | **0.75** |
+| LLM latency p50 / p95 (unfused adapter) | 1,525 / 3,113 ms | 2,211 / 2,998 ms |
+
+Val loss 3.247 → 1.019, test loss 1.068. Caveats: the test set is synthetic (held out by template, same writers), the unfused adapter adds latency (`mlx_lm fuse` is the next step), the model never chooses `escalate_human` (escalation is enforced by rules and the router), and 1 of 379 replies looped. Full tables: `results/2026-10-25/dialogue_{base,sft}_test.md`.
+Reproduce: `codemix prep-sft … && codemix train-llm && codemix eval-dialogue --config configs/local_mlx{,_sft}.yaml --rows data/synth/test.jsonl`.
+
 ## Development
 
 ```bash

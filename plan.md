@@ -508,8 +508,8 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 
 ### Task 11: LLM QLoRA fine-tune
 **Files:** `training/llm_qlora.py`, `notebooks/train_llm.ipynb`, `evals/metrics/dialogue.py`, `evals/stage/dialogue.py`
-- [ ] QLoRA (4-bit, r=16) with `trl` SFT on the gated synthetic train split (running: mlx-lm LoRA on the 4-bit model on the Mac mini instead of `trl` on a CUDA GPU; data prep and eval code done)
-- [ ] Eval on the held-out template split: schema validity, policy-violation rate, resolution score, language-match %
+- [x] QLoRA (4-bit, r=16) on the gated synthetic train split: mlx-lm LoRA on the 4-bit Qwen2.5-3B on the Mac mini instead of `trl` on CUDA (val 3.247 → 1.019; resumed once after a power cut)
+- [x] Eval on the held-out template split: schema validity 73.9% → 99.7%, policy violations 1.8% → 0.0%, language match 80.5% → 95.3% (`results/2026-10-25/dialogue_*_test.md`); judge-based resolution score still open
 - [ ] Spot-check 50 judge scores by hand and record agreement → commit
 
 ### Task 12: Server, demo, MOS app, README
