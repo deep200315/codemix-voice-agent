@@ -1,10 +1,10 @@
 """Quantized Qwen on the Apple GPU via mlx-lm (Mac mode, plan.md §5). Needs [llm-mlx]."""
 
 import importlib
-from collections.abc import Sequence
 from typing import Any
 
 from codemix.components.llm.chat_llm import ChatFn, ChatLLM, default_prompt
+from codemix.components.llm.mlx_runner import MlxRunner
 from codemix.components.llm.scenario_prompt import ScenarioPrompt
 from codemix.config.model_refs import resolve_adapter
 from codemix.config.stages import MlxLLMConfig
@@ -20,41 +20,26 @@ class MlxLLM(ChatLLM):
         generate_fn: ChatFn | None = None,
     ) -> None:
         self.cfg = cfg
+        prompt = prompt or default_prompt(cfg.scenario)
         super().__init__(
-            generate_fn or _MlxChat(cfg),
-            prompt or default_prompt(cfg.scenario),
+            generate_fn or load_mlx_runner(cfg, prompt),
+            prompt,
             max_tokens=cfg.max_new_tokens,
             temperature=cfg.temperature,
         )
 
 
-class _MlxChat:
-    def __init__(self, cfg: MlxLLMConfig) -> None:
-        adapter = resolve_adapter(cfg.adapter)  # models:/ refs -> registry artifact path
-        mlx_lm: Any = importlib.import_module("mlx_lm")  # optional dep; stubs vary by version
-        self._mlx_lm = mlx_lm
-        self.model, self.tokenizer = mlx_lm.load(cfg.model, adapter_path=adapter)[:2]
+def prefix_anchor(prompt: ScenarioPrompt) -> list[Message]:
+    """The scenario's static system message (no history, nothing retrieved).
 
-    def __call__(self, messages: Sequence[Message], max_tokens: int, temperature: float) -> str:
-        prompt = self.tokenizer.apply_chat_template(
-            [m.as_dict() for m in messages], add_generation_prompt=True, tokenize=False
-        )
-        return str(
-            self._mlx_lm.generate(
-                self.model,
-                self.tokenizer,
-                prompt=prompt,
-                max_tokens=max_tokens,
-                verbose=False,
-                **_sampling_kwargs(temperature),
-            )
-        )
+    Each prompt's prefill is split where it stops sharing tokens with this one.
+    """
+    return prompt.messages([], [])[:1]
 
 
-def _sampling_kwargs(temperature: float) -> dict[str, Any]:
-    """mlx-lm >= 0.20 takes a `sampler`; older releases take `temp` directly."""
-    try:
-        from mlx_lm.sample_utils import make_sampler
-    except ImportError:
-        return {"temp": temperature}
-    return {"sampler": make_sampler(temp=temperature)}
+def load_mlx_runner(cfg: MlxLLMConfig, prompt: ScenarioPrompt | None = None) -> MlxRunner:
+    adapter = resolve_adapter(cfg.adapter)  # models:/ refs -> registry artifact path
+    mlx_lm: Any = importlib.import_module("mlx_lm")  # optional dep; stubs vary by version
+    model, tokenizer = mlx_lm.load(cfg.model, adapter_path=adapter)[:2]
+    anchor = prefix_anchor(prompt) if prompt is not None else []
+    return MlxRunner(mlx_lm, model, tokenizer, prefix_cache=cfg.prefix_cache, anchor=anchor)

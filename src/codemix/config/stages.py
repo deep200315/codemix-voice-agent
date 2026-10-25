@@ -120,6 +120,9 @@ class MlxLLMConfig(ConfigModel):
     max_new_tokens: int = Field(default=96, ge=1)
     temperature: float = Field(default=0.3, ge=0.0)
     scenario: str = _SCENARIO_FIELD
+    prefix_cache: bool = Field(
+        default=True, description="Reuse the prefilled KV of the static system-prompt prefix"
+    )
 
 
 LLMConfig = Annotated[
