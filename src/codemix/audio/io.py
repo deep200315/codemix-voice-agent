@@ -1,4 +1,4 @@
-"""Audio loading. Needs the [asr] extra (soundfile, soxr)."""
+"""Audio loading and resampling (need the [asr] extra: soundfile, soxr); PCM16 conversion."""
 
 from pathlib import Path
 
@@ -36,3 +36,26 @@ def write_wav(path: str | Path, audio: np.ndarray, sr: int) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     sf.write(str(path), np.asarray(audio, dtype=np.float32).reshape(-1), sr, subtype="PCM_16")
     return path
+
+
+def pcm16_to_float(data: bytes) -> np.ndarray:
+    """Little-endian 16-bit PCM bytes -> float32 in [-1, 1). No extra needed."""
+    if len(data) % 2:
+        raise ValueError(f"PCM16 needs an even byte count, got {len(data)}")
+    return np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768.0
+
+
+def float_to_pcm16(audio: np.ndarray) -> bytes:
+    """Mono float audio -> little-endian 16-bit PCM bytes, clipping to [-1, 1]."""
+    clipped = np.clip(np.asarray(audio, dtype=np.float32).reshape(-1), -1.0, 1.0)
+    return np.round(clipped * 32767.0).astype("<i2").tobytes()
+
+
+def resample(audio: np.ndarray, from_sr: int, to_sr: int) -> np.ndarray:
+    """Mono float32 resampling with soxr ([asr] extra); a no-op when the rates match."""
+    audio = np.asarray(audio, dtype=np.float32)
+    if from_sr == to_sr:
+        return audio
+    import soxr
+
+    return np.ascontiguousarray(soxr.resample(audio, from_sr, to_sr), dtype=np.float32)
