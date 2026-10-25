@@ -79,7 +79,10 @@ def _flat(data: Any) -> dict[str, float] | None:
 
 
 def try_metrics_from_file(path: Path) -> dict[str, float] | None:
-    raw = path.read_bytes()
+    try:
+        raw = path.read_bytes()
+    except OSError as e:  # missing, a directory, unreadable: bad input, not a crash
+        raise MetricsFileError(f"{path}: cannot read ({e.strerror or e})") from e
     for model, flatten in _PARSERS:
         try:
             return flatten(model.model_validate_json(raw))

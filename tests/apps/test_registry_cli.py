@@ -113,9 +113,13 @@ def test_results_files_alone_make_a_ci_gate(tmp_path: Path) -> None:
         ("--candidate", "models:/nope/production"),
         ("--candidate", "{results}"),
         ("--candidate", "{results}", "--baseline", "{results}", "--apply"),
+        ("--candidate", "{missing}", "--baseline", "{results}"),
+        ("--candidate", "{results}", "--baseline", "{missing}"),
     ],
 )
 def test_bad_input_exits_2(args: tuple[str, ...], tmp_path: Path) -> None:
     results = suite_file(tmp_path / "r.json", "golden", set())
-    result = run("promote", *(a.format(results=results) for a in args))
+    missing = tmp_path / "missing.json"
+    result = run("promote", *(a.format(results=results, missing=missing) for a in args))
     assert result.exit_code == 2, result.output
+    assert result.exception is None or isinstance(result.exception, SystemExit)

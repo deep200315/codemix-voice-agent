@@ -422,7 +422,7 @@ codemix-voice-agent/
 │   │   ├── server/               # app.py, websocket.py, session.py
 │   │   ├── demo/app.py
 │   │   └── mos/app.py
-│   └── cli.py                    # Typer entry point used by the Makefile
+│   └── cli/                      # Typer app: app.py + one small module per area (asr_cmds, rag_cmds, synth_cmds, ...)
 ├── ops/grafana/dashboard.json
 ├── .github/workflows/            # ci.yml, nightly.yml
 ├── docker-compose.yml            # agent, langfuse, prometheus, grafana, mlflow, argilla
@@ -549,7 +549,7 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 - [x] Add alert rules (p95 latency, schema fail %, LARGE ratio) → commit
 
 ### Task 16: Registry + CI eval gates
-**Files:** `ops/registry.py`, `ops/promotion.py`, `cli.py` (`promote`), `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`, `Makefile` (`promote`)
+**Files:** `ops/registry.py`, `ops/promotion.py`, `cli/promote_cmds.py`, `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`, `Makefile` (`promote`)
 **Produces:** `register(adapter_path, metrics) -> ModelVersion`, `promote(candidate, baseline, tolerances: Tolerances) -> PromotionDecision`
 - [x] Failing tests: `promote` rejects a candidate whose red-team pass rate dropped by 1 case even if everything else improved; it accepts one within tolerance
 - [ ] CI: `ruff` + unit tests + stub smoke + golden suite (text mode, quantized small model on CPU) compared against the `main` baseline artifact (workflows written and tested locally; never run on GitHub: repo not pushed)
