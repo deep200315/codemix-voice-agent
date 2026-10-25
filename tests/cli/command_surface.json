@@ -155,6 +155,154 @@
       ]
     },
     {
+      "name": "fetch",
+      "help": "Download URL to DEST over many connections; rerun the same command to resume.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "url",
+          "kind": "argument",
+          "opts": [
+            "url"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "dest",
+          "kind": "argument",
+          "opts": [
+            "dest"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "connections",
+          "kind": "option",
+          "opts": [
+            "--connections"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 48,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Parallel range requests",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "chunk_mb",
+          "kind": "option",
+          "opts": [
+            "--chunk-mb"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 8,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Chunk size in MiB",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
       "name": "prep-mucs",
       "help": "Build a JSONL manifest from an extracted MUCS split folder.",
       "short_help": null,

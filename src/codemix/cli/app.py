@@ -16,6 +16,7 @@ from codemix.cli import (
     asr_cmds,
     config_cmds,
     drift_cmds,
+    fetch_cmds,
     latency_cmds,
     llm_cmds,
     ops_cmds,
@@ -34,6 +35,7 @@ app = typer.Typer(no_args_is_help=True, add_completion=False)
 COMMANDS: tuple[tuple[str, Callable[..., Any]], ...] = (
     ("validate-config", config_cmds.validate_config),
     ("validate-scenario", config_cmds.validate_scenario),
+    ("fetch", fetch_cmds.fetch),
     ("prep-mucs", asr_cmds.prep_mucs),
     ("eval-asr", asr_cmds.eval_asr),
     ("asr-summary", asr_cmds.asr_summary),

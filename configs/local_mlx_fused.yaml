@@ -1,0 +1,12 @@
+# local_mlx_sft with the LoRA fused into the 4-bit weights (`python -m mlx_lm fuse`, no
+# --dequantize): no adapter math at inference. Fusing re-quantizes the merged weights to
+# 4-bit, so compare `codemix eval-dialogue` on this vs configs/local_mlx_sft.yaml.
+name: local_mlx_fused
+scenario: collections
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: mlx-community/whisper-small-mlx, language: hi}
+llm:
+  small: {kind: mlx, model: models/llm_fused/qwen2.5-3b-collections-4bit, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
+tts: {kind: stub}
+routing: {kind: always_small}
