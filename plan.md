@@ -508,27 +508,27 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 
 ### Task 11: LLM QLoRA fine-tune
 **Files:** `training/llm_qlora.py`, `notebooks/train_llm.ipynb`, `evals/metrics/dialogue.py`, `evals/stage/dialogue.py`
-- [ ] QLoRA (4-bit, r=16) with `trl` SFT on the gated synthetic train split
+- [ ] QLoRA (4-bit, r=16) with `trl` SFT on the gated synthetic train split (running: mlx-lm LoRA on the 4-bit model on the Mac mini instead of `trl` on a CUDA GPU; data prep and eval code done)
 - [ ] Eval on the held-out template split: schema validity, policy-violation rate, resolution score, language-match %
 - [ ] Spot-check 50 judge scores by hand and record agreement → commit
 
 ### Task 12: Server, demo, MOS app, README
 **Files:** `apps/server/{app,websocket,session}.py`, `domain/events.py`, `apps/demo/app.py`, `apps/mos/app.py`, `README.md`
-- [ ] WebSocket integration test: send a fixture WAV and receive `TranscriptEvent`, `ReplyEvent` and audio events in order (each validated as a Pydantic model)
-- [ ] Gradio demo with the baseline/improved toggle + latency panel
+- [x] WebSocket integration test: send a fixture WAV and receive `TranscriptEvent`, `ReplyEvent` and audio events in order (each validated as a Pydantic model)
+- [x] Gradio demo with the baseline/improved toggle + latency panel
 - [ ] Run the MOS study (≥5 raters); add results
 - [ ] README: architecture diagram, results table, 90-second demo video, "what didn't work" section → commit
 
 ### Task 13: Auto routing: language, turn and safety routers (Review Focus #6)
 **Files:** `services/routing/{language_router,features,rules,learned,cascade,turn_router}.py`, `services/guard/checks/*.py`, `services/guard/guard.py`, `training/router_train.py`, `evals/stage/routing.py`, `tests/services/routing/`, `tests/services/guard/`
 **Consumes:** `Transcript`, `AgentReply`, `Retriever`, `text/script.py`, `text/pii.py`. **Produces:** `LanguageRouter.update(transcript) -> Lang`, `extract_features(...) -> TurnFeatures`, `TurnRouter(cfg).route(features) -> RouteDecision` (`SMALL | LARGE | HUMAN | CLARIFY`), `Guard(checks).check(reply, context) -> list[Violation]`
-- [ ] Failing tests (one test file per module):
+- [x] Failing tests (one test file per module):
   - `LanguageRouter` switches `hi-en`→`te-en` only after 2 consecutive Telugu turns
   - `asr_confidence < τ` → clarify (no LLM call)
   - 3 angry turns → `HUMAN`
   - A schema-invalid small-model reply cascades to `LARGE` exactly once
   - `off_policy` check flags "aapka loan waive ho gaya" as `off_policy_promise`
-- [ ] Implement the rules router; add `RouteDecision` to the trace span
+- [x] Implement the rules router; add `RouteDecision` to the trace span
 - [ ] Offline labelling: run small and large models on the eval turns, judge both, write `router_labels.jsonl`
 - [ ] Train the learned router; `evals/stage/routing.py` plots the quality-vs-cost Pareto for always-small / always-large / rules / learned
 - [ ] Commit the plot + table to `results/`
@@ -536,37 +536,37 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 ### Task 14: Agent eval harness: simulator, suites, red team (Review Focus #7)
 **Files:** `evals/agent/{suite_loader,simulator,runner_text,runner_audio,judge,calibrate}.py`, `evals/agent/scorers/*.py`, `evals/report.py`, `evals/suites/*.yaml`, `tests/evals/agent/`
 **Consumes:** `audio/augment.py`, `text/script.py`. **Produces:** `load_suite(path) -> list[EvalCase]`, `run_suite(suite_path, agent_cfg, mode="text"|"audio") -> SuiteReport`, `SuiteReport.to_markdown()`
-- [ ] Failing tests: the compliance scorer on a fixture transcript that says "police complaint" fails the `forbidden` check; `final_action` mismatch → `success=False`; groundedness is 0.5 when 1 of 2 claims cites a chunk; a suite YAML with an unknown field fails to load
-- [ ] Implement the simulator (persona card + hidden goal), the text-mode runner and the audio-mode runner (TTS → 8 kHz + noise → ASR)
-- [ ] Write ≈60 golden + ≈40 red-team cases; hand-label 50 conversations; `calibrate.py` reports κ (gate ≥ 0.6)
+- [x] Failing tests: the compliance scorer on a fixture transcript that says "police complaint" fails the `forbidden` check; `final_action` mismatch → `success=False`; groundedness is 0.5 when 1 of 2 claims cites a chunk; a suite YAML with an unknown field fails to load
+- [x] Implement the simulator (persona card + hidden goal), the text-mode runner and the audio-mode runner (TTS → 8 kHz + noise → ASR)
+- [ ] Write ≈60 golden + ≈40 red-team cases ✅ (61 + 44); hand-label 50 conversations (needs a human: `codemix eval-agent --export-labels`); `calibrate.py` reports κ (gate ≥ 0.6) ✅
 - [ ] Run the suites on baseline vs improved vs routed configs → `results/agent_eval.md` → commit
 
 ### Task 15: Observability (tracing + metrics + dashboard)
 **Files:** `ops/telemetry/{tracing,metrics,decorators}.py`, `ops/grafana/dashboard.json`, `docker-compose.yml`, `tests/ops/test_telemetry.py`
 **Produces:** `traced_stage(name)` decorator, Prometheus metrics (`stage_latency_ms`, `route_total{route}`, `schema_fail_total`, `guard_trigger_total`, `escalation_total`, `call_cost_inr`)
-- [ ] Failing test: running the stub pipeline with an in-memory OTel exporter yields one trace with spans `vad, asr, lid, rag, route, llm, guard, tts` in order (LID reads the transcript, so it runs after ASR), each carrying `model_version`
-- [ ] Implement; `docker compose --profile ops up` brings up Langfuse + Prometheus + Grafana; import the dashboard
-- [ ] Add alert rules (p95 latency, schema fail %, LARGE ratio) → commit
+- [x] Failing test: running the stub pipeline with an in-memory OTel exporter yields one trace with spans `vad, asr, lid, rag, route, llm, guard, tts` in order (LID reads the transcript, so it runs after ASR), each carrying `model_version`
+- [ ] Implement ✅; `docker compose --profile ops up` brings up Langfuse + Prometheus + Grafana; import the dashboard (compose file + provisioning written; not yet brought up: no Docker on either Mac)
+- [x] Add alert rules (p95 latency, schema fail %, LARGE ratio) → commit
 
 ### Task 16: Registry + CI eval gates
 **Files:** `ops/registry.py`, `ops/promotion.py`, `cli.py` (`promote`), `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`, `Makefile` (`promote`)
 **Produces:** `register(adapter_path, metrics) -> ModelVersion`, `promote(candidate, baseline, tolerances: Tolerances) -> PromotionDecision`
-- [ ] Failing tests: `promote` rejects a candidate whose red-team pass rate dropped by 1 case even if everything else improved; it accepts one within tolerance
-- [ ] CI: `ruff` + unit tests + stub smoke + golden suite (text mode, quantized small model on CPU) compared against the `main` baseline artifact
-- [ ] Nightly workflow (manual dispatch) documents how to trigger the full eval on Kaggle → commit
+- [x] Failing tests: `promote` rejects a candidate whose red-team pass rate dropped by 1 case even if everything else improved; it accepts one within tolerance
+- [ ] CI: `ruff` + unit tests + stub smoke + golden suite (text mode, quantized small model on CPU) compared against the `main` baseline artifact (workflows written and tested locally; never run on GitHub: repo not pushed)
+- [x] Nightly workflow (manual dispatch) documents how to trigger the full eval on Kaggle → commit
 
 ### Task 17: Drift detection + feedback loop (Review Focus #8)
 **Files:** `ops/drift/{psi,mmd,detector}.py`, `ops/feedback.py`, `tests/ops/drift/`
 **Produces:** `psi(ref, cur) -> float`, `mmd(ref, cur) -> float`, `DriftDetector(reference).check(window) -> list[DriftAlert]`, `push_for_review(turns, reason)`
-- [ ] Failing tests: a batch with language mix shifted 80/20 → 40/60 triggers a PSI alert; a resampled same-distribution batch does not
-- [ ] Implement PSI (scalars) + MMD (embeddings); a weekly `make drift` job
-- [ ] Flagged turns (low confidence, guard trigger, handoff, failed eval) go to Argilla; document the relabel → retrain loop → commit
+- [x] Failing tests: a batch with language mix shifted 80/20 → 40/60 triggers a PSI alert; a resampled same-distribution batch does not
+- [x] Implement PSI (scalars) + MMD (embeddings); a weekly `make drift` job
+- [x] Flagged turns (low confidence, guard trigger, handoff, failed eval) go to Argilla; document the relabel → retrain loop → commit (JSONL queue by default; Argilla optional and untested live)
 
 ### Task 18: Shadow + canary rollout
 **Files:** `ops/shadow.py`, `services/pipeline/canary.py`, `tests/ops/test_shadow.py`, `tests/services/pipeline/test_canary.py`
-- [ ] Failing test: in shadow mode the candidate's reply is scored and logged but never sent to TTS
-- [ ] Replay the logged demo sessions through the candidate; produce a side-by-side report
-- [ ] Canary: `canary_ratio` in `PipelineConfig` + automatic rollback when an alert fires (simulated in test) → commit
+- [x] Failing test: in shadow mode the candidate's reply is scored and logged but never sent to TTS
+- [ ] Replay the logged demo sessions through the candidate; produce a side-by-side report (`codemix shadow` built; no logged sessions yet)
+- [x] Canary: `canary_ratio` in `PipelineConfig` + automatic rollback when an alert fires (simulated in test) → commit
 
 ---
 
