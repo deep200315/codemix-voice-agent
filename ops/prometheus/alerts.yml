@@ -1,0 +1,50 @@
+# Alert rules from plan.md §8.1. Metric names come from codemix.ops.telemetry.metrics;
+# tests/ops/telemetry/test_deploy_files.py fails if an expression names one that doesn't exist.
+groups:
+  - name: codemix-agent
+    rules:
+      - alert: StageLatencyP95OverBudget
+        # Budgets (plan.md §2.4) are exported by the agent as stage_latency_budget_ms{stage}.
+        expr: |
+          histogram_quantile(0.95, sum by (stage, le) (rate(stage_latency_ms_bucket[5m])))
+            > on (stage) max by (stage) (stage_latency_budget_ms)
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 {{ $labels.stage }} latency is over budget"
+          description: "p95 {{ $labels.stage }} latency is {{ $value | humanize }} ms."
+
+      - alert: SchemaFailureRateHigh
+        expr: |
+          sum(rate(schema_fail_total[10m]))
+            / clamp_min(sum(rate(stage_latency_ms_count{stage="llm"}[10m])), 1e-9) > 0.02
+          and sum(increase(stage_latency_ms_count{stage="llm"}[10m])) >= 20
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Over 2% of LLM replies fail schema validation"
+          description: "Schema-failure share is {{ $value | humanizePercentage }}."
+
+      - alert: GuardTriggerSpike
+        # Guard-trigger share of turns over 5m is 3x its 1h baseline, with at least 5 triggers.
+        expr: |
+          sum(rate(guard_trigger_total[5m])) / clamp_min(sum(rate(turns_total[5m])), 1e-9)
+            > 3 * (sum(rate(guard_trigger_total[1h])) / clamp_min(sum(rate(turns_total[1h])), 1e-9))
+          and sum(increase(guard_trigger_total[5m])) >= 5
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Policy-guard triggers spiked"
+          description: "Guard-trigger share is {{ $value | humanizePercentage }} of turns."
+
+      - alert: LargeRouteShareHigh
+        # 0.3 = routing.max_large_ratio (config/routing.py RouterConfig default).
+        expr: |
+          sum(rate(route_total{route="large"}[15m]))
+            / clamp_min(sum(rate(route_total[15m])), 1e-9) > 0.3
+          and sum(increase(route_total[15m])) >= 20
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "LARGE route share is over max_large_ratio"
+          description: "{{ $value | humanizePercentage }} of turns went to the large model."

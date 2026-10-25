@@ -4,6 +4,7 @@ Language ID, turn routing and the policy guard (lid / route / guard spans) arriv
 Task 13; routing slots in as a `Responder` on the dialogue manager.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from codemix.domain.transcript import Transcript
 from codemix.services.dialogue.canned import CLARIFY_REPLY
 from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder
+from codemix.services.pipeline.observers import PipelineObserver
 from codemix.services.pipeline.tracer import Tracer
 from codemix.services.pipeline.versions import stage_versions
 from codemix.text.normalize import normalize
@@ -52,7 +54,9 @@ class Pipeline:
         tracer: Tracer | None = None,
         responder: Responder | None = None,
         k: int = DEFAULT_K,
+        observers: Sequence[PipelineObserver] = (),
     ) -> None:
+        self.observers = tuple(observers)
         self.components = components
         self.scenario = scenario
         self.tracer = tracer or Tracer()
@@ -96,4 +100,7 @@ class Pipeline:
             out = parts.tts.speak(reply.text, reply.emotion, lang)
             span.set("emotion", str(reply.emotion))
             span.set("audio_s", out.shape[-1] / parts.tts.sample_rate)
-        return PipelineResult(out, parts.tts.sample_rate, transcript, reply, rec.build())
+        result = PipelineResult(out, parts.tts.sample_rate, transcript, reply, rec.build())
+        for observer in self.observers:
+            observer.on_result(result, session_id=session_id)
+        return result

@@ -43,6 +43,7 @@ class RagLLMResponder:
         with timer(StageName.RAG) as span:
             chunks = self.retriever.search(turn.transcript.text, k=self.k)
             span.set("n_chunks", len(chunks))
+            span.set("chunk_ids", ",".join(c.id for c in chunks))
         with timer(StageName.LLM) as span:
             reply = self.llm.reply(turn.state.turns, chunks)
             span.set("emotion", str(reply.emotion))
