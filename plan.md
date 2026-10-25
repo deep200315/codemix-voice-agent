@@ -498,7 +498,7 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 ### Task 9: Latency tracer (Review Focus #5)
 **Files:** `services/pipeline/tracer.py`, `evals/metrics/latency.py`, `evals/stage/latency.py`, `tests/services/pipeline/test_tracer.py`
 - [x] Failing test: `Tracer` records per-stage ms into `Trace.spans` and flags the first call as `cold=True`
-- [ ] Run 50 utterances and report p50/p95 cold vs warm per stage → commit (stub run done; real-model run pending on the Mac mini)
+- [x] Run 50 utterances and report p50/p95 cold vs warm per stage → commit (Mac mini, off-the-shelf models, TTS stubbed: warm p50 2.8 s / p95 6.9 s; `results/2026-10-25/latency_local_mlx_mucs.md`)
 
 ### Task 10: ASR LoRA fine-tune
 **Files:** `training/common.py`, `training/asr_lora.py`, `notebooks/train_asr.ipynb`
