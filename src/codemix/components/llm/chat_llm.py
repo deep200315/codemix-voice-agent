@@ -6,7 +6,6 @@ Backends (Qwen/transformers, MLX, OpenAI-compatible HTTP) differ only in their `
 from collections.abc import Callable, Sequence
 
 from codemix.components.llm.citations import normalize_citations
-from codemix.components.llm.prompt_builder import build_messages
 from codemix.components.llm.reply_parser import ParseResult, parse_reply_with_status
 from codemix.components.llm.scenario_prompt import ScenarioPrompt, load_scenario_prompt
 from codemix.config.settings import get_settings
@@ -34,8 +33,7 @@ class ChatLLM:
         self.temperature = temperature
 
     def messages(self, history: Sequence[Turn], context: Sequence[Chunk]) -> list[Message]:
-        p = self.prompt
-        return build_messages(p.scenario, p.system_prompt, history, context)
+        return self.prompt.messages(history, context)
 
     def reply_with_status(self, history: Sequence[Turn], context: Sequence[Chunk]) -> ParseResult:
         """The reply plus whether the raw output met the schema (for the cascade, §6.2)."""
