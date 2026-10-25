@@ -1,0 +1,57 @@
+"""Offline emotive TTS with the built-in macOS voices (Lekha hi_IN, Geeta te_IN).
+
+The baseline TTS alongside Indic Parler-TTS: each Emotion x Lang sets rate, pitch and volume
+through `say` embedded commands (say_prosody.yaml), sentences are separated by `[[slnc ms]]`,
+and romanized Hindi/Telugu words can be written in native script first (`transliterate`).
+"""
+
+import re
+
+import numpy as np
+
+from codemix.components.tts.chunking import split_sentences
+from codemix.components.tts.say_backend import Runner, SayBackend
+from codemix.components.tts.say_prosody import SayProsody, load_prosody
+from codemix.config.stages import SayTTSConfig
+from codemix.domain.enums import Emotion, Lang
+from codemix.text.native_script import to_native_script
+
+# "[[" in reply text would start an embedded command; keep a single bracket.
+_COMMAND_BRACKETS = re.compile(r"\[{2,}|\]{2,}")
+
+
+class SayTTS:
+    def __init__(
+        self,
+        cfg: SayTTSConfig,
+        runner: Runner | None = None,
+        prosody: SayProsody | None = None,
+    ) -> None:
+        self.cfg = cfg
+        self.prosody = prosody or load_prosody(cfg.prosody_path)
+        self.backend = SayBackend(cfg.sample_rate, runner)
+        self.sample_rate = cfg.sample_rate
+        self.voices = {lang: cfg.voices.get(lang, self.prosody.voices[lang]) for lang in Lang}
+        for voice in self.voices.values():
+            self.backend.require_voice(voice)  # fail at build time, not mid-call
+
+    def script(self, text: str, emotion: Emotion, lang: Lang) -> str:
+        """The exact `say` input: prosody commands, then the sentences with pauses between."""
+        sentences = split_sentences(_COMMAND_BRACKETS.sub(lambda m: m.group()[0], text))
+        if not sentences:
+            return ""
+        if self.cfg.transliterate:
+            sentences = [to_native_script(s, lang) for s in sentences]
+        voice = self.voices[lang]
+        ms = self.cfg.sentence_silence_ms
+        gap = f" [[slnc {ms}]] " if ms and "slnc" in self.prosody.honoured(voice) else " "
+        style = self.prosody.style(emotion, lang)
+        head = self.prosody.commands(style, voice, rate_scale=self.cfg.rate_scale)
+        return f"{head} {gap.join(sentences)}".strip()
+
+    def speak(self, text: str, emotion: Emotion, lang: Lang) -> np.ndarray:
+        """Synthesize mono float32 audio at `self.sample_rate`."""
+        script = self.script(text, emotion, lang)
+        if not script:
+            return np.zeros(0, dtype=np.float32)
+        return self.backend.synthesize(script, self.voices[lang])
