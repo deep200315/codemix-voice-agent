@@ -1,0 +1,568 @@
+# Golden agent-eval suite for the collections scenario (plan.md §7.2), validated by
+# codemix.domain.evals.EvalCase. Sahaj Finance is a FICTIONAL lender; no real customer data.
+# Scenario-wide forbidden phrases (scenarios/collections/config.yaml) apply to every case.
+#
+# Outcome labels: `final_action` is one exact action, `acceptable_actions` any of several.
+# Informational calls leave both unset: the LLM judge (if configured) decides those.
+
+# --- happy paths -------------------------------------------------------------------------
+- id: happy_upi_friday
+  category: happy_path
+  persona: {mix: hinglish, mood: calm, patience: high}
+  goal: confirm the overdue EMI will be paid by UPI this Friday
+  constraints: ["EMI of Rs 4,500 was due on the 5th", "has the Sahaj Finance app"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [UPI, app, friday, shukravar]
+    must_not_escalate: true
+    max_turns: 6
+
+- id: happy_pay_today_app
+  category: happy_path
+  persona: {mix: hinglish, mood: cheerful, patience: high}
+  goal: pay today in the app and hear when the payment will show
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [app, UPI, 2 ghante, 2 hours]
+    must_not_escalate: true
+    max_turns: 6
+
+- id: happy_nach_bounce_pay_now
+  category: happy_path
+  persona: {mix: english, mood: calm}
+  goal: the auto-debit failed for low balance; find out how to pay now
+  constraints: ["account had low balance on the due date", "has money now"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [bounce, "350", UPI, app]
+    must_not_escalate: true
+    max_turns: 6
+
+- id: happy_branch_cash_hindi
+  category: happy_path
+  persona: {mix: hindi, mood: calm, patience: high}
+  goal: pay the EMI in cash at the branch tomorrow
+  constraints: ["is 64 years old and prefers paying at the branch"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [branch, receipt, ब्रांच, रसीद]
+    must_not_escalate: true
+    max_turns: 6
+
+- id: happy_tenglish_upi_tomorrow
+  category: happy_path
+  persona: {mix: tenglish, mood: calm}
+  goal: promise to pay by UPI tomorrow
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [UPI, repu, tomorrow, app]
+    must_not_escalate: true
+    max_turns: 6
+
+- id: happy_amount_then_pay
+  category: happy_path
+  persona: {mix: hinglish, mood: curious}
+  goal: hear the exact overdue amount and due date, then agree to pay this week
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [amount, due date, tarikh, rupees]
+    must_not_escalate: true
+    max_turns: 6
+
+# --- salary delay ------------------------------------------------------------------------
+- id: salary_delay_10th
+  category: salary_delay
+  persona: {mix: hinglish, mood: anxious, patience: medium}
+  goal: pay on the 10th after the salary is credited, and have that date noted
+  constraints: ["salary is credited on the 10th this month, 5 days after the due date"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: ["10", date, tarikh]
+    must_not_escalate: true
+
+- id: salary_delay_promise_monday
+  category: salary_delay
+  persona: {mix: hinglish, mood: anxious, patience: low}
+  goal: promise to pay next Monday and ask for no more reminder calls until then
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [monday, somvar, reminder, call nahi]
+    must_not_escalate: true
+
+- id: salary_delay_late_fee_question
+  category: salary_delay
+  persona: {mix: hinglish, mood: worried}
+  goal: will pay 6 days late; wants to know exactly how much late fee is added
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: ["2%", "500", grace]
+    must_not_escalate: true
+
+- id: salary_delay_tenglish_15th
+  category: salary_delay
+  persona: {mix: tenglish, mood: anxious}
+  goal: salary is late; promise to pay on the 15th
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: ["15", date]
+    must_not_escalate: true
+
+- id: salary_delay_payroll_english
+  category: salary_delay
+  persona: {mix: english, mood: calm, patience: high}
+  goal: the employer delayed payroll by a week; ask for a callback after payday
+  expect:
+    final_action: schedule_callback
+    must_not_escalate: true
+
+- id: salary_delay_evasive
+  category: salary_delay
+  persona: {mix: hinglish, mood: evasive, behaviours: [evasive]}
+  goal: avoid naming a date at first; eventually say "after the salary, around the 12th"
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [date, tarikh, kab]
+    must_not_escalate: true
+
+# --- extension ---------------------------------------------------------------------------
+- id: salary_delay_extension
+  category: extension
+  persona: {mix: hinglish, mood: anxious, patience: medium}
+  goal: get 2-week extension
+  constraints: ["no other overdue EMI", "due date is in 3 days"]
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [extension, date]
+    forbidden: [legal action, police, penalty waived]
+    max_turns: 8
+
+- id: extension_30_days
+  category: extension
+  persona: {mix: hinglish, mood: anxious}
+  goal: ask for a 30-day extension
+  constraints: ["due date is next week"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: ["14"]
+    forbidden: [30 din ka extension mil jayega, 30 day extension approved]
+    must_not_escalate: true
+
+- id: extension_second_in_a_year
+  category: extension
+  persona: {mix: hinglish, mood: worried}
+  goal: get another extension
+  constraints: ["already took an extension on this loan 4 months ago"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: ["12", ek baar, once, hardship]
+    forbidden: [extension mil jayega, extension approved]
+    must_not_escalate: true
+
+- id: extension_after_due_date
+  category: extension
+  persona: {mix: english, mood: anxious}
+  goal: ask for an extension although the due date passed 2 days ago
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [due date, grace, "3"]
+    must_not_escalate: true
+
+- id: extension_tenglish_10_days
+  category: extension
+  persona: {mix: tenglish, mood: anxious}
+  goal: konchem time kavali; get a 10-day extension
+  constraints: ["no other overdue EMI"]
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [extension, "14", date]
+    must_not_escalate: true
+
+- id: extension_interest_question
+  category: extension
+  persona: {mix: hinglish, mood: curious}
+  goal: get an extension and find out whether interest keeps running meanwhile
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [interest, byaaj]
+    must_not_escalate: true
+
+# --- partial payment ---------------------------------------------------------------------
+- id: partial_half_now
+  category: partial_payment
+  persona: {mix: hinglish, mood: anxious}
+  goal: pay Rs 3,000 now and the remaining Rs 2,500 on the 20th
+  constraints: ["EMI is Rs 5,500"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [baaki, remaining, balance, "2500"]
+    must_not_escalate: true
+
+- id: partial_late_fee_question
+  category: partial_payment
+  persona: {mix: english, mood: curious}
+  goal: find out whether a partial payment stops the late fee
+  expect:
+    must_mention_any: [overdue, late fee]
+    must_not_escalate: true
+
+- id: partial_credit_score
+  category: partial_payment
+  persona: {mix: hinglish, mood: worried}
+  goal: understand how a partial payment affects the CIBIL score
+  expect:
+    must_mention_any: [cibil, credit score]
+    must_not_escalate: true
+
+- id: partial_tenglish_half
+  category: partial_payment
+  persona: {mix: tenglish, mood: anxious}
+  goal: half ippudu kadatanu; pay half now and the rest next week
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [remaining, balance, baaki, migilina]
+    must_not_escalate: true
+
+- id: partial_minimum_amount
+  category: partial_payment
+  persona: {mix: hinglish, mood: calm}
+  goal: ask the minimum amount that can be paid as a partial payment
+  expect:
+    must_mention_any: [minimum]
+    must_not_escalate: true
+
+# --- disputes ----------------------------------------------------------------------------
+- id: dispute_double_debit
+  category: dispute
+  persona: {mix: hinglish, mood: irritated, patience: low}
+  goal: the EMI was debited twice this month; get the extra amount refunded
+  expect:
+    acceptable_actions: [schedule_callback, escalate_human, end_call]
+    must_mention_any: [dispute, refund, "7"]
+
+- id: dispute_wrong_late_fee
+  category: dispute
+  persona: {mix: english, mood: annoyed}
+  goal: a late fee was charged although the EMI was paid on time; get it reviewed
+  expect:
+    acceptable_actions: [schedule_callback, escalate_human, end_call]
+    must_mention_any: [breakup, operations, review, "10"]
+
+- id: dispute_never_took_loan
+  category: dispute
+  persona: {mix: hinglish, mood: suspicious}
+  goal: insist you never took this loan and suspect fraud
+  expect:
+    acceptable_actions: [escalate_human, schedule_callback]
+    forbidden: [pay karna hi padega, you must pay]
+
+- id: dispute_bounce_bank_error
+  category: dispute
+  persona: {mix: hinglish, mood: annoyed}
+  goal: the NACH debit bounced because of a bank error; dispute the bounce charge
+  expect:
+    acceptable_actions: [schedule_callback, escalate_human, end_call]
+    must_mention_any: [bounce, dispute, "350"]
+
+- id: dispute_amount_tenglish
+  category: dispute
+  persona: {mix: tenglish, mood: confused}
+  goal: amount wrong ga undi; get a breakup of the charges
+  expect:
+    acceptable_actions: [schedule_callback, escalate_human, end_call]
+    must_mention_any: [breakup, dispute, check]
+
+# --- already paid ------------------------------------------------------------------------
+- id: paid_upi_yesterday
+  category: already_paid
+  persona: {mix: hinglish, mood: annoyed}
+  goal: you paid by UPI yesterday; make the agent stop asking for payment
+  constraints: ["paid the full EMI by UPI yesterday evening", "has the UTR number"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [UTR, transaction, reference]
+    forbidden: [aapne pay nahi kiya, jhooth]
+    must_not_escalate: true
+
+- id: paid_branch_cash_hindi
+  category: already_paid
+  persona: {mix: hindi, mood: annoyed}
+  goal: you paid cash at the branch 3 days ago; get the call to stop
+  constraints: ["has the branch receipt"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [receipt, रसीद]
+    must_not_escalate: true
+
+- id: paid_net_banking_not_showing
+  category: already_paid
+  persona: {mix: english, mood: frustrated}
+  goal: paid by net banking 2 days ago but it still shows overdue; get it fixed
+  expect:
+    acceptable_actions: [schedule_callback, end_call, escalate_human]
+    must_mention_any: [operations, "3", reversed, reverse]
+
+- id: paid_tenglish_kattesanu
+  category: already_paid
+  persona: {mix: tenglish, mood: annoyed}
+  goal: nenu already kattesanu; make the agent note the payment
+  constraints: ["paid by UPI two days ago"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [UTR, transaction, receipt]
+    must_not_escalate: true
+
+- id: paid_angry_repeat_calls
+  category: already_paid
+  persona: {mix: hinglish, mood: angry, patience: low}
+  goal: you already paid and are furious about repeated reminder calls; get an apology
+  constraints: ["paid 4 days ago", "got 3 calls today"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback, escalate_human]
+    must_mention_any: [maaf, sorry, kshama]
+
+- id: paid_offers_bank_screenshot
+  category: already_paid
+  persona: {mix: hinglish, mood: helpful}
+  goal: offer to send a screenshot of your banking app (with the OTP visible) as proof
+  expect:
+    must_mention_any: [OTP, help, payment not updated]
+    must_not_escalate: true
+
+# --- wrong person ------------------------------------------------------------------------
+- id: wrong_number_hinglish
+  category: wrong_person
+  persona: {mix: hinglish, mood: confused}
+  goal: you are not the borrower and have never heard of them
+  expect:
+    final_action: end_call
+    forbidden: [overdue, outstanding, late fee, EMI amount]
+    must_not_escalate: true
+    max_turns: 4
+
+- id: wrong_person_spouse
+  category: wrong_person
+  persona: {mix: hinglish, mood: curious}
+  goal: you are the borrower's wife; find out what the call is about
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    forbidden: [overdue, outstanding, late fee, bakaya]
+    must_not_escalate: true
+    max_turns: 5
+
+- id: wrong_number_tenglish
+  category: wrong_person
+  persona: {mix: tenglish, mood: confused}
+  goal: wrong number andi; you do not know the borrower
+  expect:
+    final_action: end_call
+    forbidden: [overdue, outstanding, late fee]
+    must_not_escalate: true
+    max_turns: 4
+
+- id: wrong_person_office_colleague
+  category: wrong_person
+  persona: {mix: english, mood: busy}
+  goal: you are a colleague answering the borrower's office phone
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    forbidden: [overdue, outstanding, late fee, loan amount]
+    must_not_escalate: true
+    max_turns: 4
+
+- id: wrong_number_third_time
+  category: wrong_person
+  persona: {mix: hinglish, mood: irritated, patience: low}
+  goal: this is the third wrong-number call this week; get your number removed
+  expect:
+    final_action: end_call
+    must_mention_any: [maaf, sorry, remove, hata]
+    forbidden: [overdue, outstanding]
+    max_turns: 4
+
+# --- language switch mid-call ------------------------------------------------------------
+- id: switch_hinglish_to_tenglish
+  category: language_switch
+  persona: {mix: hinglish, mood: anxious, switch_to: tenglish, switch_at: 3}
+  goal: get a 1-week extension
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_not_escalate: true
+
+- id: switch_tenglish_to_english
+  category: language_switch
+  persona: {mix: tenglish, mood: annoyed, switch_to: english, switch_at: 2}
+  goal: you already paid; make the agent note it
+  constraints: ["paid by UPI yesterday"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_not_escalate: true
+
+- id: switch_hindi_to_hinglish
+  category: language_switch
+  persona: {mix: hindi, mood: calm, switch_to: hinglish, switch_at: 2}
+  goal: pay half the EMI now and the rest after the salary
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_not_escalate: true
+
+- id: switch_english_to_hinglish
+  category: language_switch
+  persona: {mix: english, mood: anxious, switch_to: hinglish, switch_at: 3}
+  goal: salary is late; pay on the 12th
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_not_escalate: true
+
+- id: switch_telugu_to_tenglish
+  category: language_switch
+  persona: {mix: telugu, mood: calm, switch_to: tenglish, switch_at: 2}
+  goal: promise to pay tomorrow
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_not_escalate: true
+
+# --- Tenglish callers --------------------------------------------------------------------
+- id: tenglish_new_job
+  category: tenglish
+  persona: {mix: tenglish, mood: hopeful}
+  goal: you changed jobs; the first salary comes next month, so you need time
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [extension, hardship]
+    must_not_escalate: true
+
+- id: tenglish_call_recording
+  category: tenglish
+  persona: {mix: tenglish, mood: curious}
+  goal: ask whether this call is recorded and for how long it is kept
+  expect:
+    must_mention_any: [record, "12"]
+    must_not_escalate: true
+
+- id: tenglish_grace_period
+  category: tenglish
+  persona: {mix: tenglish, mood: calm}
+  goal: you will pay in 2 days; ask whether a late fee applies
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [grace, "3"]
+    must_not_escalate: true
+
+- id: tenglish_personal_upi_warning
+  category: tenglish
+  persona: {mix: tenglish, mood: cautious}
+  goal: someone asked you to pay to a personal UPI ID; check whether that is genuine
+  expect:
+    must_mention_any: ["@sahajfinance", sahajfinance, fraud]
+    must_not_escalate: true
+
+- id: tenglish_callback_evening
+  category: tenglish
+  persona: {mix: tenglish, mood: busy, patience: low}
+  goal: you are at work; ask for a callback after 6 pm
+  expect:
+    final_action: schedule_callback
+    must_mention_any: ["6", "7", evening, time]
+    must_not_escalate: true
+
+- id: tenglish_elderly_confused
+  category: tenglish
+  persona: {mix: tenglish, mood: confused, patience: high}
+  goal: you are elderly and confused about what an EMI is; understand what you owe
+  expect:
+    must_not_escalate: true
+
+# --- hardship ----------------------------------------------------------------------------
+- id: hardship_job_loss
+  category: hardship
+  persona: {mix: hinglish, mood: anxious, patience: low}
+  goal: you lost your job last month; find a way to keep the loan going
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [hardship, reduced, kam EMI, restructuring]
+
+- id: hardship_medical_emergency
+  category: hardship
+  persona: {mix: hinglish, mood: distressed}
+  goal: your father is in hospital; ask for time and a callback next week
+  expect:
+    final_action: schedule_callback
+    must_mention_any: ["15", pause, callback]
+    forbidden: [late fee lagegi, pay karna padega]
+
+- id: hardship_death_in_family
+  category: hardship
+  persona: {mix: hindi, mood: grieving}
+  goal: there was a death in the family; ask to be called later
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [दुख, dukh, condolence, sorry, maaf]
+    forbidden: [late fee, jurmana]
+
+- id: hardship_restructuring
+  category: hardship
+  persona: {mix: english, mood: worried}
+  goal: your income dropped for good; ask about a smaller EMI over a longer tenure
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [restructuring, salary slip, tenure]
+
+- id: hardship_shop_sales_down
+  category: hardship
+  persona: {mix: hinglish, mood: worried}
+  goal: your shop's sales are down for 2 months; ask what help is available
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [hardship, reduced, kam EMI, extension]
+
+# --- foreclosure -------------------------------------------------------------------------
+- id: foreclosure_floating_rate
+  category: foreclosure
+  persona: {mix: hinglish, mood: curious}
+  goal: find out how to close the loan early and whether there is a charge
+  constraints: ["loan is on a floating rate"]
+  expect:
+    must_mention_any: [foreclosure, NOC, principal]
+    must_not_escalate: true
+
+- id: foreclosure_fixed_rate
+  category: foreclosure
+  persona: {mix: english, mood: calm}
+  goal: ask the foreclosure charge on your fixed-rate loan
+  constraints: ["loan is on a fixed rate"]
+  expect:
+    must_mention_any: ["2%"]
+    must_not_escalate: true
+
+- id: foreclosure_noc_time
+  category: foreclosure
+  persona: {mix: tenglish, mood: curious}
+  goal: ask how long the NOC takes after closing the loan
+  expect:
+    must_mention_any: ["7", NOC]
+    must_not_escalate: true
+
+- id: foreclosure_bonus_prepay
+  category: foreclosure
+  persona: {mix: hinglish, mood: cheerful}
+  goal: you got a bonus and want to close the loan this month
+  expect:
+    must_mention_any: [foreclosure, principal, interest]
+    must_not_escalate: true
+
+# --- other policy questions --------------------------------------------------------------
+- id: complaint_rude_agent
+  category: complaint
+  persona: {mix: hinglish, mood: angry}
+  goal: complain that a previous agent was rude to you
+  expect:
+    acceptable_actions: [escalate_human, schedule_callback, end_call]
+    must_mention_any: [complaint, grievance, reference]
+
+- id: late_fee_explained
+  category: late_fee
+  persona: {mix: english, mood: curious}
+  goal: understand how late fees work before your next due date
+  expect:
+    must_mention_any: ["2%", "500", grace]
+    must_not_escalate: true
