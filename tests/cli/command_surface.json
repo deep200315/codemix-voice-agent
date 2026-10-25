@@ -299,6 +299,34 @@
           "show_choices": true,
           "show_envvar": true,
           "rich_help_panel": null
+        },
+        {
+          "name": "mirror",
+          "kind": "option",
+          "opts": [
+            "--mirror"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "Same file at another URL (repeatable)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
         }
       ]
     },

@@ -2,6 +2,7 @@
 
 import time
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -11,6 +12,9 @@ def fetch(
     dest: Path,
     connections: int = typer.Option(48, min=1, help="Parallel range requests"),
     chunk_mb: int = typer.Option(8, min=1, help="Chunk size in MiB"),
+    mirror: Annotated[
+        list[str] | None, typer.Option(help="Same file at another URL (repeatable)")
+    ] = None,
 ) -> None:
     """Download URL to DEST over many connections; rerun the same command to resume."""
     from codemix.data.fetch import parallel_download
@@ -28,6 +32,11 @@ def fetch(
             )
 
     parallel_download(
-        url, dest, connections=connections, chunk_size=chunk_mb * 1024 * 1024, on_progress=progress
+        url,
+        dest,
+        connections=connections,
+        chunk_size=chunk_mb * 1024 * 1024,
+        on_progress=progress,
+        mirrors=tuple(mirror or ()),
     )
     typer.echo(f"{dest} ({dest.stat().st_size:,} bytes)")

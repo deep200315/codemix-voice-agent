@@ -56,7 +56,9 @@ def parallel_download(
     fetch: Fetch = http_fetch,
     sleep: Callable[[float], None] = time.sleep,
     on_progress: Callable[[int, int], None] | None = None,
+    mirrors: tuple[str, ...] = (),
 ) -> Path:
+    """Chunks go round-robin over `url` and `mirrors`; a failing URL hands the chunk on."""
     size = remote_size(url) if size is None else size
     state = dest.with_name(dest.name + ".parts.json")
     done: set[int] = set(json.loads(state.read_text())["done"]) if state.exists() else set()
@@ -68,11 +70,14 @@ def parallel_download(
     lock = threading.Lock()
     finished = [size - sum(c.end - c.start + 1 for c in todo)]
 
+    urls = (url, *mirrors)
+
     def get(chunk: ChunkPlan) -> None:
         want = chunk.end - chunk.start + 1
+        first = (chunk.start // chunk_size) % len(urls)
         for attempt in range(retries):
             try:
-                data = fetch(url, chunk.start, chunk.end)
+                data = fetch(urls[(first + attempt) % len(urls)], chunk.start, chunk.end)
                 if len(data) != want:
                     raise OSError(f"short chunk at {chunk.start}: {len(data)} of {want} bytes")
                 break

@@ -84,3 +84,47 @@ def test_short_chunk_is_an_error(tmp_path: Path) -> None:
             retries=1,
             sleep=lambda s: None,
         )
+
+
+def test_mirrors_share_the_chunks(tmp_path: Path) -> None:
+    seen: dict[str, int] = {}
+
+    def fetch(url: str, start: int, end: int) -> bytes:
+        seen[url] = seen.get(url, 0) + 1
+        return PAYLOAD[start : end + 1]
+
+    dest = tmp_path / "f.bin"
+    parallel_download(
+        "http://a/f",
+        dest,
+        size=len(PAYLOAD),
+        connections=4,
+        chunk_size=10_000,
+        fetch=fetch,
+        mirrors=("http://b/f",),
+    )
+    assert dest.read_bytes() == PAYLOAD
+    assert (
+        set(seen) == {"http://a/f", "http://b/f"}
+        and abs(seen["http://a/f"] - seen["http://b/f"]) <= 1
+    )
+
+
+def test_a_failing_mirror_falls_back_to_the_others(tmp_path: Path) -> None:
+    def fetch(url: str, start: int, end: int) -> bytes:
+        if url == "http://dead/f":
+            raise OSError("mirror down")
+        return PAYLOAD[start : end + 1]
+
+    dest = tmp_path / "f.bin"
+    parallel_download(
+        "http://a/f",
+        dest,
+        size=len(PAYLOAD),
+        connections=4,
+        chunk_size=10_000,
+        fetch=fetch,
+        mirrors=("http://dead/f",),
+        sleep=lambda s: None,
+    )
+    assert dest.read_bytes() == PAYLOAD
