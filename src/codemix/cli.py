@@ -739,5 +739,234 @@ app.command("promote")(registry_cli.promote_cmd)
 app.command("registry-list")(registry_cli.registry_list_cmd)
 
 
+# --- Task 11: dialogue LLM fine-tune data, training and eval -------------------------------
+
+_SYNTH_TRAIN = Path("data/synth/train.jsonl")
+_SYNTH_TEST = Path("data/synth/test.jsonl")
+_SFT_DIR = Path("data/sft")
+
+
+def _synth_rows(path: Path) -> "list[SynthRow]":
+    from codemix.domain.synth import SynthRow
+    from codemix.synth.jsonl import read_jsonl
+
+    candidates = read_jsonl(path)
+    rows = [r for r in candidates if isinstance(r, SynthRow)]
+    if len(rows) != len(candidates):
+        typer.echo(f"{path}: skipped {len(candidates) - len(rows)} unparseable lines", err=True)
+    return rows
+
+
+@app.command("prep-sft")
+def prep_sft(
+    train: Annotated[Path, typer.Option(help="Gated synth train split")] = _SYNTH_TRAIN,
+    test: Annotated[Path, typer.Option(help="Held-out template split")] = _SYNTH_TEST,
+    out: Annotated[Path, typer.Option(help="Writes {train,valid,test}.jsonl here")] = _SFT_DIR,
+    embedder: str = _EMBEDDER_OPT,
+    model: str = _MODEL_OPT,
+    scenario: str = typer.Option("collections", help="Scenario pack name"),
+    scenarios_dir: Path = Path("scenarios"),
+    index_dir: Path | None = _INDEX_OPT,
+    k: int = typer.Option(4, min=1, help="Chunks retrieved per turn (as at inference)"),
+    valid_frac: float = typer.Option(0.1, help="Share of train templates held out as valid"),
+    seed: int = 0,
+    tokenizer: str | None = typer.Option(
+        None, help="HF tokenizer for exact token counts (else a byte-based estimate)"
+    ),
+) -> None:
+    """Build mlx-lm chat SFT data with the exact inference prompt + retrieved context."""
+    import hashlib
+
+    from codemix.components.llm.scenario_prompt import load_scenario_prompt
+    from codemix.components.rag.embedder import embedder_name, make_embedder
+    from codemix.components.rag.faiss_retriever import FaissRetriever
+    from codemix.components.rag.index_builder import (
+        build_index,
+        default_index_dir,
+        is_fresh,
+        load_index,
+    )
+    from codemix.config.stages import FaissRetrieverConfig
+    from codemix.domain.sft import SftSource
+    from codemix.synth.stats import file_sha256
+    from codemix.training.sft_data import build_sft_examples
+    from codemix.training.sft_export import write_mlx_chat_jsonl
+    from codemix.training.token_count import (
+        APPROX_COUNTER,
+        TokenCounter,
+        approx_tokens,
+        load_tokenizer_counter,
+    )
+
+    kind = _embedder_kind(embedder)
+    emb = make_embedder(kind, model)
+    index = index_dir or default_index_dir(scenario, kind, get_settings().data_dir)
+    if not is_fresh(index, emb):
+        typer.echo(f"building index -> {index}", err=True)
+        build_index(scenario, emb, scenarios_dir=scenarios_dir, out_dir=index)
+    cfg = FaissRetrieverConfig(embedder=model, embedder_kind=kind, index_dir=index, k=k)
+    retriever = FaissRetriever(cfg, embedder=emb)
+    prompt = load_scenario_prompt(scenario, scenarios_dir)
+    kb = load_index(index).chunks
+    prompt_key = prompt.system_prompt + "\0" + prompt.scenario.model_dump_json()
+    source = SftSource(
+        scenario=scenario,
+        retriever=retriever.name,
+        embedder=embedder_name(emb),
+        index_dir=str(index),
+        k=k,
+        prompt_sha256=hashlib.sha256(prompt_key.encode()).hexdigest(),
+        files={str(p): file_sha256(p) for p in (train, test)},
+    )
+    examples = {
+        name: build_sft_examples(_synth_rows(path), prompt, retriever, kb=kb, k=k)
+        for name, path in (("train", train), ("test", test))
+    }
+    counter: TokenCounter = approx_tokens
+    counter_name = APPROX_COUNTER
+    if tokenizer:
+        counter, counter_name = load_tokenizer_counter(tokenizer), f"chat_template:{tokenizer}"
+    manifest = write_mlx_chat_jsonl(
+        examples["train"],
+        examples["test"],
+        out,
+        source=source,
+        valid_frac=valid_frac,
+        seed=seed,
+        token_counter=counter,
+        token_counter_name=counter_name,
+    )
+    for name, st in manifest.splits.items():
+        gold = manifest.gold_context[name]
+        typer.echo(
+            f"{name:5} {st.rows:5} rows {st.templates:4} templates  max {st.max_tokens} tokens "
+            f"(mean {st.mean_tokens:.0f})  gold chunk added {gold.rows_gold_added}/"
+            f"{gold.rows_citing} citing rows ({gold.gold_added_rate:.1%})"
+        )
+    typer.echo(
+        f"shared templates {manifest.shared_templates}; longest example {manifest.max_tokens} "
+        f"tokens ({counter_name}) -> {out}"
+    )
+
+
+@app.command("train-llm")
+def train_llm(
+    config: Path = Path("configs/train/llm_lora_mlx.yaml"),
+    data: Annotated[Path, typer.Option(help="Output of `codemix prep-sft`")] = _SFT_DIR,
+    dry_run: bool = typer.Option(False, help="Write mlx-lm's YAML and print the command only"),
+) -> None:
+    """QLoRA fine-tune of the dialogue LLM with mlx-lm (Apple Silicon)."""
+    from codemix.config.loader import load_yaml
+    from codemix.evals.report import write_result
+    from codemix.training.llm_lora_mlx import (
+        LoraTrainConfig,
+        run_training,
+        train_command,
+        write_mlx_lora_yaml,
+    )
+    from codemix.training.sft_export import MANIFEST, read_manifest
+
+    try:
+        cfg = load_yaml(config, LoraTrainConfig)
+    except ConfigError as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1) from e
+    if not (data / "train.jsonl").is_file():
+        typer.echo(f"{data}: no train.jsonl; run `codemix prep-sft` first", err=True)
+        raise typer.Exit(1)
+    if (data / MANIFEST).is_file():
+        manifest = read_manifest(data)
+        if manifest.max_tokens > cfg.max_seq_length:
+            typer.echo(
+                f"WARNING: longest example is {manifest.max_tokens} tokens "
+                f"({manifest.token_counter}) > max_seq_length {cfg.max_seq_length}; "
+                "mlx-lm truncates from the end, cutting off the reply being trained on",
+                err=True,
+            )
+    path = write_mlx_lora_yaml(cfg, data)
+    typer.echo(path.read_text(encoding="utf-8"))
+    typer.echo(" ".join(train_command(cfg, data)))
+    if dry_run:
+        return
+    typer.echo(f"training; log -> {cfg.adapter_path / 'train.log'} (tail -f to follow)", err=True)
+    log = run_training(cfg, data)
+    (cfg.adapter_path / "training_log.json").write_text(log.model_dump_json(indent=2), "utf-8")
+    out = write_result(log, f"train_{cfg.name}", get_settings().results_dir)
+    best = log.best_val
+    typer.echo(
+        f"exit {log.returncode}; final train loss {log.final_train_loss}; best val "
+        f"{best.loss if best else None} @ {best.iteration if best else None}; test loss "
+        f"{log.test_loss}; truncated batches {log.truncation_warnings} -> {out}"
+    )
+    if log.returncode != 0:
+        raise typer.Exit(log.returncode or 1)
+
+
+@app.command("eval-dialogue")
+def eval_dialogue(
+    config: Path = Path("configs/local_mlx.yaml"),
+    rows: Annotated[Path, typer.Option(help="Held-out synth rows")] = _SYNTH_TEST,
+    adapter: Annotated[
+        Path | None, typer.Option(help="Local LoRA adapter dir; overrides llm.small.adapter")
+    ] = None,
+    limit: int | None = typer.Option(None, help="Only the first N rows (smoke runs)"),
+    k: int | None = typer.Option(None, help="Chunks per turn; default the config's retriever k"),
+    name: str | None = typer.Option(
+        None, help="Result name; default dialogue_<config>[_<adapter>]"
+    ),
+    resume: bool = typer.Option(False, help="Continue a run from its progress log"),
+) -> None:
+    """Dialogue-LLM eval: schema, emotion/action, language match, policy, citations."""
+    from codemix.components.factory import build_llm, build_retriever
+    from codemix.components.llm.scenario_prompt import ScenarioPrompt, load_scenario_prompt
+    from codemix.evals.report import write_markdown, write_result
+    from codemix.evals.stage.dialogue import evaluate_dialogue
+    from codemix.evals.stage.dialogue_progress import DialogueProgressLog
+    from codemix.evals.stage.dialogue_report import summary, to_markdown
+
+    settings = get_settings()
+    cfg = load_pipeline_config(config)
+    llm_cfg = cfg.llm.small
+    if adapter is not None:
+        if "adapter" not in type(llm_cfg).model_fields:
+            raise typer.BadParameter(f"llm kind {llm_cfg.kind!r} takes no adapter")
+        llm_cfg = llm_cfg.model_copy(update={"adapter": str(adapter)})
+    adapter_ref: str | None = getattr(llm_cfg, "adapter", None)
+    llm = build_llm(llm_cfg)
+    prompt = getattr(llm, "prompt", None)
+    if not isinstance(prompt, ScenarioPrompt):
+        prompt = load_scenario_prompt(cfg.scenario, settings.scenarios_dir)
+    run_name = name or f"dialogue_{cfg.name}" + (
+        f"_{Path(adapter_ref).name}" if adapter_ref else ""
+    )
+    progress = DialogueProgressLog(settings.results_dir / "live" / f"{run_name}.jsonl")
+    typer.echo(f"progress log: {progress.path}", err=True)
+
+    def on_progress(i: int, n: int) -> None:
+        if i % 25 == 0 or i == n:
+            typer.echo(f"  {i}/{n}", err=True)
+
+    report = evaluate_dialogue(
+        llm,
+        _synth_rows(rows),
+        prompt,
+        build_retriever(cfg.retriever),
+        k=k if k is not None else int(getattr(cfg.retriever, "k", 4)),
+        limit=limit,
+        progress=progress,
+        resume=resume,
+        config_name=cfg.name,
+        model=str(getattr(llm_cfg, "model", llm_cfg.kind)),
+        adapter=adapter_ref,
+        rows_path=str(rows),
+        on_progress=on_progress,
+    )
+    day = report.created_at.date()
+    write_result(report, run_name, settings.results_dir, day=day, raw=True)
+    write_result(summary(report), run_name, settings.results_dir, day=day)
+    md = write_markdown(to_markdown(report), run_name, settings.results_dir, day=day)
+    typer.echo(md.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     app()

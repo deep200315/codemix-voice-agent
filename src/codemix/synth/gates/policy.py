@@ -31,6 +31,10 @@ class PolicyGate:
         self.judge = judge
         self.min_score = min_score
 
+    def violation(self, text: str) -> str | None:
+        """The rule one agent utterance breaks (forbidden phrase or threat label), else None."""
+        return self._regex_violation(text)
+
     def _regex_violation(self, text: str) -> str | None:
         text = normalize(text)
         for phrase, pattern in self._forbidden:
