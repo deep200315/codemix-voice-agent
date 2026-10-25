@@ -16,6 +16,7 @@ from codemix.services.dialogue.escalation import (
     postprocess_reply,
 )
 from codemix.services.dialogue.responder import RagLLMResponder, Responder, TurnInput
+from codemix.services.dialogue.retrieval_query import DEFAULT_K
 from codemix.services.dialogue.signals import TurnSignals, detect_signals
 from codemix.services.dialogue.state_store import InMemorySessionStore, SessionStore
 from codemix.services.dialogue.timing import StageTimer, null_timer
@@ -41,7 +42,7 @@ class DialogueManager:
         llm: LLM,
         retriever: Retriever,
         *,
-        k: int = 4,
+        k: int = DEFAULT_K,
         store: SessionStore | None = None,
         responder: Responder | None = None,
     ) -> None:

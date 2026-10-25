@@ -24,14 +24,13 @@ from codemix.domain.transcript import Transcript
 from codemix.services.dialogue.canned import CLARIFY_REPLY
 from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder
+from codemix.services.dialogue.retrieval_query import DEFAULT_K
 from codemix.services.pipeline.observers import PipelineObserver
 from codemix.services.pipeline.tracer import Tracer
 from codemix.services.pipeline.versions import stage_versions
 from codemix.services.routing.language_router import LanguageRouter
 from codemix.services.routing.wiring import build_routed_responder
 from codemix.text.normalize import normalize
-
-DEFAULT_K = 4
 
 
 @dataclass(frozen=True)

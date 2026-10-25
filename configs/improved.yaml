@@ -7,7 +7,7 @@ asr: {kind: mlx_whisper, model: mlx-community/whisper-small-mlx, language: hi, a
 llm:
   small: {kind: qwen, model: Qwen/Qwen2.5-3B-Instruct, adapter: "models:/llm-collections/production", load_in_4bit: true}
   large: {kind: qwen, model: Qwen/Qwen2.5-7B-Instruct, load_in_4bit: true}
-retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 4}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
 tts: {kind: parler, model: ai4bharat/indic-parler-tts, styles_path: src/codemix/components/tts/emotion_styles.yaml}
 routing:
   kind: rules

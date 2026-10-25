@@ -21,9 +21,8 @@ from codemix.domain.trace import Trace
 from codemix.domain.transcript import Transcript
 from codemix.services.dialogue.manager import DialogueManager, DialogueStep
 from codemix.services.dialogue.responder import Responder
+from codemix.services.dialogue.retrieval_query import DEFAULT_K
 from codemix.services.pipeline.tracer import Tracer
-
-DEFAULT_K = 4
 
 
 class AgentTurn(DomainModel):

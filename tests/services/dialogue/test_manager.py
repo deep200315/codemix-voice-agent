@@ -64,7 +64,8 @@ def test_records_turns_and_passes_history_and_context(
     history, context = llm.calls[-1]
     assert len(history) == 3 and history[-1].text == "next week tak pay kar dunga"
     assert [c.id for c in context] == ["policy-1"]
-    assert retriever.queries[-1] == "next week tak pay kar dunga"
+    # The query is the agent turn being answered plus the caller's reply (retrieval_query).
+    assert retriever.queries[-1] == "Kab tak pay kar payenge? next week tak pay kar dunga"
     assert dm.session("other").turns == ()
 
 

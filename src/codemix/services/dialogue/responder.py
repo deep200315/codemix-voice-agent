@@ -14,6 +14,7 @@ from codemix.domain.reply import AgentReply
 from codemix.domain.transcript import Transcript
 from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
+from codemix.services.dialogue.retrieval_query import DEFAULT_K, retrieval_query
 from codemix.services.dialogue.signals import TurnSignals
 from codemix.services.dialogue.timing import StageTimer
 
@@ -35,14 +36,14 @@ class Responder(Protocol):
 class RagLLMResponder:
     """Retrieve top-k chunks for the caller text, then ask a single LLM."""
 
-    def __init__(self, llm: LLM, retriever: Retriever, *, k: int = 4) -> None:
+    def __init__(self, llm: LLM, retriever: Retriever, *, k: int = DEFAULT_K) -> None:
         self.llm = llm
         self.retriever = retriever
         self.k = k
 
     def respond(self, turn: TurnInput, timer: StageTimer) -> AgentReply:
         with timer(StageName.RAG) as span:
-            chunks = self.retriever.search(turn.transcript.text, k=self.k)
+            chunks = self.retriever.search(retrieval_query(turn.state.turns), k=self.k)
             span.set("n_chunks", len(chunks))
             span.set("chunk_ids", ",".join(c.id for c in chunks))
         with timer(StageName.LLM) as span:

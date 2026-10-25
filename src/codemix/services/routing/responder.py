@@ -17,6 +17,7 @@ from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
 from codemix.services.dialogue.canned import CLARIFY_REPLY, HANDOFF_REPLY
 from codemix.services.dialogue.responder import TurnInput
+from codemix.services.dialogue.retrieval_query import DEFAULT_K, retrieval_query
 from codemix.services.dialogue.timing import StageTimer
 from codemix.services.guard.base import GuardContext
 from codemix.services.guard.guard import FEEDBACK_CHUNK_ID, Guard, feedback_chunk
@@ -42,7 +43,7 @@ class RoutedResponder:
         router: TurnRouter,
         guard: Guard | None = None,
         *,
-        k: int = 4,
+        k: int = DEFAULT_K,
         embedder: Embedder | None = None,
     ) -> None:
         if router.learned is not None and router.learned.embed_dim and embedder is None:
@@ -74,7 +75,7 @@ class RoutedResponder:
         chunks: list[Chunk] = []
         if decision is None:
             with timer(StageName.RAG) as span:
-                chunks = self.retriever.search(t.transcript.text, k=self.k)
+                chunks = self.retriever.search(retrieval_query(t.state.turns), k=self.k)
                 span.set("n_chunks", len(chunks))
         with timer(StageName.ROUTE) as span:
             if decision is None:

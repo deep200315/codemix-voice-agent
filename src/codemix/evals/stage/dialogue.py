@@ -19,6 +19,7 @@ from codemix.evals.stage.dialogue_report import pick_examples
 from codemix.evals.stage.dialogue_row import Clock, StatusLLM, as_status_llm, row_id, score_row
 from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
+from codemix.services.dialogue.retrieval_query import DEFAULT_K
 from codemix.synth.gates.policy import PolicyGate
 
 
@@ -28,7 +29,7 @@ def evaluate_dialogue(
     prompt: ScenarioPrompt,
     retriever: Retriever,
     *,
-    k: int = 4,
+    k: int = DEFAULT_K,
     limit: int | None = None,
     progress: DialogueProgressLog | None = None,
     resume: bool = False,

@@ -767,7 +767,7 @@ def prep_sft(
     scenario: str = typer.Option("collections", help="Scenario pack name"),
     scenarios_dir: Path = Path("scenarios"),
     index_dir: Path | None = _INDEX_OPT,
-    k: int = typer.Option(4, min=1, help="Chunks retrieved per turn (as at inference)"),
+    k: int = typer.Option(6, min=1, help="Chunks retrieved per turn (must match inference: 6)"),
     valid_frac: float = typer.Option(0.1, help="Share of train templates held out as valid"),
     seed: int = 0,
     tokenizer: str | None = typer.Option(

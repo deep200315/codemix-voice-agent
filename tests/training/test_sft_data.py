@@ -4,16 +4,14 @@ from typing import Any
 from codemix.components.llm.chat_llm import ChatLLM
 from codemix.components.llm.reply_parser import parse_reply, parse_reply_with_status
 from codemix.components.llm.scenario_prompt import ScenarioPrompt
-from codemix.domain.dialogue import Turn
-from codemix.domain.enums import Speaker
 from codemix.domain.llm import Message
 from codemix.domain.retrieval import Chunk
 from codemix.domain.synth import SynthRow
+from codemix.services.dialogue.retrieval_query import retrieval_query
 from codemix.training.sft_data import (
     assistant_json,
     build_sft_examples,
     gold_context_stats,
-    last_caller_text,
 )
 
 MakeRow = Callable[..., SynthRow]
@@ -48,11 +46,14 @@ def test_assistant_json_parses_back_to_the_gold_reply(
     assert parse_reply_with_status(raw, allowed_actions=allowed).ok
 
 
-def test_retrieves_on_the_last_caller_turn(
+def test_retrieves_with_the_shared_inference_query(
     prompt: ScenarioPrompt, retriever: Any, kb: list[Chunk], make_row: MakeRow
 ) -> None:
-    build_sft_examples([make_row(caller="Late fee kitna lagega?")], prompt, retriever, kb=kb, k=3)
-    assert retriever.queries == [("Late fee kitna lagega?", 3)]
+    row = make_row(caller="Late fee kitna lagega?")
+    build_sft_examples([row], prompt, retriever, kb=kb, k=3)
+    query, k = retriever.queries[0]
+    assert (query, k) == (retrieval_query(row.history), 3)
+    assert query.endswith("Late fee kitna lagega?")
 
 
 def test_missed_gold_chunk_is_appended_and_counted(
@@ -98,9 +99,3 @@ def test_mlx_line_is_chat_format(
     assert list(line) == ["messages"]
     assert [m["role"] for m in line["messages"]] == ["system", "assistant", "user", "assistant"]
     assert all(set(m) == {"role", "content"} for m in line["messages"])
-
-
-def test_last_caller_text() -> None:
-    assert last_caller_text([]) == ""
-    turns = [Turn(speaker=Speaker.USER, text="a"), Turn(speaker=Speaker.AGENT, text="b")]
-    assert last_caller_text(turns) == "a"

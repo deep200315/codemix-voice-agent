@@ -12,19 +12,13 @@ from collections.abc import Iterable, Mapping, Sequence
 
 from codemix.components.llm.citations import normalize_citations
 from codemix.components.llm.scenario_prompt import ScenarioPrompt
-from codemix.domain.dialogue import Turn
-from codemix.domain.enums import Speaker
 from codemix.domain.llm import Message
 from codemix.domain.reply import AgentReply
 from codemix.domain.retrieval import Chunk
 from codemix.domain.sft import GoldContextStats, SftExample
 from codemix.domain.synth import SynthRow
 from codemix.interfaces.retriever import Retriever
-
-
-def last_caller_text(history: Sequence[Turn]) -> str:
-    """The retrieval query: the latest caller turn ('' before the caller has spoken)."""
-    return next((t.text for t in reversed(history) if t.speaker is Speaker.USER), "")
+from codemix.services.dialogue.retrieval_query import DEFAULT_K, retrieval_query
 
 
 def assistant_json(reply: AgentReply) -> str:
@@ -36,7 +30,7 @@ def gold_context(
     row: SynthRow, retriever: Retriever, kb: Mapping[str, Chunk], *, k: int
 ) -> tuple[list[Chunk], tuple[str, ...], tuple[str, ...]]:
     """(context, appended gold ids, gold ids missing from the KB) for one row."""
-    context = list(retriever.search(last_caller_text(row.history), k=k)[:k])
+    context = list(retriever.search(retrieval_query(row.history), k=k)[:k])
     seen = {c.id for c in context}
     added: list[str] = []
     unknown: list[str] = []
@@ -58,7 +52,7 @@ def build_sft_example(
     retriever: Retriever,
     *,
     kb: Mapping[str, Chunk],
-    k: int = 4,
+    k: int = DEFAULT_K,
 ) -> SftExample:
     context, added, unknown = gold_context(row, retriever, kb, k=k)
     target = row.reply.model_copy(
@@ -87,7 +81,7 @@ def build_sft_examples(
     retriever: Retriever,
     *,
     kb: Iterable[Chunk] = (),
-    k: int = 4,
+    k: int = DEFAULT_K,
 ) -> list[SftExample]:
     """One example per row. `kb` is the full chunk set (to add gold chunks by id)."""
     if k < 1:

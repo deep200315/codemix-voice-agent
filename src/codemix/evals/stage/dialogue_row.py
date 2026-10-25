@@ -13,6 +13,7 @@ from codemix.domain.retrieval import Chunk
 from codemix.domain.synth import SynthRow
 from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
+from codemix.services.dialogue.retrieval_query import retrieval_query
 from codemix.services.dialogue.signals import Intent, detect_signals
 from codemix.synth.gates.language_mix import indic_share
 from codemix.synth.gates.policy import PolicyGate
@@ -64,7 +65,7 @@ def score_row(
     callers = _caller_turns(row.history)
     last = callers[-1] if callers else ""
     t0 = clock()
-    context = retriever.search(last, k=k)[:k]
+    context = retriever.search(retrieval_query(row.history), k=k)[:k]
     t1 = clock()
     result = llm.reply_with_status(row.history, context)
     t2 = clock()
