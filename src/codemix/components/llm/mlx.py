@@ -6,6 +6,7 @@ from typing import Any
 
 from codemix.components.llm.chat_llm import ChatFn, ChatLLM, default_prompt
 from codemix.components.llm.scenario_prompt import ScenarioPrompt
+from codemix.config.model_refs import resolve_adapter
 from codemix.config.stages import MlxLLMConfig
 from codemix.domain.llm import Message
 
@@ -29,11 +30,10 @@ class MlxLLM(ChatLLM):
 
 class _MlxChat:
     def __init__(self, cfg: MlxLLMConfig) -> None:
-        if cfg.adapter and cfg.adapter.startswith("models:/"):
-            raise NotImplementedError("registry refs (models:/...) are resolved in Task 16")
+        adapter = resolve_adapter(cfg.adapter)  # models:/ refs -> registry artifact path
         mlx_lm: Any = importlib.import_module("mlx_lm")  # optional dep; stubs vary by version
         self._mlx_lm = mlx_lm
-        self.model, self.tokenizer = mlx_lm.load(cfg.model, adapter_path=cfg.adapter)[:2]
+        self.model, self.tokenizer = mlx_lm.load(cfg.model, adapter_path=adapter)[:2]
 
     def __call__(self, messages: Sequence[Message], max_tokens: int, temperature: float) -> str:
         prompt = self.tokenizer.apply_chat_template(

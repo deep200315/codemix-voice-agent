@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated
 
 import typer
 
+from codemix.apps import registry_cli
 from codemix.config.loader import ConfigError, load_pipeline_config, load_scenario
 from codemix.config.settings import get_settings
 
@@ -403,6 +404,12 @@ def chat(
             f"        [{r.emotion} | {r.action} | cites {list(r.citations)} | "
             f"intent {step.signals.intent} | {time.perf_counter() - t0:.1f}s]"
         )
+
+
+# Model registry + promotion gate (Task 16); the commands live in apps/registry_cli.py.
+app.command("register")(registry_cli.register_cmd)
+app.command("promote")(registry_cli.promote_cmd)
+app.command("registry-list")(registry_cli.registry_list_cmd)
 
 
 if __name__ == "__main__":

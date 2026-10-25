@@ -1,4 +1,7 @@
 import os
+import sys
+import types
+from typing import Any
 
 import numpy as np
 import pytest
@@ -32,3 +35,19 @@ def test_real_model_runs_on_silence() -> None:
     asr = WhisperASR(WhisperASRConfig(model="tiny", device="cpu"))
     t = asr.transcribe(np.zeros(16_000, dtype=np.float32), 16_000)
     assert t.audio_ms == 1000
+
+
+def test_registered_checkpoint_replaces_the_base_model(
+    monkeypatch: pytest.MonkeyPatch, production_model: Any
+) -> None:
+    from codemix.components.asr.whisper import WhisperASR
+    from codemix.config.stages import WhisperASRConfig
+
+    ref, path = production_model("asr-hi-en")
+    loaded: list[str] = []
+    mod = types.ModuleType("faster_whisper")
+    mod.WhisperModel = lambda model, **kw: loaded.append(model)  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "faster_whisper", mod)
+    WhisperASR(WhisperASRConfig(adapter=ref))
+    WhisperASR(WhisperASRConfig(model="tiny"))
+    assert loaded == [path, "tiny"]

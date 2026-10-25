@@ -9,6 +9,7 @@ from typing import Any
 
 from codemix.components.llm.chat_llm import ChatFn, ChatLLM, default_prompt
 from codemix.components.llm.scenario_prompt import ScenarioPrompt
+from codemix.config.model_refs import resolve_adapter
 from codemix.config.stages import QwenLLMConfig
 from codemix.domain.llm import Message
 
@@ -32,8 +33,7 @@ class QwenLLM(ChatLLM):
 
 class _TransformersChat:
     def __init__(self, cfg: QwenLLMConfig) -> None:
-        if cfg.adapter and cfg.adapter.startswith("models:/"):
-            raise NotImplementedError("registry refs (models:/...) are resolved in Task 16")
+        adapter = resolve_adapter(cfg.adapter)  # models:/ refs -> registry artifact path
         # Optional heavy deps, typed as Any: their stubs vary across versions.
         torch: Any = importlib.import_module("torch")
         transformers: Any = importlib.import_module("transformers")
@@ -48,9 +48,9 @@ class _TransformersChat:
         self._torch = torch
         self.tokenizer: Any = transformers.AutoTokenizer.from_pretrained(cfg.model)
         model: Any = transformers.AutoModelForCausalLM.from_pretrained(cfg.model, **kwargs)
-        if cfg.adapter:
+        if adapter:
             peft: Any = importlib.import_module("peft")
-            model = peft.PeftModel.from_pretrained(model, cfg.adapter)
+            model = peft.PeftModel.from_pretrained(model, adapter)
         self.model: Any = model.eval()
 
     def __call__(self, messages: Sequence[Message], max_tokens: int, temperature: float) -> str:

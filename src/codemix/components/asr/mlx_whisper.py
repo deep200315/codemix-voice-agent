@@ -1,4 +1,8 @@
-"""Whisper on the Apple GPU via MLX (Apple Silicon only). Needs the [asr-mlx] extra."""
+"""Whisper on the Apple GPU via MLX (Apple Silicon only). Needs the [asr-mlx] extra.
+
+mlx-whisper can't apply a LoRA at load time, so `adapter` names a merged, MLX-converted
+checkpoint (Task 10's output), usually a `models:/` registry ref; it is loaded instead of `model`.
+"""
 
 from collections.abc import Callable
 from typing import Any
@@ -6,6 +10,7 @@ from typing import Any
 import numpy as np
 
 from codemix.components.asr.common import confidence_from_logprobs, lang_tags_for
+from codemix.config.model_refs import resolve_adapter
 from codemix.config.stages import MlxWhisperASRConfig
 from codemix.domain.transcript import Transcript
 
@@ -14,8 +19,7 @@ TranscribeFn = Callable[..., dict[str, Any]]
 
 class MlxWhisperASR:
     def __init__(self, cfg: MlxWhisperASRConfig, transcribe_fn: TranscribeFn | None = None) -> None:
-        if cfg.adapter is not None:
-            raise NotImplementedError("LoRA adapters are merged and converted in Task 10")
+        self._weights = resolve_adapter(cfg.adapter) or cfg.model
         if transcribe_fn is None:
             import mlx_whisper
 
@@ -28,7 +32,7 @@ class MlxWhisperASR:
             raise ValueError("MlxWhisperASR expects 16 kHz audio")
         out = self._transcribe(
             audio.astype(np.float32, copy=False),
-            path_or_hf_repo=self.cfg.model,
+            path_or_hf_repo=self._weights,
             language=self.cfg.language,
             temperature=self.cfg.temperature,
             condition_on_previous_text=False,
