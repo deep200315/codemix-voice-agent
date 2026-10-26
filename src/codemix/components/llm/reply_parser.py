@@ -2,6 +2,10 @@
 
 `parse_reply_with_status` also reports whether the output met the schema, so the turn
 router's cascade (plan.md §6.2) can retry a schema failure on the large model.
+
+Without a usable JSON object, the fields are recovered from YAML-like `text: ... emotion:
+... action: ... citations: [...]` output (the off-the-shelf 3B wrote 54 of 314 replies this
+way on real calls, which TTS would have read out key by key), else the prose is the text.
 """
 
 import re
@@ -20,6 +24,9 @@ FALLBACK_TEXT = "Maaf kijiye, kya aap dobara bata sakte hain?"
 _LITERALS = frozenset({"null", "none", "true", "false"})
 _E = TypeVar("_E", bound=StrEnum)
 _TEXT_FIELD = re.compile(r'"text"\s*:\s*"((?:[^"\\]|\\.)*)(?:"|\Z)', re.DOTALL)
+# `text:` must open the output; the other keys must follow whitespace or a comma.
+_KV_KEYS = ("text", "emotion", "action", "citations")
+_KV_MARK = re.compile(r'(?:^|(?<=[\s,]))"?(text|emotion|action|citations)"?\s*:\s*', re.IGNORECASE)
 
 
 class ParseResult(DomainModel):
@@ -41,7 +48,56 @@ def parse_reply_with_status(
         obj = loads_lenient(cand)
         if isinstance(obj, dict) and _usable_text(obj.get("text")):
             return _from_object(obj, allowed_actions)
+    fields = _key_values(raw)
+    if fields is not None:  # still a schema failure, but nothing but the text gets spoken
+        res = _from_object(fields, allowed_actions)
+        error = "; ".join(e for e in ("key: value lines instead of JSON", res.error) if e)
+        return ParseResult(reply=res.reply, ok=False, error=error)
     return ParseResult(reply=AgentReply(text=_fallback_text(raw)), ok=False, error=_why(raw))
+
+
+_JSON_KEY = re.compile(r'"(?:text|emotion|action|citations)"\s*:')
+
+
+def leaks_schema(text: str) -> bool:
+    """True when reply text still carries schema syntax (JSON keys or `text: ... emotion:`).
+
+    A parsed reply's text is what TTS speaks, so this flags output a caller would hear as
+    "text colon ... emotion colon firm".
+    """
+    return _key_values(text) is not None or bool(_JSON_KEY.search(text))
+
+
+def _key_values(raw: str) -> dict[str, Any] | None:
+    """Fields of `text: ... emotion: ... action: ...` output, or None if it is not that shape.
+
+    Needs `text:` first plus at least one other key, so prose that merely contains a colon
+    stays prose. Values may be quoted; the first occurrence of a key wins.
+    """
+    body = raw.strip().strip("`").strip()
+    marks = list(_KV_MARK.finditer(body))
+    if not marks or marks[0].start() != 0 or marks[0].group(1).lower() != "text":
+        return None
+    fields: dict[str, Any] = {}
+    for mark, nxt in zip(marks, [*marks[1:], None], strict=True):
+        key = mark.group(1).lower()
+        value = body[mark.end() : nxt.start() if nxt else len(body)].strip().rstrip(",").strip()
+        if key == "citations":
+            fields.setdefault(key, _bracket_list(value) if value.startswith("[") else value)
+        else:
+            fields.setdefault(key, value.strip('"').strip("'").strip())
+    if len(fields) < 2 or not _usable_text(fields.get("text")):
+        return None
+    return fields
+
+
+def _bracket_list(value: str) -> Any:
+    """`["a#1", "b#2"]` as JSON, or `[a#1, b#2]` split on commas."""
+    parsed = loads_lenient(value)
+    if isinstance(parsed, list):
+        return parsed
+    inner = value.strip().removeprefix("[").split("]", 1)[0]
+    return [c.strip().strip("\"'") for c in inner.split(",") if c.strip()]
 
 
 def _usable_text(value: Any) -> bool:

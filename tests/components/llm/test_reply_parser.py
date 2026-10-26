@@ -2,6 +2,7 @@ import pytest
 
 from codemix.components.llm.reply_parser import (
     FALLBACK_TEXT,
+    leaks_schema,
     parse_reply,
     parse_reply_with_status,
 )
@@ -153,6 +154,52 @@ def test_plain_prose_becomes_the_reply_text() -> None:
     assert not res.ok
     assert res.reply.text == "Ji, main aapki baat samajh sakti hoon."
     assert res.reply.action is Action.CONTINUE
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "text: Aap kal tak pay kar dijiye. emotion: firm action: schedule_callback "
+        'citations: ["late_fees#2"]',
+        '"text": "Aap kal tak pay kar dijiye." "emotion": "firm" "action": "schedule_callback" '
+        '"citations": ["late_fees#2"]',
+        "text: Aap kal tak pay kar dijiye.\nemotion: firm\naction: schedule callback\n"
+        "citations: [late_fees#2]",
+    ],
+)
+def test_key_value_output_is_parsed_into_fields(raw: str) -> None:
+    res = parse_reply_with_status(raw)
+    assert not res.ok and res.error is not None and res.error.startswith("key: value lines")
+    assert res.reply.text == "Aap kal tak pay kar dijiye."
+    assert res.reply.emotion is Emotion.FIRM and res.reply.action is Action.SCHEDULE_CALLBACK
+    assert res.reply.citations == ("late_fees#2",)
+
+
+def test_key_value_parse_keeps_the_allowed_actions_rule() -> None:
+    res = parse_reply_with_status(
+        "text: Main aapko agent se jod rahi hoon. action: escalate_human",
+        allowed_actions={Action.CONTINUE},
+    )
+    assert res.reply.action is Action.CONTINUE and "not allowed" in (res.error or "")
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "Note the text: aap kal tak pay kar dijiye",  # `text:` not at the start
+        "text: aap kal tak pay kar dijiye",  # no second key: plain prose
+        "text: emotion: firm",  # empty text
+    ],
+)
+def test_prose_with_colons_is_not_taken_for_key_values(raw: str) -> None:
+    res = parse_reply_with_status(raw)
+    assert res.error is None or not res.error.startswith("key: value lines")
+
+
+def test_leaks_schema_flags_keys_left_in_spoken_text() -> None:
+    assert leaks_schema("text: Kal tak pay kijiye emotion: firm")
+    assert leaks_schema('Theek hai. "action": "continue"')
+    assert not leaks_schema("Ji, main aapki baat samajh sakti hoon: kal tak theek hai.")
 
 
 def test_fallback_text_strips_markup_and_json_debris() -> None:

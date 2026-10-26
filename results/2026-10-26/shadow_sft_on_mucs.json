@@ -1,0 +1,35 @@
+{
+  "candidate": "local_mlx_sft",
+  "baseline": "local_mlx",
+  "created_at": "2026-10-26T10:32:00.811444Z",
+  "turns": 314,
+  "skipped": 0,
+  "errors": 0,
+  "agreement": {
+    "action_match": 0.9299363057324841,
+    "emotion_match": 0.4840764331210191,
+    "text_overlap": 0.08043230324750095
+  },
+  "logged": {
+    "n": 314,
+    "language_match": 0.7898089171974523,
+    "english_to_mixed": 0.03934426229508197,
+    "n_mixed": 305,
+    "policy_violations": 0.0,
+    "escalations": 0.054140127388535034,
+    "cites_kb": 0.32802547770700635,
+    "schema_leaks": 0.17197452229299362,
+    "mean_words": 19.503184713375795
+  },
+  "shadow": {
+    "n": 314,
+    "language_match": 0.9076433121019108,
+    "english_to_mixed": 0.02622950819672131,
+    "n_mixed": 305,
+    "policy_violations": 0.0,
+    "escalations": 0.0,
+    "cites_kb": 0.4554140127388535,
+    "schema_leaks": 0.0,
+    "mean_words": 24.26751592356688
+  }
+}

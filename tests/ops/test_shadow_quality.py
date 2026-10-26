@@ -27,6 +27,9 @@ def test_side_quality_scores_language_policy_and_actions() -> None:
     assert q.language_match == 2 / 3  # the Tenglish turn got English
     assert q.english_to_mixed == 1 / 3
     assert q.policy_violations == 0.25 and q.escalations == 0.25 and q.cites_kb == 0.25
+    assert q.schema_leaks == 0.0
+    leaky = AgentReply(text="text: Kal tak pay kijiye emotion: firm action: continue")
+    assert side_quality([HINGLISH], [leaky], _policy).schema_leaks == 1.0
 
 
 def test_summary_compares_both_sides_on_answered_turns_only() -> None:

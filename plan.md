@@ -561,11 +561,12 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 - [x] Failing tests: a batch with language mix shifted 80/20 → 40/60 triggers a PSI alert; a resampled same-distribution batch does not
 - [x] Implement PSI (scalars) + MMD (embeddings); a weekly `make drift` job
 - [x] Flagged turns (low confidence, guard trigger, handoff, failed eval) go to Argilla; document the relabel → retrain loop → commit (JSONL queue by default; Argilla optional and untested live)
+- [x] Run it on real traffic: reference = synthetic train turns; held-out synthetic turns raise no alert, the 314 replayed MUCS recordings alert on every feature (Indic share PSI 4.67, MMD p 0.002) and queue 75 turns for review (`results/2026-10-26/drift_*.md`)
 
 ### Task 18: Shadow + canary rollout
 **Files:** `ops/shadow.py`, `services/pipeline/canary.py`, `tests/ops/test_shadow.py`, `tests/services/pipeline/test_canary.py`
 - [x] Failing test: in shadow mode the candidate's reply is scored and logged but never sent to TTS
-- [ ] Replay the logged demo sessions through the candidate; produce a side-by-side report (`codemix shadow` built; no logged sessions yet)
+- [x] Replay the logged demo sessions through the candidate; produce a side-by-side report (314 MUCS test recordings served by `local_mlx` and logged, replayed through `local_mlx_sft`: language match 79.0% → 90.8%, schema text spoken aloud 17.2% → 0.0%, KB citations 32.8% → 45.5%, escalations 5.4% → 0.0%; `results/2026-10-26/shadow_sft_on_mucs.md`)
 - [x] Canary: `canary_ratio` in `PipelineConfig` + automatic rollback when an alert fires (simulated in test) → commit
 
 ---

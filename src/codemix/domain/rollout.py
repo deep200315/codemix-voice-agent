@@ -48,6 +48,7 @@ class ShadowQuality(DomainModel):
     policy_violations: float = Field(ge=0.0, le=1.0)
     escalations: float = Field(ge=0.0, le=1.0, description="share of escalate_human replies")
     cites_kb: float = Field(ge=0.0, le=1.0, description="share of replies citing a KB chunk")
+    schema_leaks: float = Field(ge=0.0, le=1.0, description="schema syntax in the spoken text")
     mean_words: float = Field(ge=0.0)
 
 

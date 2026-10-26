@@ -3,11 +3,13 @@
 `reply_match` says how often the candidate does what production did, not which side is
 better. These are the dialogue-eval measures that need no gold label, computed for both sides
 over the same turns: the caller's language mix matched, pure English to a code-mixed caller,
-policy violations (the synthetic-data policy gate), escalations, and KB citations.
+policy violations (the synthetic-data policy gate), escalations, KB citations, and schema
+syntax left in the text TTS would speak.
 """
 
 from collections.abc import Callable, Sequence
 
+from codemix.components.llm.reply_parser import leaks_schema
 from codemix.domain.enums import Action, Lang
 from codemix.domain.reply import AgentReply
 from codemix.domain.rollout import ShadowQuality, ShadowReport, ShadowSummary
@@ -49,6 +51,7 @@ def side_quality(
         policy_violations=_rate([violation(r.text) is not None for r in replies]),
         escalations=_rate([r.action is Action.ESCALATE_HUMAN for r in replies]),
         cites_kb=_rate([bool(r.citations) for r in replies]),
+        schema_leaks=_rate([leaks_schema(r.text) for r in replies]),
         mean_words=sum(words) / len(words) if words else 0.0,
     )
 
@@ -76,6 +79,7 @@ _ROWS = (
     ("Policy violations", "policy_violations", True),
     ("Escalated to a human", "escalations", True),
     ("Cites a KB chunk", "cites_kb", True),
+    ("Schema syntax in the spoken text", "schema_leaks", True),
     ("Words per reply", "mean_words", False),
 )
 
