@@ -11,6 +11,7 @@ from codemix.apps.server.session import DEFAULT_MAX_UTTERANCE_S
 from codemix.apps.server.websocket import DEFAULT_FRAME_MS, StreamSettings, serve_connection
 from codemix.config.loader import ConfigError, load_pipeline_config
 from codemix.config.pipeline import PipelineConfig
+from codemix.services.pipeline.traffic_log import TrafficLog
 from codemix.services.pipeline.versions import stage_versions
 
 log = logging.getLogger(__name__)
@@ -42,11 +43,16 @@ def create_app(
     configs_dir: str | Path | None = None,
     max_utterance_s: float = DEFAULT_MAX_UTTERANCE_S,
     frame_ms: int = DEFAULT_FRAME_MS,
+    traffic_log: str | Path | None = None,
 ) -> FastAPI:
-    """Configs are validated now; each pipeline (and its models) loads on first use."""
+    """Configs are validated now; each pipeline (and its models) loads on first use.
+
+    With `traffic_log`, every served turn is appended there for drift checks and shadow replay.
+    """
     config_path = Path(config_path)
     found = discover_configs(config_path, Path(configs_dir) if configs_dir else None)
-    pipelines = PipelineCache(found, scenarios_dir)
+    log = TrafficLog(traffic_log) if traffic_log is not None else None
+    pipelines = PipelineCache(found, scenarios_dir, traffic_log=log)
     stream = StreamSettings(config_path.stem, max_utterance_s=max_utterance_s, frame_ms=frame_ms)
 
     app = FastAPI(title="codemix voice agent", summary="Code-mixed Hinglish/Tenglish voice agent")

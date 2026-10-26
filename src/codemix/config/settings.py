@@ -30,6 +30,7 @@ class AppSettings(BaseSettings):
     llm_api_key: SecretStr | None = None
     otel_endpoint: str | None = None
     trace_jsonl: Path = Path("results/traces.jsonl")
+    traffic_log: Path = Path("data/traffic/traffic.jsonl")  # served turns (plan.md §8.5)
     judge: JudgeSettings = JudgeSettings()
 
 

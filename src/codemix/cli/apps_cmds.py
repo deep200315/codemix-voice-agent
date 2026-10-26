@@ -10,6 +10,7 @@ from codemix.config.settings import get_settings
 
 _HOST_OPT = typer.Option("127.0.0.1", help="Bind address (keep local; use an SSH tunnel)")
 _SCENARIOS_OPT = typer.Option(None, help="Default: CODEMIX_SCENARIOS_DIR")
+_TRAFFIC_HELP = "Served-turn log (drift, shadow); default CODEMIX_TRAFFIC_LOG"
 
 
 def serve(
@@ -20,6 +21,7 @@ def serve(
     port: int = 8000,
     scenarios_dir: Path | None = _SCENARIOS_OPT,
     max_utterance_s: float = typer.Option(30.0, min=1.0, help="Longer utterances are rejected"),
+    traffic_log: Annotated[Path | None, typer.Option(help=_TRAFFIC_HELP)] = None,
 ) -> None:
     """Serve the voice WebSocket (/v1/ws), /healthz and /v1/configs with uvicorn."""
     import uvicorn
@@ -32,11 +34,13 @@ def serve(
             config or settings.config_path,
             scenarios_dir or settings.scenarios_dir,
             max_utterance_s=max_utterance_s,
+            traffic_log=traffic_log or settings.traffic_log,
         )
     except ConfigError as e:
         typer.echo(str(e), err=True)
         raise typer.Exit(1) from e
     typer.echo(f"ws://{host}:{port}/v1/ws  (see src/codemix/apps/server/PROTOCOL.md)", err=True)
+    typer.echo(f"logging turns to {traffic_log or settings.traffic_log}", err=True)
     uvicorn.run(api, host=host, port=port)
 
 

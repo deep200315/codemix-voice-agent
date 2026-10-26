@@ -17,6 +17,9 @@ def eval_latency(
     ] = None,
     limit: int = typer.Option(10, min=1, help="Utterances to take from the manifest"),
     name: str | None = typer.Option(None, help="Result file name; default latency_<config>"),
+    traffic_log: Annotated[
+        Path | None, typer.Option(help="Also append every turn to this traffic log (drift, shadow)")
+    ] = None,
 ) -> None:
     """Time N pipeline calls and report per-stage p50/p95, cold vs warm."""
     import numpy as np
@@ -26,6 +29,7 @@ def eval_latency(
     from codemix.evals.stage.asr import read_manifest
     from codemix.evals.stage.latency import evaluate_latency, to_markdown
     from codemix.services.pipeline.pipeline import Pipeline
+    from codemix.services.pipeline.traffic_log import TrafficLog, TrafficObserver
 
     settings = get_settings()
     cfg = load_pipeline_config(config)
@@ -39,6 +43,8 @@ def eval_latency(
             for s in (1.5, 3.0, 5.0)
         ]
     pipeline = Pipeline.from_config(cfg, settings.scenarios_dir)
+    if traffic_log is not None:
+        pipeline.observers = (TrafficObserver(TrafficLog(traffic_log), cfg.name),)
     report = evaluate_latency(pipeline, utterances, n=n, sr=TARGET_SR, config_name=cfg.name)
     run_name = name or f"latency_{cfg.name}"
     day = report.created_at.date()

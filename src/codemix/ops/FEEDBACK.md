@@ -8,9 +8,11 @@ server ──TrafficLog──▶ data/traffic/traffic.jsonl ──make drift (we
    next fine-tune round ◀── export_relabelled (new manifest_hash) ◀─────────────┘
 ```
 
-1. **Log.** After every turn the server appends
-   `record_from_result(result, session_id, config_name, lang=..., audio_ref=...)` to a
-   `TrafficLog`. Audio is stored elsewhere and referenced by path.
+1. **Log.** `codemix serve` puts a `TrafficObserver` on every pipeline, which appends
+   `record_from_result(result, session_id, config_name)` to `--traffic-log` (default
+   `CODEMIX_TRAFFIC_LOG`, `data/traffic/traffic.jsonl`) after every turn. Audio is stored
+   elsewhere and referenced by path. `codemix eval-latency --traffic-log` logs replayed
+   recordings the same way, which is how a pre-launch window is built from test audio.
 2. **Reference.** `codemix build-reference <rows.jsonl ...>` bins every feature (ASR confidence,
    Indic share, utterance length, warm latency, language, route, intent) at the reference's
    quantiles and keeps an embedding sample. Build it from the eval set (synthetic test split,

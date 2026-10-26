@@ -995,6 +995,42 @@
           "show_choices": true,
           "show_envvar": true,
           "rich_help_panel": null
+        },
+        {
+          "name": "traffic_log",
+          "kind": "option",
+          "opts": [
+            "--traffic-log"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Also append every turn to this traffic log (drift, shadow)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
         }
       ]
     },
@@ -1059,7 +1095,7 @@
           "multiple": false,
           "envvar": null,
           "metavar": null,
-          "help": "bge_m3 (needs the [rag] extra) or hashing (CI)",
+          "help": "bge_m3 (needs the rag extra) or hashing (CI)",
           "hidden": false,
           "show_default": true,
           "is_flag": false,
@@ -1235,7 +1271,7 @@
           "multiple": false,
           "envvar": null,
           "metavar": null,
-          "help": "bge_m3 (needs the [rag] extra) or hashing (CI)",
+          "help": "bge_m3 (needs the rag extra) or hashing (CI)",
           "hidden": false,
           "show_default": true,
           "is_flag": false,
@@ -2116,7 +2152,7 @@
     },
     {
       "name": "train-router",
-      "help": "Train the learned turn router on judge-scored small/large pairs (needs [router]).",
+      "help": "Train the learned turn router on judge-scored small/large pairs (needs the router extra).",
       "short_help": null,
       "epilog": null,
       "hidden": false,
@@ -4293,6 +4329,42 @@
           "show_choices": true,
           "show_envvar": true,
           "rich_help_panel": null
+        },
+        {
+          "name": "traffic_log",
+          "kind": "option",
+          "opts": [
+            "--traffic-log"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Served-turn log (drift, shadow); default CODEMIX_TRAFFIC_LOG",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
         }
       ]
     },
@@ -5546,7 +5618,7 @@
           "multiple": false,
           "envvar": null,
           "metavar": null,
-          "help": "bge_m3 (needs the [rag] extra) or hashing (CI)",
+          "help": "bge_m3 (needs the rag extra) or hashing (CI)",
           "hidden": false,
           "show_default": true,
           "is_flag": false,

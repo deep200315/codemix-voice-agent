@@ -17,7 +17,7 @@ def train_router_cmd(
     c: float = typer.Option(1.0, help="Inverse L2 regularization strength"),
     threshold: float = typer.Option(0.5, help="P(LARGE) at or above which to route LARGE"),
 ) -> None:
-    """Train the learned turn router on judge-scored small/large pairs (needs [router])."""
+    """Train the learned turn router on judge-scored small/large pairs (needs the router extra)."""
     from codemix.training.router_train import train_router_file
 
     try:

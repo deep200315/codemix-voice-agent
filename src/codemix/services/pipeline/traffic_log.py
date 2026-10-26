@@ -1,6 +1,6 @@
 """Append-only JSONL log of served turns, and the PipelineResult -> TrafficRecord mapping.
 
-The server (or a Pipeline observer) appends `record_from_result(...)` after every turn; the
+A `TrafficObserver` on the pipeline appends `record_from_result(...)` after every turn; the
 drift job, the review queue and shadow replay read it back. Audio is stored by reference only.
 
 Route and guard come from the trace when the router / guard record them (ROUTE span attribute
@@ -118,3 +118,14 @@ def record_from_result(
         flags=flags,
         audio_ref=audio_ref,
     )
+
+
+class TrafficObserver:
+    """Pipeline observer that logs every finished turn (plan.md §8.5, step 1)."""
+
+    def __init__(self, log: TrafficLog, config_name: str) -> None:
+        self.log = log
+        self.config_name = config_name
+
+    def on_result(self, result: PipelineResult, *, session_id: str) -> None:
+        self.log.append(record_from_result(result, session_id, self.config_name))

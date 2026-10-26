@@ -9,7 +9,12 @@ from codemix.domain.reply import AgentReply
 from codemix.domain.trace import StageSpan, Trace
 from codemix.domain.transcript import Transcript
 from codemix.services.pipeline.pipeline import Pipeline, PipelineResult
-from codemix.services.pipeline.traffic_log import TrafficLog, config_version, record_from_result
+from codemix.services.pipeline.traffic_log import (
+    TrafficLog,
+    TrafficObserver,
+    config_version,
+    record_from_result,
+)
 
 SR = 16_000
 
@@ -84,6 +89,16 @@ def test_append_and_read_tolerates_a_torn_last_line(tmp_path: Path, repo_root: P
     assert [r.audio_ref for r in records] == ["a/0.wav", "a/1.wav", "a/2.wav"]
     lines = log.path.read_text(encoding="utf-8").splitlines()[:3]
     assert max(len(line) for line in lines) < 2000  # audio by reference, never inline
+
+
+def test_observer_logs_each_finished_turn(repo_root: Path, tmp_path: Path) -> None:
+    log = TrafficLog(tmp_path / "log.jsonl")
+    pipeline = _pipeline(repo_root)
+    pipeline.observers = (TrafficObserver(log, "stub"),)
+    results = [pipeline.run(np.zeros(SR, np.float32), SR, session_id="call-2") for _ in range(2)]
+    records = log.read()
+    assert [r.trace_id for r in records] == [r.trace.trace_id for r in results]
+    assert {(r.session_id, r.config_name) for r in records} == {("call-2", "stub")}
 
 
 def test_missing_log_reads_empty(tmp_path: Path) -> None:

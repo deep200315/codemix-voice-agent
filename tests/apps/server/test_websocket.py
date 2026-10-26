@@ -88,6 +88,27 @@ def test_multi_utterance_session_keeps_dialogue_state(
     assert dialogue.session("call-7").turn_index == 4
 
 
+def test_served_turns_go_to_the_traffic_log(
+    make_client: MakeClient,
+    fixture_pcm: Callable[[float], bytes],
+    send: Send,
+    receive: Receive,
+    tmp_path: Path,
+) -> None:
+    from codemix.services.pipeline.traffic_log import TrafficLog
+
+    log = TrafficLog(tmp_path / "traffic.jsonl")
+    with make_client(traffic_log=log.path).websocket_connect("/v1/ws") as ws:
+        ws.send_json({"type": "start", "session_id": "call-9", "config": "stub"})
+        for seconds in (0.5, 1.0):
+            send(ws, fixture_pcm(seconds))
+            turn = receive(ws)
+    records = log.read()
+    assert [(r.session_id, r.config_name) for r in records] == [("call-9", "stub")] * 2
+    assert [r.cold for r in records] == [True, False]
+    assert isinstance(turn[-1], LatencyEvent) and records[-1].trace_id == turn[-1].trace.trace_id
+
+
 def test_end_of_utterance_without_audio_errors_and_socket_stays_open(
     make_client: MakeClient, fixture_pcm: Callable[[float], bytes], send: Send, receive: Receive
 ) -> None:

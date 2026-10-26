@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from codemix.domain.synth import SynthRow
 
 # Index options (build-index, eval-rag, prep-sft; drift reuses MODEL_OPT) and --registry-dir.
-EMBEDDER_OPT = typer.Option("bge_m3", help="bge_m3 (needs the [rag] extra) or hashing (CI)")
+EMBEDDER_OPT = typer.Option("bge_m3", help="bge_m3 (needs the rag extra) or hashing (CI)")
 MODEL_OPT = typer.Option("BAAI/bge-m3", help="Embedding model for bge_m3")
 INDEX_OPT = typer.Option(None, help="Default: <data_dir>/indexes/<scenario>/<embedder>")
 REGISTRY_OPT = typer.Option(None, help="Default: CODEMIX_REGISTRY_DIR (data/registry)")
