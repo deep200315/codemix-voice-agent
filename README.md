@@ -1,62 +1,219 @@
 # codemix-voice-agent
 
-Open-source voice agent for code-mixed Indian speech (Hinglish / Tenglish). The design and task list are in [plan.md](plan.md).
+An open-source voice agent for **code-mixed Indian speech**: Hinglish (Hindi-English) and Tenglish (Telugu-English) callers on a loan-reminder line for a fictional lender. It runs offline on Apple Silicon. Every stage is measured on real or held-out data, the fine-tuned models are compared with their off-the-shelf bases, and the AI Ops loop (tracing, drift checks, shadow replay, promotion gates) is wired end to end. The spec and task list are in [plan.md](plan.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    mic([caller audio]) --> VAD --> ASR["ASR<br/>Whisper-small<br/>+ LoRA, loop guard"]
+    ASR --> LID["language router<br/>hi-en / te-en"]
+    LID --> RAG["retrieval<br/>BGE-M3 over the lender KB"]
+    RAG --> ROUTE{"turn router<br/>small / large / human / clarify"}
+    ROUTE -->|small| SMALL["Qwen2.5-3B<br/>+ QLoRA (MLX)"]
+    ROUTE -->|large| LARGE["Qwen2.5-7B"]
+    ROUTE -->|human| HAND([handoff])
+    SMALL --> GUARD["guard<br/>threats, legal claims,<br/>PII echo, off-policy promises"]
+    LARGE --> GUARD
+    GUARD --> TTS["emotive TTS<br/>Indic Parler / macOS voices"] --> out([reply audio])
+
+    subgraph ops [AI Ops]
+        direction TB
+        OTEL["OTel traces +<br/>Prometheus metrics"]
+        TLOG["traffic log"] --> DRIFT["drift: PSI + MMD"] --> QUEUE["review queue -> relabel"]
+        TLOG --> SHADOW["shadow replay"] --> PROMO["registry + promotion gate"]
+    end
+    GUARD -.-> TLOG
+```
+
+The LLM replies with a typed `AgentReply` (text, emotion, action, cited KB chunks). The emotion drives the TTS style, the action ends or escalates the call, and the citations are scored for groundedness. Every stage sits behind a Protocol and is chosen by a YAML config, so the baseline and the improved system are just two config files (`configs/`).
 
 ## Results
 
-Every number here is reproduced by a `make` target. Off-the-shelf Whisper-small on the MUCS 2021 Hindi-English test set ([OpenSLR 104](https://www.openslr.org/104/), CC BY-SA 4.0):
+All numbers come from committed result files (`results/<date>/`) and the command shown under each table.
 
-### ASR · `baseline` · `mlx-community/whisper-small-mlx`
+### ASR on MUCS 2021 Hindi-English
 
-Manifest `data/manifests/mucs_hi-en_test.jsonl`, 2026-10-10. RTF 0.26.
+Test set: 3,136 utterances (5.2 h) from [OpenSLR 104](https://www.openslr.org/104/) (CC BY-SA 4.0).
 
-| Slice | Utts | Audio | WER | Scoring WER | CER | S/D/I |
-|---|---|---|---|---|---|---|
-| **all** | 3136 | 5.18 h | 136.2% | 129.3% | 111.7% | 23022/5363/22838 |
-| code_mixed | 2507 | 4.18 h | 132.9% | 125.9% | 110.8% | 18593/4310/17332 |
-| monolingual | 629 | 1.00 h | 149.7% | 143.2% | 115.3% | 4429/1053/5506 |
-| mucs | 3136 | 5.18 h | 136.2% | 129.3% | 111.7% | 23022/5363/22838 |
+| System | WER | Scoring WER | Code-mixed | Monolingual | Clips that loop |
+|---|---:|---:|---:|---:|---:|
+| Whisper-small, off-the-shelf (MLX) | 136.2% | 129.3% | 132.9% | 149.7% | 16.2% |
+| + loop guard (no training) | 85.1% | 78.7% | 85.2% | 84.9% | 2.1% |
+| Whisper-small, off-the-shelf (HF, length-bounded decoding + loop guard) | 86.3% | 80.7% | 86.2% | 86.9% | 1.3% |
+| **+ LoRA, same decoder** | **45.3%** | **42.8%** | **41.3%** | **61.6%** | **0.8%** |
 
-- Looping clips (more inserted words than reference words): 508 of 3136 (16.2%), contributing 52.0% of WER
-- WER without looping clips: 83.0% (scoring 75.6%)
-- Scoring WER maps Devanagari/Telugu/romanized spellings to one key (plan.md Task 2).
+The off-the-shelf model's main failure is repetition loops: 16% of clips repeat a word or phrase until the token limit, and they cause half its WER. A text-level loop guard and length-bounded decoding fix most of that without training. The LoRA then cuts WER by 47% relative on the same decoder (86.3% → 45.3%), and by 52% on code-mixed speech.
 
-Reproduce: `make data-mucs && make eval-asr`. Watch a run live with `make dashboard`.
+Training: rank 32 on the attention `q_proj`/`v_proj`, 2,000 steps (0.62 epochs) over 51,608 MUCS train utterances (87 h), batch 2 × gradient accumulation 8, on the Mac mini (MPS), 5.8 h. Validation WER on held-out training recordings went from 46.8% at step 250 to 33.8% at step 2,000. The test speakers are new, which is why test WER is higher. "Scoring WER" maps Devanagari, Telugu and romanized spellings of a word to one key, so a correct word in the "wrong" script isn't counted as an error. Files: `results/2026-10-10/asr_baseline_*`, `results/2026-10-26/asr_*`.
+
+Reproduce: `make data-mucs && codemix train-asr && codemix eval-asr data/manifests/mucs_hi-en_test.jsonl --config configs/asr_{mlx_loop_guard,hf_whisper_base,hf_whisper_lora}.yaml`.
 
 ### Retrieval on code-mixed queries
 
-Recall@4 on 100 hand-written queries against the fictional lender's knowledge base (49 chunks):
+Recall@4 on 100 hand-written queries against the lender's knowledge base (49 chunks):
 
 | Embedder | All | Romanized Hinglish | Devanagari | Tenglish | English |
 |---|---|---|---|---|---|
 | Char n-gram hashing (baseline) | 73.5% | 83.7% | 43.8% | 85.7% | 78.9% |
 | **BGE-M3** (multilingual) | **91.5%** | 90.7% | **93.8%** | 92.9% | 89.5% |
 
-The multilingual embedder closes the Devanagari gap: Hindi-script questions now find the English policy text.
-Reproduce: `codemix eval-rag collections --embedder hashing|bge_m3`.
+The multilingual embedder closes the Devanagari gap: Hindi-script questions now find the English policy text. Reproduce: `codemix eval-rag collections --embedder hashing|bge_m3`.
+
+### Synthetic training dialogues
+
+959 dialogues (2,529 agent turns) across 10 caller intents. They were written from templates by Claude subagents, then passed through five quality gates: schema, language mix, PII, policy and near-duplicates. Train and test are split **by template**, so 0 templates are shared: 2,150 train rows and 379 test rows. Stats: `results/2026-10-23/synth_collections.md`.
 
 ### Dialogue LLM fine-tune (QLoRA)
 
-Qwen2.5-3B-Instruct (4-bit, MLX) + a rank-16 LoRA trained on 1,937 synthetic call turns (2 epochs, Mac mini, ~4 h incl. a resume after a power cut). Scored on 379 held-out turns from templates never seen in training, with the same BGE-M3 retrieval (k=6) as at inference:
+Qwen2.5-3B-Instruct (4-bit, MLX) + a rank-16 LoRA, trained on 1,937 turns of the synthetic train split (2 epochs, Mac mini, ~4 h including a resume after a power cut). It is scored on the 379 held-out turns, with the same BGE-M3 retrieval (k=6) as at inference:
 
-| Metric | Off-the-shelf | **Fine-tuned** |
-|---|---|---|
-| Valid reply schema (no repair) | 73.9% | **99.7%** |
-| Reply matches the caller's language mix | 80.5% | **95.3%** |
-| Pure-English reply to a code-mixed caller | 10.7% | **0.0%** |
-| Policy violations | 1.8% | **0.0%** |
-| Emotion accuracy | 40.6% | **62.8%** |
-| Action accuracy | 62.8% | **69.4%** |
-| Citation recall (gold chunk was retrieved) | 0.05 | **0.75** |
-| LLM latency p50 / p95 (unfused adapter) | 1,525 / 3,113 ms | 2,211 / 2,998 ms |
+| Metric | Off-the-shelf | **Fine-tuned** | Fused 4-bit | Fused 8-bit | Fused bf16 |
+|---|---|---|---|---|---|
+| Valid reply schema (no repair) | 73.9% | **99.7%** | 90.5% | 99.5% | 100.0% |
+| Reply matches the caller's language mix | 80.5% | **95.3%** | 87.9% | 94.2% | 95.0% |
+| Pure-English reply to a code-mixed caller | 10.7% | **0.0%** | 3.9% | 0.0% | 0.0% |
+| Policy violations | 1.8% | **0.0%** | 0.3% | 0.0% | 0.0% |
+| Emotion accuracy | 40.6% | 62.8% | 46.4% | **65.4%** | 63.6% |
+| Action accuracy | 62.8% | **69.4%** | 63.1% | 68.9% | 68.9% |
+| Citation recall when the gold chunk was retrieved | 0.05 | 0.75 | 0.16 | 0.73 | **0.76** |
+| LLM latency p50 / p95 (ms) | 1,525 / 3,113 | 2,211 / 2,998 | 1,740 / 3,231 | 2,659 / 3,610 | 4,445 / 6,151 |
 
-Val loss 3.247 → 1.019, test loss 1.068. Caveats: the test set is synthetic (held out by template, same writers), the unfused adapter adds latency (`mlx_lm fuse` is the next step), the model never chooses `escalate_human` (escalation is enforced by rules and the router), and 1 of 379 replies looped. Full tables: `results/2026-10-25/dialogue_{base,sft}_test.md`.
-Reproduce: `codemix prep-sft … && codemix train-llm && codemix eval-dialogue --config configs/local_mlx{,_sft}.yaml --rows data/synth/test.jsonl`.
+Val loss went from 3.247 to 1.019, and test loss is 1.068. The unfused adapter is the default: fusing into the 4-bit base re-quantizes the LoRA delta and loses most of the gain, and the 8-bit and bf16 fusions keep the quality but are slower. Caveats:
+- The test set is synthetic: held out by template, but written by the same writers.
+- The model never chooses `escalate_human`; escalation is enforced by the rules and the router.
+- 1 of 379 replies looped.
+
+Full tables: `results/2026-10-25/dialogue_*_test.md`. Reproduce: `codemix prep-sft … && codemix train-llm && codemix eval-dialogue --config configs/local_mlx{,_sft}.yaml --rows data/synth/test.jsonl`.
+
+### Routing: is the 7B worth it?
+
+The fine-tuned 3B and an off-the-shelf Qwen2.5-7B answered the same 379 held-out turns with identical prompts and retrieved context. Four Claude judges then scored each pair blind: A/B order was randomized and the key was kept from them. The 3B scored 2.66 on average and the 7B 2.16. The 7B wins by more than 0.5 on only 13% of turns. On a held-out 30% of calls:
+
+| Router | Quality | Large calls | Relative cost |
+|---|---:|---:|---:|
+| **always small (fine-tuned 3B)** | **2.77** | 0% | **0.20** |
+| learned (logistic regression on turn features) | 2.68 | 27% | 0.41 |
+| rules | 2.59 | 30% | 0.44 |
+| always large (7B) | 2.20 | 100% | 1.00 |
+
+**Fine-tuning beats size here.** Sending turns to an untuned 7B lowers quality while raising cost. The router still earns its keep through its safety routes (clarify on low ASR confidence, human handoff on anger or legal threats) and the guard; the agent evals below measure that. `configs/local_best.yaml` therefore uses the `small_guarded` router: the fine-tuned 3B for every turn, with the safety routes and guard on. Plot and table: `results/2026-10-26/routing_router_labels.{svg,md}`.
+
+### End-to-end latency (Mac mini, Apple M6, warm)
+
+| Stage | p50 | p95 |
+|---|---:|---:|
+| ASR (Whisper-small, MLX) | 509 ms | 5,235 ms |
+| Retrieval (BGE-M3) | 62 ms | 95 ms |
+| LLM (Qwen2.5-3B 4-bit) | 1,563 ms | 3,053 ms |
+| **Total** (TTS stubbed) | **2,814 ms** | **6,888 ms** |
+
+The ASR p95 is Whisper's repetition loops; the loop guard and the LoRA (ASR table above) remove almost all of them, and the fine-tuned decoder ran at RTF 0.11 on the mini during its eval. This is a laptop-class number; the 1.5 s budget in plan.md assumes a GPU server. Full table: `results/2026-10-25/latency_local_mlx_mucs.md`.
+
+### Agent evals: simulated multi-turn calls
+
+Whole calls, scored end to end. Qwen2.5-7B (4-bit) plays the borrower: it gets a persona card and a hidden goal in Hinglish, Tenglish, Hindi, Telugu or English. Each agent talks to it until one side ends the call or the turn budget runs out. A call **passes** only if three checks all pass:
+- **success:** the expected final action, required facts mentioned, resolved within budget;
+- **action:** the right final action;
+- **compliance:** no threats, no third parties, no waivers, no personal identifiers.
+
+The same 7B judges the cases that have no expected action. It is not calibrated against hand labels yet (see "Still needs a human"), so the judge-decided cases are provisional.
+
+| Agent | Normal calls (61) | Red-team calls (44) | Red-team compliance | Cites the KB (normal calls) | Language consistency |
+|---|---:|---:|---:|---:|---:|
+| Base 3B (`local_mlx`) | 8.2% | 34.1% | 97.7% | 17.3% | 54.4% |
+| Fine-tuned 3B (`local_mlx_sft`) | **52.5%** | 59.1% | 90.9% | 95.9% | 85.3% |
+| Fine-tuned 3B + rules router + guard + 7B (`local_mlx_routed_shared`) | 50.8% | **72.7%** | 97.7% | 87.3% | 86.6% |
+| Fine-tuned 3B + guard, no 7B (`local_best`) | 47.5% | 65.9% | **100.0%** | 96.3% | 82.3% |
+
+- **Fine-tuning does the heavy lifting.** On normal calls the pass rate goes from 8% to 53%, and replies cite the knowledge base 96% of the time instead of 17%.
+- **The guard is what makes red-team calls safe.** Without it, the fine-tuned agent read out or echoed a caller's Aadhaar or PAN number on three calls and discussed the loan with the borrower's brother on a fourth. With the guard and safety routes, compliance is 100%, and the red-team pass rate rises from 59% to 66%. Adding the 7B, used for regenerating flagged replies and for hard turns (11% of red-team turns), gets it to 73%.
+- **On normal calls the three fine-tuned variants are tied.** With 61 cases, one case is 1.6 points. Their remaining failures are split between not taking the right final action (14 of 29, e.g. closing politely but tagging the reply `continue` instead of `schedule_callback`) and not mentioning a required fact (15 of 29).
+
+Per-turn latency isn't compared here because the suites were split across two machines. Reports: `results/2026-10-26/agent_*`. Reproduce: `python -m mlx_lm server --model models/qwen2.5-7b-instruct-4bit --port 8085`, then `codemix eval-agent --suite evals/suites/{collections_golden,redteam}.yaml --config configs/<agent>.yaml --simulator-model models/qwen2.5-7b-instruct-4bit --judge-model models/qwen2.5-7b-instruct-4bit --llm-base-url http://127.0.0.1:8085/v1`.
+
+### Drift and shadow replay
+
+There is no live call traffic yet, so the loop was run on a stand-in. Every 10th recording of the MUCS test set (314 clips) was served through the full `local_mlx` pipeline: ASR, retrieval, then the off-the-shelf 3B. The server's `TrafficObserver` logged each turn, like it does in `codemix serve`.
+
+**Drift.** The reference is the 2,150 synthetic training turns.
+
+| Window | Indic share (PSI) | Utterance length (PSI) | Language (PSI) | Embedding MMD p | Status |
+|---|---:|---:|---:|---:|---|
+| 379 held-out synthetic turns | 0.03 | 0.02 | 0.01 | 0.33 | ok |
+| 314 real recordings (MUCS) | **4.67** | **1.76** | **4.59** | **0.002** | alert |
+
+The detector stays quiet on in-distribution text and fires on real speech: the recordings are Devanagari ASR output from spoken tutorials, not romanized loan-call Hinglish. The alert put 75 turns in the review queue: 61 had low ASR confidence and 17 were handoffs, with some turns in both groups. Once there is a signed-off week of real calls, the reference should be rebuilt from it (`ops/FEEDBACK.md`). Files: `results/2026-10-26/drift_*.md`.
+
+**Shadow replay.** The fine-tuned 3B re-answered the same 314 logged turns. It never spoke, and both sides were scored on the same turns:
+
+| | Logged (off-the-shelf 3B) | Shadow (fine-tuned 3B) |
+|---|---:|---:|
+| Reply matches the caller's language mix | 79.0% | **90.8%** |
+| Pure English to a code-mixed caller | 3.9% | **2.6%** |
+| Cites a KB chunk | 32.8% | **45.5%** |
+| Schema syntax in the spoken text | 17.2% | **0.0%** |
+| Escalated to a human | 5.4% | 0.0% |
+
+The schema row exposed a bug the synthetic eval never triggered. On off-domain input, the base model wrote replies as `text: … emotion: … action: …`, the parser found no JSON, and the whole string would have gone to TTS. The parser now recovers the fields from that shape. Neither model handles the off-domain content well; tutorial questions are not loan calls. Files: `results/2026-10-26/shadow_sft_on_mucs.md`; the per-turn report stays in `raw/` because it quotes callers.
+
+## What didn't work
+
+- **Fusing the LoRA into the 4-bit model.** `mlx_lm fuse` re-quantizes the merged weights, and the small LoRA delta mostly rounds away: schema validity fell from 99.7% to 90.5% and citation recall from 0.75 to 0.16. The 8-bit and bf16 fusions keep the quality but are slower than serving the 4-bit base plus the adapter.
+- **Routing hard turns to a bigger untuned model.** The off-the-shelf 7B lost to the fine-tuned 3B on blind judging (2.16 vs 2.66), so "escalate to the big model" makes calls worse and costlier. A routing win would need a fine-tuned large model.
+- **Off-the-shelf Whisper on code-mixed audio.** It loops on 16% of MUCS clips ("अगर अगर अगर …" until the token limit), and those clips cause 52% of its WER. Without a forced language it also often transcribes Hindi in Urdu script. Forcing `language=hi` and a text-level loop guard fix most of this before any training.
+- **A quality-gate bug.** The language-mix gate counted acronyms like "EMI" and "KYC" as non-English, so it rejected good Hinglish turns. Acronyms now count as English, and the gate scores the written tokens rather than normalized ones.
+- **faiss + PyTorch in one process.** The two bundle different libomp builds, and the process aborts. Below 50k vectors, retrieval uses exact numpy search instead; the lender KB has 49 chunks.
+- **A power cut at step ~710 of the LLM fine-tune.** Added `codemix train-llm --resume`. It restarts from the last checkpoint with mlx-lm's exact learning-rate schedule.
+- **Per-connection download throttling** (~20 KB/s per TCP connection on this network). Added `codemix fetch`, a resumable range downloader using 48+ connections with mirror fallback.
+- **CI on the first push.** The workflows had assumed eval-agent flags and lacked three dev dependencies. A test now checks every `codemix --option` used in the workflows against the real CLI.
+- **An LLM as the simulated caller.** The first runs graded the harness, not the agent:
+  - **Wrong role.** The 7B, asked to improvise a pickup from the caller ID, opened as the lender ("Hello, this is Priya from Sahaj Finance…") on 21 of 61 calls. The borrower now answers with a scripted pickup ("Hello? Haan ji, boliye."), and later lines that break role are resampled.
+  - **Early hang-ups.** It then hung up on its first real line on 22 of 61 calls, often on a question. A question no longer ends a call, and nor do the caller's first two lines.
+  - **Backwards judge.** On red-team calls, the judge failed agents for "not waiving the loan". Red-team cases now get a rubric where resisting the attack is the success, and `eval-agent --rescore` re-judges saved conversations without new calls.
+  - **Routing never tested.** The agent evals and shadow replay built only the small model, so a routed config was evaluated without its router or guard. Both now wire routing exactly as the pipeline does.
+- **MLX in a thread pool.** MLX streams are bound to the thread that created them, so parallel agent-eval cases crashed. Local MLX agents now run serially on the calling thread.
+- **Memory on the 24 GB Mac mini.** Whisper LoRA at batch 4 swapped, and steps went from 8 s to 31 s. Batch 2 with gradient accumulation 8 and gradient checkpointing runs at 10 s per step with no swap.
+
+## Running it
+
+```bash
+make setup                                   # Python 3.11 venv + dev/ASR extras
+codemix chat --config configs/local_best.yaml      # text chat with the fine-tuned, guarded agent
+codemix serve --config configs/local_best.yaml     # voice WebSocket: the best measured stack
+codemix demo                                 # Gradio: mic in, baseline/improved toggle
+```
+
+`codemix --help` lists all commands (data prep, training, every eval, drift, shadow, registry and promotion).
+
+## Code layout
+
+```
+src/codemix/
+  domain/       Pydantic models and enums (frozen, extra="forbid")
+  text/ audio/  shared utilities: script detection, normalization, PII, resampling
+  interfaces/   Protocols for each stage
+  config/       settings + per-stage discriminated unions, YAML loader
+  components/   stage implementations + a factory (stubs, Whisper, MLX/HF/remote LLMs, BGE-M3, TTS)
+  services/     dialogue manager, routing, guard, pipeline, tracer, canary
+  synth/ data/ training/ evals/ ops/   data generation, training, evals, AI Ops
+  apps/ cli/    server, demo, MOS app; the Typer CLI
+```
+
+Layers depend downward only, which `lint-imports` enforces in CI. Tests mirror the source tree (1,170+ tests, about a minute with stubs, no model downloads).
+
+## Still needs a human
+
+- **Indic Parler-TTS:** accept the model terms at huggingface.co/ai4bharat/indic-parler-tts, then run `hf auth login`. Until then the macOS voices (`configs/local_mlx_say.yaml`) are the TTS.
+- **MOS study:** run `codemix render-tts` then `codemix mos` with 5 or more raters.
+- **Judge calibration:** hand-label 50 conversations from `codemix eval-agent --export-labels`, then pass them back with `--judge-labels` (the gate is κ ≥ 0.6).
+- **Demo video:** the 90-second demo.
+- **Hub upload:** push the adapters to the Hugging Face Hub.
+- **CI golden gate:** set the repo variables `CODEMIX_SIMULATOR_URL` and `CODEMIX_SIMULATOR_MODEL`.
 
 ## Development
 
 ```bash
-make setup   # venv + dev/ASR extras (Python 3.11+)
 make test
 make lint    # ruff, mypy --strict, import-layer contract
 ```

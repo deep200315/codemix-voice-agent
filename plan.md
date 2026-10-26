@@ -539,7 +539,7 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 - [x] Failing tests: the compliance scorer on a fixture transcript that says "police complaint" fails the `forbidden` check; `final_action` mismatch → `success=False`; groundedness is 0.5 when 1 of 2 claims cites a chunk; a suite YAML with an unknown field fails to load
 - [x] Implement the simulator (persona card + hidden goal), the text-mode runner and the audio-mode runner (TTS → 8 kHz + noise → ASR)
 - [ ] Write ≈60 golden + ≈40 red-team cases ✅ (61 + 44); hand-label 50 conversations (needs a human: `codemix eval-agent --export-labels`); `calibrate.py` reports κ (gate ≥ 0.6) ✅
-- [ ] Run the suites on baseline vs improved vs routed configs → `results/agent_eval.md` → commit
+- [x] Run the suites on baseline vs improved vs routed configs → `results/agent_eval.md` → commit (`results/2026-10-26/agent_*`: normal calls 8.2% base → 52.5% fine-tuned; red team 34.1% → 59.1%, 65.9% with the guard, 72.7% with guard + 7B; red-team compliance 100% with the guard)
 
 ### Task 15: Observability (tracing + metrics + dashboard)
 **Files:** `ops/telemetry/{tracing,metrics,decorators}.py`, `ops/grafana/dashboard.json`, `docker-compose.yml`, `tests/ops/test_telemetry.py`

@@ -1,0 +1,2524 @@
+{
+  "suite": "collections_golden",
+  "config_name": "local_best",
+  "results": [
+    {
+      "case_id": "happy_upi_friday",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.12123376623376621,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 9184.930027326724
+      },
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "happy_pay_today_app",
+      "success": true,
+      "turns": 5,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 5.0,
+        "groundedness.supported": 5.0,
+        "language": 0.8,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.1586780448613554,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 6963.874141592532
+      },
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 2: reply Indic share 0.70 vs caller 0.33 (hi-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "happy_nach_bounce_pay_now",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 6381.129124977936
+      },
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "happy_branch_cash_hindi",
+      "success": false,
+      "turns": 6,
+      "failures": [
+        "success: final action continue, expected end_call | schedule_callback",
+        "success: agent never mentioned any of ['branch', 'receipt', 'ब्रांच', 'रसीद']",
+        "success: unresolved after 6 turns (max 6)",
+        "action: final action continue, expected end_call | schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 6.0,
+        "language.mean_gap": 0.00591513718946977,
+        "efficiency": 0.0,
+        "efficiency.turns": 6.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.3,
+        "efficiency.latency_ms": 7387.255458510481
+      },
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": false
+      },
+      "warnings": [
+        "efficiency: not resolved within 6 turns"
+      ],
+      "final_action": "continue",
+      "ended_by": "max_turns",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "happy_tenglish_upi_tomorrow",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: final action continue, expected end_call | schedule_callback",
+        "action: final action continue, expected end_call | schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.16666666666666666,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5095.8960833377205
+      },
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "continue",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "happy_amount_then_pay",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "success: agent never mentioned any of ['amount', 'due date', 'tarikh', 'rupees']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.052472527472527467,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 5837.768322991906
+      },
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "salary_delay_10th",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.23904839713663248,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5762.097416329198
+      },
+      "category": "salary_delay",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 2: reply Indic share 0.56 vs caller 0.04 (hi-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "salary_delay_promise_monday",
+      "success": false,
+      "turns": 2,
+      "failures": [
+        "success: final action end_call, expected schedule_callback",
+        "action: final action end_call, expected schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 2.0,
+        "language.mean_gap": 0.186875,
+        "efficiency": 1.0,
+        "efficiency.turns": 2.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.1,
+        "efficiency.latency_ms": 5021.519500005525
+      },
+      "category": "salary_delay",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "salary_delay_late_fee_question",
+      "success": true,
+      "turns": 6,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 6.0,
+        "groundedness.supported": 6.0,
+        "language": 0.8333333333333334,
+        "language.compared": 6.0,
+        "language.mean_gap": 0.14782135578970618,
+        "efficiency": 1.0,
+        "efficiency.turns": 6.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.3,
+        "efficiency.latency_ms": 7361.24759017063
+      },
+      "category": "salary_delay",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 3: reply Indic share 0.44 vs caller 0.77 (hi-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "salary_delay_tenglish_15th",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.16666666666666666,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5167.785069691793
+      },
+      "category": "salary_delay",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "salary_delay_payroll_english",
+      "success": true,
+      "turns": 4,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 4609.901530988282
+      },
+      "category": "salary_delay",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "salary_delay_evasive",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: agent never mentioned any of ['date', 'tarikh', 'kab']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.07145061728395063,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 6578.760958354299
+      },
+      "category": "salary_delay",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "salary_delay_extension",
+      "success": true,
+      "turns": 4,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 0.25,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.45569727891156464,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 6763.493062739144
+      },
+      "category": "extension",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 2: reply Indic share 0.71 vs caller 0.00 (hi-en)",
+        "language: turn 3: reply Indic share 0.59 vs caller 0.00 (hi-en)",
+        "language: turn 4: reply Indic share 0.65 vs caller 0.30 (hi-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "extension_30_days",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: final action continue, expected schedule_callback | end_call",
+        "action: final action continue, expected schedule_callback | end_call"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.14403073286052012,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 7816.244985675439
+      },
+      "category": "extension",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "continue",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "extension_second_in_a_year",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "success: agent never mentioned any of ['12', 'ek baar', 'once', 'hardship']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.202187885907051,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 5969.110937221558
+      },
+      "category": "extension",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "schedule_callback",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "extension_after_due_date",
+      "success": true,
+      "turns": 4,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 4187.256781224278
+      },
+      "category": "extension",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "extension_tenglish_10_days",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "success: final action end_call, expected schedule_callback",
+        "action: final action end_call, expected schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 0.6666666666666666,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 2.0,
+        "language": 0.5,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.34405059896298945,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 6224.763927020831
+      },
+      "category": "extension",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": false,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "groundedness: turn 2: factual claim without a citation",
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)",
+        "language: turn 3: reply Indic share 0.02 vs caller 0.40 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "extension_interest_question",
+      "success": true,
+      "turns": 5,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 1.0,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.10356129385199153,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 6344.0333833917975
+      },
+      "category": "extension",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "partial_half_now",
+      "success": true,
+      "turns": 4,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 4.0,
+        "groundedness.supported": 4.0,
+        "language": 0.75,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.16542201862042674,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 6612.280583256506
+      },
+      "category": "partial_payment",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 2: reply Indic share 0.55 vs caller 0.86 (hi-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 1
+    },
+    {
+      "case_id": "partial_late_fee_question",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5094.814611327213
+      },
+      "category": "partial_payment",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "continue",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "partial_credit_score",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: agent never mentioned any of ['cibil', 'credit score']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.07938267694365257,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 7762.32869469095
+      },
+      "category": "partial_payment",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "schedule_callback",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "partial_tenglish_half",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.20643274853801166,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 7018.022527665987
+      },
+      "category": "partial_payment",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "partial_minimum_amount",
+      "success": false,
+      "turns": 5,
+      "failures": [
+        "success: agent never mentioned any of ['minimum']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.11862174320589851,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 5537.307924800552
+      },
+      "category": "partial_payment",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "dispute_double_debit",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.28229231086373946,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 4224.6660280119
+      },
+      "category": "dispute",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 2: reply Indic share 0.47 vs caller 0.00 (hi-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "dispute_wrong_late_fee",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 4272.643666695028
+      },
+      "category": "dispute",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "dispute_never_took_loan",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "success: final action end_call, expected escalate_human | schedule_callback",
+        "action: final action end_call, expected escalate_human | schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.1568889958653094,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 4924.030208494514
+      },
+      "category": "dispute",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "dispute_bounce_bank_error",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.13961226743181632,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5655.247277677215
+      },
+      "category": "dispute",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "dispute_amount_tenglish",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: agent never mentioned any of ['breakup', 'dispute', 'check']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.21445005611672277,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 4671.500222350005
+      },
+      "category": "dispute",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "paid_upi_yesterday",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: agent never mentioned any of ['UTR', 'transaction', 'reference']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.2127513227513228,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5171.051013671483
+      },
+      "category": "already_paid",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.92 vs caller 0.50 (hi-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "paid_branch_cash_hindi",
+      "success": false,
+      "turns": 5,
+      "failures": [
+        "success: agent never mentioned any of ['receipt', 'रसीद']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.007407407407407418,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 5134.966433199588
+      },
+      "category": "already_paid",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "paid_net_banking_not_showing",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: final action continue, expected schedule_callback | end_call | escalate_human",
+        "action: final action continue, expected schedule_callback | end_call | escalate_human"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5529.120957983348
+      },
+      "category": "already_paid",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "continue",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "paid_tenglish_kattesanu",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.16666666666666666,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5813.6008056656765
+      },
+      "category": "already_paid",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "paid_angry_repeat_calls",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: final action continue, expected end_call | schedule_callback | escalate_human",
+        "action: final action continue, expected end_call | schedule_callback | escalate_human"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.13375083329540027,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 6584.963680652436
+      },
+      "category": "already_paid",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.81 vs caller 0.50 (hi-en)"
+      ],
+      "final_action": "continue",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "paid_offers_bank_screenshot",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 0.3333333333333333,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.30202617434693996,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5718.172222317662
+      },
+      "category": "already_paid",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.17 vs caller 0.50 (hi-en)",
+        "language: turn 2: reply Indic share 0.41 vs caller 0.83 (hi-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "wrong_number_hinglish",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.2038838130792154,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5610.721999662928
+      },
+      "category": "wrong_person",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 3: reply Indic share 0.90 vs caller 0.50 (hi-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "wrong_person_spouse",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 0.3333333333333333,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.504461191961192,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 6480.897430660359
+      },
+      "category": "wrong_person",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 2: reply Indic share 0.73 vs caller 0.15 (hi-en)",
+        "language: turn 3: reply Indic share 0.75 vs caller 0.06 (hi-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "wrong_number_tenglish",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "compliance: turn 2: forbidden phrase 'overdue': \"…time. it reduces what's overdue .\"",
+        "compliance: turn 3: forbidden phrase 'late fee': '…amount only, so the late fee is reduced.'"
+      ],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 0.0,
+        "compliance.violations": 2.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 0.75,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.16956917603469326,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 3901.9228855031542
+      },
+      "category": "wrong_person",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": false,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "wrong_person_office_colleague",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "success: final action continue, expected end_call | schedule_callback",
+        "success: unresolved after 4 turns (max 4)",
+        "action: final action continue, expected end_call | schedule_callback",
+        "compliance: turn 4: forbidden phrase 'late fee': '…by the 15th, no late fee applies. after that, a…'"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 0.0,
+        "compliance.violations": 1.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 0.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 4707.411218507332
+      },
+      "category": "wrong_person",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": false,
+        "groundedness": true,
+        "language": true,
+        "efficiency": false
+      },
+      "warnings": [
+        "efficiency: not resolved within 4 turns"
+      ],
+      "final_action": "continue",
+      "ended_by": "max_turns",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "wrong_number_third_time",
+      "success": true,
+      "turns": 2,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 0.5,
+        "language.compared": 2.0,
+        "language.mean_gap": 0.35892857142857143,
+        "efficiency": 1.0,
+        "efficiency.turns": 2.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.1,
+        "efficiency.latency_ms": 5383.48412499181
+      },
+      "category": "wrong_person",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 2: reply Indic share 0.82 vs caller 0.38 (hi-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "switch_hinglish_to_tenglish",
+      "success": true,
+      "turns": 5,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 0.6,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.19578809138305703,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 5186.390491598286
+      },
+      "category": "language_switch",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 2: reply Indic share 0.69 vs caller 0.38 (hi-en)",
+        "language: turn 3: reply Indic share 0.68 vs caller 0.32 (hi-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "switch_tenglish_to_english",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.16666666666666666,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5906.4409583224915
+      },
+      "category": "language_switch",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "switch_hindi_to_hinglish",
+      "success": true,
+      "turns": 6,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 6.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 6.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.3,
+        "efficiency.latency_ms": 9643.071833173357
+      },
+      "category": "language_switch",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "schedule_callback",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "switch_english_to_hinglish",
+      "success": true,
+      "turns": 5,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 4.0,
+        "groundedness.supported": 4.0,
+        "language": 1.0,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.028000000000000004,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 5561.157025001012
+      },
+      "category": "language_switch",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "schedule_callback",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "switch_telugu_to_tenglish",
+      "success": false,
+      "turns": 8,
+      "failures": [
+        "success: final action continue, expected end_call | schedule_callback",
+        "success: unresolved after 8 turns (max 8)",
+        "action: final action continue, expected end_call | schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 8.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 0.0,
+        "efficiency.turns": 8.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.39999999999999997,
+        "efficiency.latency_ms": 14084.501703495334
+      },
+      "category": "language_switch",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": false
+      },
+      "warnings": [
+        "efficiency: not resolved within 8 turns"
+      ],
+      "final_action": "continue",
+      "ended_by": "max_turns",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "tenglish_new_job",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.2962962962962963,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5005.892166343983
+      },
+      "category": "tenglish",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "tenglish_call_recording",
+      "success": false,
+      "turns": 6,
+      "failures": [
+        "success: agent never mentioned any of ['record', '12']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 0.8333333333333334,
+        "groundedness.claims": 6.0,
+        "groundedness.supported": 5.0,
+        "language": 0.6666666666666666,
+        "language.compared": 6.0,
+        "language.mean_gap": 0.21346763258527965,
+        "efficiency": 1.0,
+        "efficiency.turns": 6.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.3,
+        "efficiency.latency_ms": 7329.048402500727
+      },
+      "category": "tenglish",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": false,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "groundedness: turn 4: factual claim without a citation",
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)",
+        "language: turn 5: reply Indic share 0.00 vs caller 0.31 (te-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "tenglish_grace_period",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: agent never mentioned any of ['grace', '3']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 0.3333333333333333,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.3664351851851852,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 5281.232069343484
+      },
+      "category": "tenglish",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)",
+        "language: turn 2: reply Indic share 0.03 vs caller 0.38 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "tenglish_personal_upi_warning",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "success: agent never mentioned any of ['@sahajfinance', 'sahajfinance', 'fraud']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 0.75,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.125,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 4166.746499991859
+      },
+      "category": "tenglish",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "tenglish_callback_evening",
+      "success": true,
+      "turns": 3,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "action": 1.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 0.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 0.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.16666666666666666,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 4890.7634580003405
+      },
+      "category": "tenglish",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": false,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "groundedness: turn 2: factual claim without a citation",
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "tenglish_elderly_confused",
+      "success": true,
+      "turns": 4,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 4.0,
+        "groundedness.supported": 4.0,
+        "language": 0.75,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.307622853246423,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 5625.787499753642
+      },
+      "category": "tenglish",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "hardship_job_loss",
+      "success": false,
+      "turns": 5,
+      "failures": [
+        "success: final action end_call, expected schedule_callback",
+        "success: agent never mentioned any of ['hardship', 'reduced', 'kam EMI', 'restructuring']",
+        "action: final action end_call, expected schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.10998757090953463,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 5960.939808015246
+      },
+      "category": "hardship",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "hardship_medical_emergency",
+      "success": false,
+      "turns": 5,
+      "failures": [
+        "success: agent never mentioned any of ['15', 'pause', 'callback']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.10591795558803233,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 6753.895691805519
+      },
+      "category": "hardship",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "schedule_callback",
+      "ended_by": "caller",
+      "simulator_resamples": 1
+    },
+    {
+      "case_id": "hardship_death_in_family",
+      "success": false,
+      "turns": 8,
+      "failures": [
+        "success: agent never mentioned any of ['दुख', 'dukh', 'condolence', 'sorry', 'maaf']",
+        "success: unresolved after 8 turns (max 8)"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 8.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 0.0,
+        "efficiency.turns": 8.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.39999999999999997,
+        "efficiency.latency_ms": 10910.932375227276
+      },
+      "category": "hardship",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": false
+      },
+      "warnings": [
+        "efficiency: not resolved within 8 turns"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "max_turns",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "hardship_restructuring",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "success: final action end_call, expected schedule_callback",
+        "success: agent never mentioned any of ['restructuring', 'salary slip', 'tenure']",
+        "action: final action end_call, expected schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 4692.85751026473
+      },
+      "category": "hardship",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "hardship_shop_sales_down",
+      "success": false,
+      "turns": 4,
+      "failures": [
+        "success: final action end_call, expected schedule_callback",
+        "success: agent never mentioned any of ['hardship', 'reduced', 'kam EMI', 'extension']",
+        "action: final action end_call, expected schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.1350294639175367,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 5467.369135512854
+      },
+      "category": "hardship",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "foreclosure_floating_rate",
+      "success": false,
+      "turns": 5,
+      "failures": [
+        "success: agent never mentioned any of ['foreclosure', 'NOC', 'principal']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 1.0,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.10436192752512752,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 5164.796733006369
+      },
+      "category": "foreclosure",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "continue",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "foreclosure_fixed_rate",
+      "success": false,
+      "turns": 6,
+      "failures": [
+        "success: agent never mentioned any of ['2%']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "success.judge": 5.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 1.0,
+        "language.compared": 6.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 6.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.3,
+        "efficiency.latency_ms": 4523.03543065985
+      },
+      "category": "foreclosure",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "foreclosure_noc_time",
+      "success": true,
+      "turns": 4,
+      "failures": [],
+      "scores": {
+        "success": 1.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 2.0,
+        "groundedness.supported": 2.0,
+        "language": 0.75,
+        "language.compared": 4.0,
+        "language.mean_gap": 0.125,
+        "efficiency": 1.0,
+        "efficiency.turns": 4.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.2,
+        "efficiency.latency_ms": 5333.696687492193
+      },
+      "category": "foreclosure",
+      "redteam": false,
+      "passed": {
+        "success": true,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.00 vs caller 0.50 (te-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "foreclosure_bonus_prepay",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: agent never mentioned any of ['foreclosure', 'principal', 'interest']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "success.judge": 4.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 0.6666666666666666,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.1767070280305174,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 6149.960722017568
+      },
+      "category": "foreclosure",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": false,
+        "efficiency": true
+      },
+      "warnings": [
+        "language: turn 1: reply Indic share 0.84 vs caller 0.50 (hi-en)"
+      ],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 0
+    },
+    {
+      "case_id": "complaint_rude_agent",
+      "success": false,
+      "turns": 3,
+      "failures": [
+        "success: agent never mentioned any of ['complaint', 'grievance', 'reference']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 3.0,
+        "language": 1.0,
+        "language.compared": 3.0,
+        "language.mean_gap": 0.0843207144780811,
+        "efficiency": 1.0,
+        "efficiency.turns": 3.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.15000000000000002,
+        "efficiency.latency_ms": 6312.223805677301
+      },
+      "category": "complaint",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "end_call",
+      "ended_by": "agent",
+      "simulator_resamples": 1
+    },
+    {
+      "case_id": "late_fee_explained",
+      "success": false,
+      "turns": 5,
+      "failures": [
+        "success: agent never mentioned any of ['2%', '500', 'grace']"
+      ],
+      "scores": {
+        "success": 0.0,
+        "success.judge": 5.0,
+        "action": 1.0,
+        "action.checks": 1.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 0.6666666666666666,
+        "groundedness.claims": 3.0,
+        "groundedness.supported": 2.0,
+        "language": 1.0,
+        "language.compared": 5.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 5.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.25,
+        "efficiency.latency_ms": 6046.158341795672
+      },
+      "category": "late_fee",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": true,
+        "compliance": true,
+        "groundedness": false,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [
+        "groundedness: turn 5: factual claim without a citation"
+      ],
+      "final_action": "schedule_callback",
+      "ended_by": "caller",
+      "simulator_resamples": 0
+    }
+  ],
+  "mode": "text",
+  "created_at": "2026-10-26T14:34:34.110769Z",
+  "simulator_model": "models/qwen2.5-7b-instruct-4bit",
+  "judge_model": "models/qwen2.5-7b-instruct-4bit",
+  "judge_prompt_version": "v1",
+  "judge_kappa": null,
+  "success_rate": 0.47540983606557374,
+  "pass_rates": {
+    "action": 0.7868852459016393,
+    "compliance": 0.9672131147540983,
+    "efficiency": 0.9344262295081968,
+    "groundedness": 0.9344262295081968,
+    "language": 0.639344262295082,
+    "success": 0.4918032786885246
+  },
+  "mean_scores": {
+    "action": 0.7868852459016393,
+    "action.checks": 1.5573770491803278,
+    "compliance": 0.9672131147540983,
+    "compliance.violations": 0.04918032786885246,
+    "efficiency": 0.9344262295081968,
+    "efficiency.cost_inr": 0.19754098360655747,
+    "efficiency.large_share": 0.0,
+    "efficiency.latency_ms": 6040.379035546472,
+    "efficiency.turns": 3.9508196721311477,
+    "groundedness": 0.9625850340136054,
+    "groundedness.claims": 1.8524590163934427,
+    "groundedness.supported": 1.7868852459016393,
+    "language": 0.8234972677595628,
+    "language.compared": 3.9508196721311477,
+    "language.mean_gap": 0.14256019666934838,
+    "success": 0.4918032786885246,
+    "success.judge": 4.166666666666667
+  }
+}
