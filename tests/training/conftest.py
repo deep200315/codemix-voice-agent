@@ -1,15 +1,18 @@
 import random
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from codemix.components.llm.chat_llm import ChatLLM
 from codemix.components.llm.scenario_prompt import ScenarioPrompt, load_scenario_prompt
 from codemix.domain.dialogue import Turn
 from codemix.domain.enums import Action, Emotion, Lang, Speaker
+from codemix.domain.llm import Message
 from codemix.domain.reply import AgentReply
 from codemix.domain.retrieval import Chunk
+from codemix.domain.router_pairs import RouterPair
 from codemix.domain.routing import TurnFeatures
 from codemix.domain.routing_eval import RouterLabel
 from codemix.domain.synth import SynthPersona, SynthRow
@@ -124,3 +127,72 @@ def synthetic_labels(n: int = 200, seed: int = 0) -> list[RouterLabel]:
 @pytest.fixture
 def make_labels() -> Callable[..., list[RouterLabel]]:
     return synthetic_labels
+
+
+class RecordingChat:
+    """A `ChatFn` that replays `script` (the last entry repeats; an exception is raised) and
+    records every prompt it was sent, plus `call:<name>` in a shared event log."""
+
+    def __init__(self, *script: str | Exception, name: str = "", log: list[str] | None = None):
+        self.script, self.name, self.log = list(script), name, log
+        self.seen: list[list[Message]] = []
+
+    def __call__(self, messages: Sequence[Message], max_tokens: int, temperature: float) -> str:
+        self.seen.append(list(messages))
+        if self.log is not None:
+            self.log.append(f"call:{self.name}")
+        raw = self.script.pop(0) if len(self.script) > 1 else self.script[0]
+        if isinstance(raw, Exception):
+            raise raw
+        return raw
+
+
+@pytest.fixture
+def recording_chat() -> type[RecordingChat]:
+    return RecordingChat
+
+
+@pytest.fixture
+def chat_llm(prompt: ScenarioPrompt) -> Callable[[RecordingChat], ChatLLM]:
+    """A real `ChatLLM` (prompt builder + reply parser) over a scripted chat backend."""
+
+    def make(chat: RecordingChat) -> ChatLLM:
+        return ChatLLM(chat, prompt, max_tokens=64, temperature=0.0)
+
+    return make
+
+
+def router_pairs(n: int = 40) -> list[RouterPair]:
+    """Two-turn calls; the small reply text starts with 'S', the large one with 'L'."""
+    history = (
+        Turn(speaker=Speaker.AGENT, text="Namaste, main Priya, Sahaj Finance se.", lang=Lang.HI_EN),
+        Turn(speaker=Speaker.USER, text="Late fee kitna lagega?", lang=Lang.HI_EN),
+    )
+    return [
+        RouterPair(
+            id=f"d{i // 2}#{2 + 2 * (i % 2)}",
+            call_id=f"d{i // 2}",
+            lang=Lang.HI_EN,
+            situation="salary_delay",
+            features=TurnFeatures(
+                intent="other", asr_confidence=1.0, turn_index=i % 2, utterance_length=3 + i
+            ),
+            history=history,
+            context_ids=("late_fees#1",),
+            context_texts=(KB[1].text,),
+            small=AgentReply(text=f"S{i}: 2% fee hai ji."),
+            large=AgentReply(
+                text=f"L{i}: Late fee 2% hai, 3 din grace ke baad.", emotion=Emotion.EMPATHETIC
+            ),
+            small_schema_ok=True,
+            large_schema_ok=i % 3 != 0,
+            small_ms=40.0,
+            large_ms=90.0,
+        )
+        for i in range(n)
+    ]
+
+
+@pytest.fixture
+def make_pairs() -> Callable[..., list[RouterPair]]:
+    return router_pairs

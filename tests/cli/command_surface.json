@@ -1450,6 +1450,671 @@
       ]
     },
     {
+      "name": "router-pairs",
+      "help": "Answer held-out turns with the small and the large model on one prompt and context.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "small_config",
+          "kind": "option",
+          "opts": [
+            "--small-config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/local_mlx_sft.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Pipeline config whose llm.small is the SMALL model",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "large_config",
+          "kind": "option",
+          "opts": [
+            "--large-config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/local_mlx_large.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Pipeline config whose llm.small is the LARGE model",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "rows",
+          "kind": "option",
+          "opts": [
+            "--rows"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/synth/test.jsonl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Held-out synth rows",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out",
+          "kind": "option",
+          "opts": [
+            "--out"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/router/pairs.jsonl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Pairs JSONL; the progress log goes next to it",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "limit",
+          "kind": "option",
+          "opts": [
+            "--limit"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Only the first N rows (smoke runs)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "resume",
+          "kind": "option",
+          "opts": [
+            "--resume"
+          ],
+          "secondary_opts": [
+            "--no-resume"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Continue a run from its progress log",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "sequential",
+          "kind": "option",
+          "opts": [
+            "--sequential"
+          ],
+          "secondary_opts": [
+            "--no-sequential"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": true,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "All small replies, free that model, then all large ones (one model in memory)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "router-jobs",
+      "help": "Export blind A/B judge jobs, the judges' rubric and the private A/B key.",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "pairs",
+          "kind": "argument",
+          "opts": [
+            "pairs"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out",
+          "kind": "option",
+          "opts": [
+            "--out"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/router/jobs"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Folder for jobs_XX.jsonl, RUBRIC.md and key.json",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "files",
+          "kind": "option",
+          "opts": [
+            "--files"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 4,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Spread the jobs over this many files (judges)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "seed",
+          "kind": "option",
+          "opts": [
+            "--seed"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Seed for the job order and the A/B order",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "key",
+          "kind": "option",
+          "opts": [
+            "--key"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Where to write the private A/B key; default <out>/key.json",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "force",
+          "kind": "option",
+          "opts": [
+            "--force"
+          ],
+          "secondary_opts": [
+            "--no-force"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Replace an existing key that differs",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
+      "name": "router-ingest",
+      "help": "Un-blind the judges' A/B scores into router labels (train-router, eval-routing).",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "pairs",
+          "kind": "argument",
+          "opts": [
+            "pairs"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "scores",
+          "kind": "option",
+          "opts": [
+            "--scores"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": true,
+          "default": null,
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "Judge score JSONL files or quoted globs (repeatable)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "key",
+          "kind": "option",
+          "opts": [
+            "--key"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/router/jobs/key.json"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "key.json written by router-jobs",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "out",
+          "kind": "option",
+          "opts": [
+            "--out"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/router/router_labels.jsonl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "RouterLabel JSONL for train-router",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "allow_missing",
+          "kind": "option",
+          "opts": [
+            "--allow-missing"
+          ],
+          "secondary_opts": [
+            "--no-allow-missing"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Skip jobs nobody scored instead of failing",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
       "name": "train-router",
       "help": "Train the learned turn router on judge-scored small/large pairs (needs [router]).",
       "short_help": null,
