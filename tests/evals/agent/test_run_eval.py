@@ -86,7 +86,7 @@ def test_uncalibrated_judge_is_provisional(opts: AgentEvalOptions, settings: App
     [md] = run_agent_eval(opts, settings, chat_factory=models, echo=messages.append)
     text = md.read_text(encoding="utf-8")
     assert "Caller simulator: `sim-m`" in text and "not calibrated" in text
-    assert models.calls["sim-m"] == 1  # the opening is verbatim; one simulated reply
+    assert models.calls["sim-m"] == 2  # verbatim opening; line 2 may not hang up, line 3 does
     assert models.calls["judge-m"] == 2  # neither case has an expected action: both judged
     report = json.loads(next(settings.results_dir.glob("*/agent_suite_stub_text.json")).read_text())
     assert report["judge_model"] == "judge-m" and report["judge_prompt_version"] == "v1"

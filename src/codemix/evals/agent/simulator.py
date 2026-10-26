@@ -6,7 +6,9 @@ other bracketed text is a stage direction and is dropped.
 
 The simulator's first line is a scripted pickup (or the case's `opening`). A later line that
 breaks the role play (the lender's voice, a name placeholder, a script no persona speaks) is
-resampled with a reminder, up to `role_retries` times.
+resampled with a reminder, up to `role_retries` times. Its `[END]` is ignored on a question and
+on its first two lines: Qwen2.5-7B hung up on 22 of 61 golden calls right after the agent's
+introduction, 15 of 34 hang-ups on a question.
 """
 
 import re
@@ -46,6 +48,7 @@ _AGENT_VOICE = re.compile(
     re.IGNORECASE,
 )
 _PLACEHOLDER = re.compile(r"\[\s*(?:your|my|caller'?s?|customer'?s?)\s+name\s*\]", re.IGNORECASE)
+MIN_END_TURN = 3  # the first caller line that may end the call (1 = the pickup)
 _FOREIGN = re.compile(r"[\u0600-\u06ff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 
 
@@ -118,7 +121,11 @@ class CallerSimulator:
             if role_break(raw) is None:
                 break
             self.role_breaks += 1
-        return parse_utterance(raw)  # the last try, even if it still breaks the role
+        said = parse_utterance(raw)  # the last try, even if it still breaks the role
+        early = _caller_turns(history) + 1 < MIN_END_TURN
+        if said.ended and said.text and (early or said.text.endswith("?")):
+            return CallerUtterance(text=said.text, ended=False)
+        return said
 
 
 class ScriptedCaller:
