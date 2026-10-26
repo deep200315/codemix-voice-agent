@@ -129,3 +129,26 @@ def test_run_suite_records_errors_and_checks_mode(
     assert report.results[0].failures[0].startswith("error: ValueError(")
     with pytest.raises(ValueError, match="needs channel=AudioChannel"):
         run_suite(path, fake_agent(), caller_factory(None), mode="audio")
+
+
+def test_serial_runs_stay_on_the_calling_thread(
+    write_suite: Callable[[str], Path], repo_root: Path
+) -> None:
+    """MLX streams are per-thread: a model loaded here must also be used here."""
+    import threading
+
+    scenario = load_scenario("collections", repo_root / "scenarios")
+    threads: set[int] = set()
+
+    class ThreadBound:
+        def reply(self, history: object, context: object) -> AgentReply:
+            threads.add(threading.get_ident())
+            return AgentReply(text="Ji, main aapki baat samajh rahi hoon.")
+
+    class NoRetriever:
+        def search(self, query: str, k: int = 4) -> list[Any]:
+            return []
+
+    agent = DialogueAgent(DialogueManager(scenario, ThreadBound(), NoRetriever()))
+    run_suite(write_suite(SUITE), agent, caller_factory(None), parallel=1)
+    assert threads == {threading.get_ident()}

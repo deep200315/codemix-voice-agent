@@ -5,7 +5,7 @@ Text mode sends the caller's words straight to the agent; audio mode passes the 
 """
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -138,11 +138,18 @@ def run_suite(
         return conv, score_case(case, conv, opts)
 
     results: list[CaseResult] = []
-    with ThreadPoolExecutor(max_workers=max(1, parallel)) as pool:
-        for conv, result in pool.map(one, cases):
+
+    def collect(done: Iterable[tuple[Conversation, CaseResult]]) -> None:
+        for conv, result in done:
             results.append(result)
             if on_case is not None:
                 on_case(conv, result)
+
+    if parallel <= 1:
+        collect(map(one, cases))  # same thread: MLX/torch models are bound to their thread
+    else:
+        with ThreadPoolExecutor(max_workers=parallel) as pool:
+            collect(pool.map(one, cases))
     judge = opts.judge
     return SuiteReport(
         suite=suite,

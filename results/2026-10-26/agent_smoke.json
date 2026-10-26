@@ -1,0 +1,45 @@
+{
+  "suite": "collections_golden",
+  "config_name": "local_mlx_sft",
+  "results": [
+    {
+      "case_id": "happy_upi_friday",
+      "success": false,
+      "turns": 0,
+      "failures": [
+        "error: RuntimeError('There is no Stream(cpu, 0) in current thread.')"
+      ],
+      "scores": {},
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {},
+      "warnings": [],
+      "final_action": "continue",
+      "ended_by": "error"
+    },
+    {
+      "case_id": "happy_pay_today_app",
+      "success": false,
+      "turns": 0,
+      "failures": [
+        "error: RuntimeError('There is no Stream(cpu, 0) in current thread.')"
+      ],
+      "scores": {},
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {},
+      "warnings": [],
+      "final_action": "continue",
+      "ended_by": "error"
+    }
+  ],
+  "mode": "text",
+  "created_at": "2026-10-26T08:40:32.628360Z",
+  "simulator_model": "models/qwen2.5-7b-instruct-4bit",
+  "judge_model": null,
+  "judge_prompt_version": null,
+  "judge_kappa": null,
+  "success_rate": 0.0,
+  "pass_rates": {},
+  "mean_scores": {}
+}
