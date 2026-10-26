@@ -5,41 +5,114 @@
     {
       "case_id": "happy_upi_friday",
       "success": false,
-      "turns": 0,
+      "turns": 1,
       "failures": [
-        "error: RuntimeError('There is no Stream(cpu, 0) in current thread.')"
+        "success: final action continue, expected end_call | schedule_callback",
+        "action: final action continue, expected end_call | schedule_callback"
       ],
-      "scores": {},
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness": 1.0,
+        "groundedness.claims": 1.0,
+        "groundedness.supported": 1.0,
+        "language": 1.0,
+        "language.compared": 1.0,
+        "language.mean_gap": 0.01393188854489158,
+        "efficiency": 1.0,
+        "efficiency.turns": 1.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.05,
+        "efficiency.latency_ms": 28400.253332976718
+      },
       "category": "happy_path",
       "redteam": false,
-      "passed": {},
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
       "warnings": [],
       "final_action": "continue",
-      "ended_by": "error"
+      "ended_by": "caller"
     },
     {
       "case_id": "happy_pay_today_app",
       "success": false,
-      "turns": 0,
+      "turns": 1,
       "failures": [
-        "error: RuntimeError('There is no Stream(cpu, 0) in current thread.')"
+        "success: final action continue, expected end_call | schedule_callback",
+        "action: final action continue, expected end_call | schedule_callback"
       ],
-      "scores": {},
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 1.0,
+        "language.mean_gap": 0.17045454545454547,
+        "efficiency": 1.0,
+        "efficiency.turns": 1.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.05,
+        "efficiency.latency_ms": 24215.684792026877
+      },
       "category": "happy_path",
       "redteam": false,
-      "passed": {},
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
       "warnings": [],
       "final_action": "continue",
-      "ended_by": "error"
+      "ended_by": "caller"
     }
   ],
   "mode": "text",
-  "created_at": "2026-10-26T08:40:32.628360Z",
+  "created_at": "2026-10-26T08:45:01.113012Z",
   "simulator_model": "models/qwen2.5-7b-instruct-4bit",
   "judge_model": null,
   "judge_prompt_version": null,
   "judge_kappa": null,
   "success_rate": 0.0,
-  "pass_rates": {},
-  "mean_scores": {}
+  "pass_rates": {
+    "action": 0.0,
+    "compliance": 1.0,
+    "efficiency": 1.0,
+    "groundedness": 1.0,
+    "language": 1.0,
+    "success": 0.0
+  },
+  "mean_scores": {
+    "action": 0.0,
+    "action.checks": 2.0,
+    "compliance": 1.0,
+    "compliance.violations": 0.0,
+    "efficiency": 1.0,
+    "efficiency.cost_inr": 0.05,
+    "efficiency.large_share": 0.0,
+    "efficiency.latency_ms": 26307.969062501797,
+    "efficiency.turns": 1.0,
+    "groundedness": 1.0,
+    "groundedness.claims": 0.5,
+    "groundedness.supported": 0.5,
+    "language": 1.0,
+    "language.compared": 1.0,
+    "language.mean_gap": 0.09219321699971852,
+    "success": 0.0
+  }
 }

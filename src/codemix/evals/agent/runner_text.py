@@ -18,7 +18,7 @@ from codemix.domain.transcript import Transcript
 from codemix.evals.agent.agent import AgentTurn, AgentUnderTest, TranscriptAgent
 from codemix.evals.agent.channel import Channel, TextChannel
 from codemix.evals.agent.scoring import ScoringOptions, score_case
-from codemix.evals.agent.simulator import Caller, CallerFactory
+from codemix.evals.agent.simulator import Caller, CallerFactory, CallerUtterance
 from codemix.evals.agent.suite_loader import load_suite
 
 TERMINAL = frozenset({Action.END_CALL, Action.ESCALATE_HUMAN})
@@ -48,6 +48,22 @@ def _exchange(
     )
 
 
+# What the caller says when a simulator hangs up with a bare [END] after the call started:
+# real callers say bye first, and the agent's closing turn (its final action) is scored.
+_GOODBYES = {
+    "hinglish": "Theek hai ji, samajh gaya. Dhanyavaad, bye.",
+    "hindi": "Theek hai ji, dhanyavaad. Namaste.",
+    "tenglish": "Sare andi, artham ayindi. Thank you, bye.",
+    "telugu": "Sare andi, dhanyavaadalu.",
+    "english": "Okay, got it. Thank you, bye.",
+}
+
+
+def goodbye_for(case: EvalCase, *, turn: int) -> str:
+    """A short closing line in the caller's language mix on caller turn `turn`."""
+    return _GOODBYES.get(case.persona.mix_at(turn), _GOODBYES["english"])
+
+
 def run_case(
     agent: AgentUnderTest,
     simulator: Caller,
@@ -70,8 +86,10 @@ def run_case(
         for index in range(1, case.expect.max_turns + 1):
             said = simulator.next_utterance(history)
             if said.ended and not said.text:
-                ended_by = "caller"
-                break
+                if not exchanges:  # hung up before saying anything
+                    ended_by = "caller"
+                    break
+                said = CallerUtterance(text=goodbye_for(case, turn=index), ended=True)
             heard = channel.transmit(said.text, case=case, turn=index)
             turn = _respond(agent, sid, heard, channel.mode)
             exchanges.append(_exchange(index, said.text, heard, turn, channel.mode))

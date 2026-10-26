@@ -152,3 +152,15 @@ def test_serial_runs_stay_on_the_calling_thread(
     agent = DialogueAgent(DialogueManager(scenario, ThreadBound(), NoRetriever()))
     run_suite(write_suite(SUITE), agent, caller_factory(None), parallel=1)
     assert threads == {threading.get_ident()}
+
+
+def test_bare_end_mid_call_gives_the_agent_a_closing_turn(make_case: Make, fake_agent: Any) -> None:
+    """Simulators often hang up with a bare [END]; real callers say bye first, and the
+    agent's closing action (schedule_callback / end_call) is what the suite scores."""
+    from codemix.evals.agent.runner_text import goodbye_for
+
+    case = make_case()
+    conv = run_case(fake_agent(), ScriptedCaller(["haan bolo", "[END]"]), case)
+    assert (conv.ended_by, conv.n_turns) == ("caller", 2)
+    assert conv.exchanges[-1].caller == goodbye_for(case, turn=2)
+    assert goodbye_for(case, turn=2)  # never empty, in the caller's mix
