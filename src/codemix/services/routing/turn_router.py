@@ -3,7 +3,8 @@
 Safety rules run first for every router kind, so a low-confidence turn always clarifies and
 an abusive one always goes to a human, whatever the model choice would have been. Then the
 kind decides: `always_small` / `always_large` (the two baselines), `rules` (hand-written
-difficulty rules) or `learned` (logistic regression). For `rules` and `learned`,
+difficulty rules), `learned` (logistic regression) or `small_guarded` (always SMALL, kept for
+the safety rules and the guard when no large model is worth calling). For `rules` and `learned`,
 `max_large_ratio` caps LARGE with a running count per call: after every turn,
 large calls <= ceil(max_large_ratio * answered turns), so a call's first hard turn may go
 LARGE and the share converges to the cap. A LARGE pick over budget is downgraded to SMALL.
@@ -100,8 +101,8 @@ class TurnRouter:
 
     def _choose(self, f: TurnFeatures, embedding: Sequence[float]) -> tuple[Route, str]:
         kind = self.cfg.kind
-        if kind == "always_small":
-            return Route.SMALL, "always_small"
+        if kind in ("always_small", "small_guarded"):
+            return Route.SMALL, kind
         if kind == "always_large":
             return Route.LARGE, "always_large"
         if kind == "rules":

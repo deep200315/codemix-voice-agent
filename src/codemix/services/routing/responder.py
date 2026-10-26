@@ -3,8 +3,9 @@
 Per caller turn: safety rules (HUMAN / CLARIFY need no retrieval or LLM call) -> retrieval ->
 route -> the chosen model, with the schema cascade -> policy guard. A guard violation is
 regenerated once on LARGE with the violation explained; a second violation hands the call to
-a human. Each step records a span (rag / route / llm / guard) through the dialogue timer.
-`DialogueManager` still applies its escalation rules before, and its post-processor after.
+a human. Given one model for both slots (`small_guarded`), retries stay SMALL. Each step
+records a span (rag / route / llm / guard) through the dialogue timer. `DialogueManager`
+still applies its escalation rules before, and its post-processor after.
 """
 
 from codemix.components.llm.status import reply_with_status
@@ -51,6 +52,8 @@ class RoutedResponder:
         self.embedder = embedder
         self.small = small
         self.large = large
+        # With one model in both slots (small_guarded), retries are not LARGE turns.
+        self.retry_route = Route.SMALL if large is small else Route.LARGE
         self.retriever = retriever
         self.router = router
         self.guard = guard
@@ -102,14 +105,14 @@ class RoutedResponder:
             result = run_cascade(
                 decision.route, self.small, self.large, turn.state.turns, chunks, retries=retries
             )
-            span.set("model", result.route.value)
+            span.set("model", (self.retry_route if result.cascaded else result.route).value)
             span.set("cascaded", result.cascaded)
             span.set("schema_valid", result.ok)
             span.set("emotion", str(result.reply.emotion))
             span.set("action", str(result.reply.action))
         if result.cascaded:
             reason = f"{decision.reason}; cascade: {result.error}"
-            update = {"route": Route.LARGE, "cascaded": True, "reason": reason}
+            update = {"route": self.retry_route, "cascaded": True, "reason": reason}
             decision = decision.model_copy(update=update)
         return result.reply, decision
 
@@ -130,7 +133,7 @@ class RoutedResponder:
         with timer(StageName.LLM) as span:
             context = [*chunks, feedback_chunk(first)]
             result = reply_with_status(self.large, turn.state.turns, context)
-            span.set("model", Route.LARGE.value)
+            span.set("model", self.retry_route.value)
             span.set("regenerated", True)
             span.set("schema_valid", result.ok)
         cites = tuple(c for c in result.reply.citations if c != FEEDBACK_CHUNK_ID)
@@ -141,8 +144,9 @@ class RoutedResponder:
             reason = f"{decision.reason}; guard: {_kinds(first)} then {_kinds(second)}"
             update = {"route": Route.HUMAN, "regenerated": True, "reason": reason}
             return HANDOFF_REPLY, decision.model_copy(update=update)
-        reason = f"{decision.reason}; guard: {_kinds(first)}, regenerated on large"
-        update = {"route": Route.LARGE, "regenerated": True, "reason": reason}
+        retried_on = self.retry_route.value
+        reason = f"{decision.reason}; guard: {_kinds(first)}, regenerated on {retried_on}"
+        update = {"route": self.retry_route, "regenerated": True, "reason": reason}
         return retry, decision.model_copy(update=update)
 
     def _check(self, reply: AgentReply, ctx: GuardContext, timer: StageTimer) -> list[Violation]:

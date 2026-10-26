@@ -2,7 +2,10 @@ from collections.abc import Iterator, Sequence
 from itertools import count
 from pathlib import Path
 
+import pytest
+
 from codemix.config.loader import load_pipeline_config, load_scenario
+from codemix.config.pipeline import PipelineConfig
 from codemix.domain.dialogue import Turn
 from codemix.domain.enums import Action, StageName
 from codemix.domain.reply import AgentReply
@@ -17,6 +20,7 @@ from codemix.evals.agent.agent import (
 from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import TurnInput
 from codemix.services.dialogue.timing import StageTimer
+from codemix.services.routing.responder import RoutedResponder
 
 
 class EchoLLM:
@@ -76,6 +80,21 @@ def test_transcript_entry_point_keeps_asr_text(repo_root: Path) -> None:
 
 def test_build_agent_from_the_stub_config(repo_root: Path) -> None:
     cfg = load_pipeline_config(repo_root / "configs" / "stub.yaml")
-    turn = build_agent(cfg, repo_root / "scenarios").respond("s1", "thoda time chahiye")
+    agent = build_agent(cfg, repo_root / "scenarios")
+    turn = agent.respond("s1", "thoda time chahiye")
     assert turn.reply.citations == ("policy-1",)
     assert turn.route == "small"
+    # stub.yaml routes with rules: the agent under test gets the router and guard, as served
+    assert isinstance(agent.manager.responder, RoutedResponder)
+    assert agent.manager.responder.guard is not None
+
+
+@pytest.mark.parametrize(("kind", "routed"), [("always_small", False), ("small_guarded", True)])
+def test_build_agent_wires_routing_like_the_pipeline(
+    repo_root: Path, kind: str, routed: bool
+) -> None:
+    data = load_pipeline_config(repo_root / "configs" / "stub.yaml").model_dump()
+    data["llm"]["large"] = None
+    data["routing"]["kind"] = kind
+    agent = build_agent(PipelineConfig.model_validate(data), repo_root / "scenarios")
+    assert isinstance(agent.manager.responder, RoutedResponder) is routed

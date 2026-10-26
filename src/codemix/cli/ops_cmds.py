@@ -80,16 +80,19 @@ def shadow_cmd(
     from codemix.ops.shadow import DialogueAgent, run_shadow, to_markdown
     from codemix.ops.shadow_quality import summarize, summary_markdown
     from codemix.services.dialogue.manager import DialogueManager
+    from codemix.services.dialogue.retrieval_query import DEFAULT_K
     from codemix.services.pipeline.traffic_log import TrafficLog
+    from codemix.services.routing.wiring import routed_responder
     from codemix.synth.gates.policy import PolicyGate
 
     cfg = load_pipeline_config(candidate)
     settings = get_settings()
     scenario = load_scenario(cfg.scenario, settings.scenarios_dir)
-    k = getattr(cfg.retriever, "k", 4)
-    manager = DialogueManager(
-        scenario, build_llm(cfg.llm.small), build_retriever(cfg.retriever), k=k
-    )
+    k = getattr(cfg.retriever, "k", DEFAULT_K)
+    small, retriever = build_llm(cfg.llm.small), build_retriever(cfg.retriever)
+    large = build_llm(cfg.llm.large) if cfg.llm.large else None
+    responder = routed_responder(cfg.routing, small, large, retriever, scenario, k=k)
+    manager = DialogueManager(scenario, small, retriever, k=k, responder=responder)
     report = run_shadow(TrafficLog(traffic).read(), DialogueAgent(manager), candidate_name=cfg.name)
     # The full report quotes caller turns, so it goes to the gitignored raw/ folder; the
     # side-by-side summary holds aggregates only and sits beside the other results.

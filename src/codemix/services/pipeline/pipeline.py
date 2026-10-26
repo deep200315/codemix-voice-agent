@@ -2,7 +2,8 @@
 
 Task 13 adds a `lid` span (sticky per-call language router; it sets the session language
 the LLM replies in and TTS speaks) and, unless `routing.kind` is `always_small`, a routed
-`Responder` that records `route` and `guard` spans alongside `rag` and `llm`.
+`Responder` that records `route` and `guard` spans alongside `rag` and `llm`
+(`small_guarded` gets one with the small model in both slots).
 """
 
 from collections.abc import Sequence

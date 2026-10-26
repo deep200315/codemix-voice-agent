@@ -170,6 +170,22 @@ def test_guard_violation_regenerates_once_on_large(
     assert decision is not None and decision.regenerated and decision.route is Route.LARGE
 
 
+def test_small_guarded_keeps_the_guard_and_retries_on_small(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
+) -> None:
+    small = make_status_llm(
+        (WAIVER, True), ("Ji, main 14 din ka extension check kar sakti hoon.", True)
+    )
+    responder = _responder(small, small, retriever, scenario, kind="small_guarded")
+    reply, stages = _stages(responder, _turn("thoda time chahiye"))
+
+    assert reply.text.startswith("Ji, main 14 din") and len(small.calls) == 2
+    assert stages[-4:] == [StageName.LLM, StageName.GUARD, StageName.LLM, StageName.GUARD]
+    decision = responder.last_decision
+    assert decision is not None and decision.regenerated and decision.route is Route.SMALL
+    assert decision.reason.endswith("regenerated on small")
+
+
 def test_second_guard_violation_goes_to_human(
     scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
 ) -> None:

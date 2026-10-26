@@ -13,7 +13,13 @@ from codemix.services.routing.turn_router import TurnRouter
 
 MakeFeatures = Callable[..., TurnFeatures]
 MakeModel = Callable[[float], Any]
-KINDS: tuple[RouterKind, ...] = ("always_small", "always_large", "rules", "learned")
+KINDS: tuple[RouterKind, ...] = (
+    "always_small",
+    "always_large",
+    "rules",
+    "learned",
+    "small_guarded",
+)
 
 
 def _router(
@@ -55,6 +61,7 @@ def test_three_angry_turns_go_to_human_for_every_kind(
 def test_baselines_ignore_difficulty(make_model: MakeModel, make_features: MakeFeatures) -> None:
     hard = make_features(dispute_flag=True)
     assert _router("always_small", make_model).route(hard).route is Route.SMALL
+    assert _router("small_guarded", make_model).route(hard).route is Route.SMALL
     always_large = _router("always_large", make_model, max_large_ratio=0.0)
     assert all(always_large.route(hard).route is Route.LARGE for _ in range(5))
 

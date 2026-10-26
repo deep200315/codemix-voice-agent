@@ -6,7 +6,9 @@ from pydantic import Field, model_validator
 from codemix.config.base import ConfigModel
 from codemix.domain.enums import Lang
 
-RouterKind = Literal["always_small", "always_large", "rules", "learned"]
+# small_guarded: the small model answers every turn, with the safety routes and the guard on
+# (no large model needed: retries and guard regenerations go back to the small model).
+RouterKind = Literal["always_small", "always_large", "rules", "learned", "small_guarded"]
 
 
 class LanguageRouterConfig(ConfigModel):
@@ -28,7 +30,7 @@ class RouterConfig(ConfigModel):
 
     @property
     def needs_large_model(self) -> bool:
-        return self.kind != "always_small"
+        return self.kind not in ("always_small", "small_guarded")
 
     @model_validator(mode="after")
     def _learned_needs_model(self) -> "RouterConfig":

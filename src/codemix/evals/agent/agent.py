@@ -1,7 +1,8 @@
 """The agent under test: one caller utterance in, one agent turn out (plan.md §7).
 
 `DialogueAgent` adapts the dialogue manager, so swapping its `Responder` (e.g. Task 13's turn
-router) is all it takes to evaluate a different agent.
+router) is all it takes to evaluate a different agent. `build_agent` wires the config's
+routing the way the pipeline does, so a routed config is evaluated with its router and guard.
 """
 
 import time
@@ -23,6 +24,7 @@ from codemix.services.dialogue.manager import DialogueManager, DialogueStep
 from codemix.services.dialogue.responder import Responder
 from codemix.services.dialogue.retrieval_query import DEFAULT_K
 from codemix.services.pipeline.tracer import Tracer
+from codemix.services.routing.wiring import routed_responder
 
 
 class AgentTurn(DomainModel):
@@ -86,12 +88,15 @@ def build_agent(
     *,
     responder: Responder | None = None,
 ) -> DialogueAgent:
-    """The config's small LLM + retriever behind a dialogue manager (text in, reply out)."""
-    manager = DialogueManager(
-        load_scenario(cfg.scenario, scenarios_dir),
-        build_llm(cfg.llm.small),
-        build_retriever(cfg.retriever),
-        k=getattr(cfg.retriever, "k", DEFAULT_K),
-        responder=responder,
-    )
-    return DialogueAgent(manager)
+    """The config's dialogue stack behind a dialogue manager (text in, reply out).
+
+    That is the small LLM + retriever, plus the turn router and guard (and the large LLM) when
+    `cfg.routing` asks for them; `responder` overrides the wiring.
+    """
+    scenario = load_scenario(cfg.scenario, scenarios_dir)
+    small, retriever = build_llm(cfg.llm.small), build_retriever(cfg.retriever)
+    k = getattr(cfg.retriever, "k", DEFAULT_K)
+    if responder is None:
+        large = build_llm(cfg.llm.large) if cfg.llm.large else None
+        responder = routed_responder(cfg.routing, small, large, retriever, scenario, k=k)
+    return DialogueAgent(DialogueManager(scenario, small, retriever, k=k, responder=responder))
