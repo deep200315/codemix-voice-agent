@@ -1,9 +1,14 @@
-"""Render TTS clips + a JSONL manifest for the MOS / emotion-agreement study (plan.md §4)."""
+"""Render TTS clips + a JSONL manifest for the MOS / emotion-agreement study (plan.md §4).
+
+Clips are loudness-matched by default (`audio/loudness.py`), so raters compare voices rather
+than volume across systems.
+"""
 
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from codemix.audio.io import write_wav
+from codemix.audio.loudness import match_loudness
 from codemix.config.loader import load_yaml
 from codemix.domain.tts_eval import TtsLine, TtsLineBank, TtsSampleRow
 from codemix.interfaces.tts import TTS
@@ -23,6 +28,7 @@ def render_samples(
     *,
     system: str = "",
     on_progress: Callable[[int, TtsLine], None] | None = None,
+    loudness_match: bool = True,
 ) -> Path:
     """Synthesize every line to `out_dir/wavs/<id>.wav`; returns the manifest path."""
     out_dir = Path(out_dir)
@@ -31,6 +37,8 @@ def render_samples(
     with manifest.open("w", encoding="utf-8") as f:
         for n, line in enumerate(lines, start=1):
             audio = tts.speak(line.text, line.emotion, line.lang)
+            if loudness_match:
+                audio = match_loudness(audio, tts.sample_rate)
             rel = Path("wavs") / f"{line.id}.wav"
             write_wav(out_dir / rel, audio, tts.sample_rate)
             row = TtsSampleRow(
