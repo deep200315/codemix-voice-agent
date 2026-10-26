@@ -50,7 +50,10 @@ def test_train_then_merge(setup: dict[str, Path]) -> None:
 
 def test_smoke_run_overrides_steps_and_folder(setup: dict[str, Path]) -> None:
     out = setup["tmp"] / "smoke"
-    result = _train(setup, "--max-steps", "1", "--output-dir", str(out))
+    missing = setup["tmp"] / "no_test_manifest.jsonl"  # not the repo's data/: it may exist
+    result = _train(
+        setup, "--max-steps", "1", "--output-dir", str(out), "--test-manifest", str(missing)
+    )
     assert result.exit_code == 0, result.output
     assert "leakage NOT checked" in result.output
     assert "completed at step 1/1" in result.output

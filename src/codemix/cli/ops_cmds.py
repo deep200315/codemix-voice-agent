@@ -76,10 +76,12 @@ def shadow_cmd(
 ) -> None:
     """Replay logged turns through a candidate's dialogue stack (never TTS) and compare."""
     from codemix.components.factory import build_llm, build_retriever
-    from codemix.evals.report import write_result
+    from codemix.evals.report import write_markdown, write_result
     from codemix.ops.shadow import DialogueAgent, run_shadow, to_markdown
+    from codemix.ops.shadow_quality import summarize, summary_markdown
     from codemix.services.dialogue.manager import DialogueManager
     from codemix.services.pipeline.traffic_log import TrafficLog
+    from codemix.synth.gates.policy import PolicyGate
 
     cfg = load_pipeline_config(candidate)
     settings = get_settings()
@@ -89,7 +91,13 @@ def shadow_cmd(
         scenario, build_llm(cfg.llm.small), build_retriever(cfg.retriever), k=k
     )
     report = run_shadow(TrafficLog(traffic).read(), DialogueAgent(manager), candidate_name=cfg.name)
-    # Both files quote caller turns, so they go to the gitignored raw/ folder.
-    out = write_result(report, name or f"shadow_{cfg.name}", settings.results_dir, raw=True)
-    out.with_suffix(".md").write_text(md := to_markdown(report), encoding="utf-8")
+    # The full report quotes caller turns, so it goes to the gitignored raw/ folder; the
+    # side-by-side summary holds aggregates only and sits beside the other results.
+    run_name = name or f"shadow_{cfg.name}"
+    out = write_result(report, run_name, settings.results_dir, raw=True)
+    out.with_suffix(".md").write_text(to_markdown(report), encoding="utf-8")
+    summary = summarize(report, PolicyGate(scenario).violation)
+    write_result(summary, run_name, settings.results_dir)
+    write_markdown(md := summary_markdown(summary), run_name, settings.results_dir)
     typer.echo(md)
+    typer.echo(f"-> {out} (per-turn report)", err=True)

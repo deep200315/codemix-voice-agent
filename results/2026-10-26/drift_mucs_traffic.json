@@ -1,0 +1,97 @@
+{
+  "created_at": "2026-10-26T10:02:46.460745Z",
+  "reference": "data/drift/reference_synth_train.json",
+  "window": "data/traffic/mucs_local_mlx.jsonl",
+  "n_turns": 314,
+  "stats": [
+    {
+      "feature": "indic_share",
+      "statistic": "psi",
+      "value": 4.67111882138546,
+      "p_value": null,
+      "n_reference": 2150,
+      "n_window": 314
+    },
+    {
+      "feature": "utterance_length",
+      "statistic": "psi",
+      "value": 1.7563378010312676,
+      "p_value": null,
+      "n_reference": 2150,
+      "n_window": 314
+    },
+    {
+      "feature": "lang",
+      "statistic": "psi",
+      "value": 4.588156438745701,
+      "p_value": null,
+      "n_reference": 2150,
+      "n_window": 314
+    },
+    {
+      "feature": "intent",
+      "statistic": "psi",
+      "value": 0.6103885573022587,
+      "p_value": null,
+      "n_reference": 2150,
+      "n_window": 314
+    },
+    {
+      "feature": "embedding",
+      "statistic": "mmd",
+      "value": 0.0821697380709252,
+      "p_value": 0.001996007984031936,
+      "n_reference": 256,
+      "n_window": 256
+    }
+  ],
+  "alerts": [
+    {
+      "feature": "indic_share",
+      "statistic": "psi",
+      "level": "alert",
+      "value": 4.67111882138546,
+      "threshold": 0.2,
+      "p_value": null,
+      "message": "indic_share: PSI 4.671 > 0.2"
+    },
+    {
+      "feature": "utterance_length",
+      "statistic": "psi",
+      "level": "alert",
+      "value": 1.7563378010312676,
+      "threshold": 0.2,
+      "p_value": null,
+      "message": "utterance_length: PSI 1.756 > 0.2"
+    },
+    {
+      "feature": "lang",
+      "statistic": "psi",
+      "level": "alert",
+      "value": 4.588156438745701,
+      "threshold": 0.2,
+      "p_value": null,
+      "message": "lang: PSI 4.588 > 0.2"
+    },
+    {
+      "feature": "intent",
+      "statistic": "psi",
+      "level": "alert",
+      "value": 0.6103885573022587,
+      "threshold": 0.2,
+      "p_value": null,
+      "message": "intent: PSI 0.610 > 0.2"
+    },
+    {
+      "feature": "embedding",
+      "statistic": "mmd",
+      "level": "alert",
+      "value": 0.0821697380709252,
+      "threshold": 0.01,
+      "p_value": 0.001996007984031936,
+      "message": "embedding: MMD² 0.0822, p 0.0020 < 0.01"
+    }
+  ],
+  "skipped": {},
+  "alerting": true
+}

@@ -529,9 +529,9 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
   - A schema-invalid small-model reply cascades to `LARGE` exactly once
   - `off_policy` check flags "aapka loan waive ho gaya" as `off_policy_promise`
 - [x] Implement the rules router; add `RouteDecision` to the trace span
-- [ ] Offline labelling: run small and large models on the eval turns, judge both, write `router_labels.jsonl`
-- [ ] Train the learned router; `evals/stage/routing.py` plots the quality-vs-cost Pareto for always-small / always-large / rules / learned
-- [ ] Commit the plot + table to `results/`
+- [x] Offline labelling: run small and large models on the eval turns, judge both, write `router_labels.jsonl` (379 held-out turns, fine-tuned 3B vs off-the-shelf Qwen2.5-7B, 4 blind Claude judges with A/B order randomized: small 2.66 vs large 2.16)
+- [x] Train the learned router; `evals/stage/routing.py` plots the quality-vs-cost Pareto for always-small / always-large / rules / learned (always-small 2.77 at cost 0.20 is on the frontier; learned 2.68 at 27% large; rules 2.59; always-large 2.20)
+- [x] Commit the plot + table to `results/` (`results/2026-10-26/routing_router_labels.{md,svg}`)
 
 ### Task 14: Agent eval harness: simulator, suites, red team (Review Focus #7)
 **Files:** `evals/agent/{suite_loader,simulator,runner_text,runner_audio,judge,calibrate}.py`, `evals/agent/scorers/*.py`, `evals/report.py`, `evals/suites/*.yaml`, `tests/evals/agent/`
@@ -552,7 +552,7 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 **Files:** `ops/registry.py`, `ops/promotion.py`, `cli/promote_cmds.py`, `.github/workflows/ci.yml`, `.github/workflows/nightly.yml`, `Makefile` (`promote`)
 **Produces:** `register(adapter_path, metrics) -> ModelVersion`, `promote(candidate, baseline, tolerances: Tolerances) -> PromotionDecision`
 - [x] Failing tests: `promote` rejects a candidate whose red-team pass rate dropped by 1 case even if everything else improved; it accepts one within tolerance
-- [ ] CI: `ruff` + unit tests + stub smoke + golden suite (text mode, quantized small model on CPU) compared against the `main` baseline artifact (workflows written and tested locally; never run on GitHub: repo not pushed)
+- [ ] CI: `ruff` + unit tests + stub smoke + golden suite (text mode, quantized small model on CPU) compared against the `main` baseline artifact (pushed to a private GitHub repo; CI green. The golden gate runs when the repo variables `CODEMIX_SIMULATOR_URL` / `CODEMIX_SIMULATOR_MODEL` point at an OpenAI-compatible simulator, and skips with a notice otherwise)
 - [x] Nightly workflow (manual dispatch) documents how to trigger the full eval on Kaggle → commit
 
 ### Task 17: Drift detection + feedback loop (Review Focus #8)

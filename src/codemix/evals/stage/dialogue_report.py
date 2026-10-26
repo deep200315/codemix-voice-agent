@@ -9,7 +9,7 @@ from codemix.domain.dialogue_eval import (
     LabelMetrics,
 )
 from codemix.domain.enums import Emotion
-from codemix.evals.metrics.dialogue import ENGLISH_REPLY_MAX, MIXED_CALLER_MIN
+from codemix.synth.gates.language_mix import ENGLISH_REPLY_MAX, MIXED_CALLER_MIN
 
 _HEADER = (
     "| slice | rows | schema ok | emotion acc | action acc | lang match | EN to mixed "

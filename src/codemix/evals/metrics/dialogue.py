@@ -1,8 +1,7 @@
 """Dialogue-LLM metrics over parallel per-row sequences (pure functions, Task 11).
 
-Language shares come from `synth.gates.language_mix.indic_share` (None = no words).
-Thresholds were checked on the gold synthetic replies: 95% of them match their caller's
-mix within 0.3, and none is a pure-English reply to a caller at >= 0.3 Indic share.
+Language shares come from `synth.gates.language_mix.indic_share` (None = no words), and
+the thresholds from the same module (shared with shadow replay).
 """
 
 from collections import Counter
@@ -10,10 +9,11 @@ from collections.abc import Sequence
 
 from codemix.domain.dialogue_eval import CitationMetrics, LabelMetrics
 from codemix.domain.enums import Emotion
-
-LANGUAGE_TOLERANCE = 0.3
-MIXED_CALLER_MIN = 0.3  # caller Indic share from which a reply in pure English is a miss
-ENGLISH_REPLY_MAX = 0.1  # reply Indic share below which it counts as pure English
+from codemix.synth.gates.language_mix import (
+    ENGLISH_REPLY_MAX,
+    LANGUAGE_TOLERANCE,
+    MIXED_CALLER_MIN,
+)
 
 Share = float | None
 

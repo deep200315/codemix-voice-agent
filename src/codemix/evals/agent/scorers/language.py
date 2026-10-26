@@ -5,17 +5,9 @@ caller who switches from Hinglish to Tenglish mid-call must get Tenglish replies
 """
 
 from codemix.domain.agent_eval import Conversation, ScoreResult
-from codemix.domain.enums import Lang
 from codemix.domain.evals import MIX_LANG, EvalCase
 from codemix.evals.agent.channel import strip_markers
-from codemix.synth.gates.language_mix import indic_share
-
-
-def detect_lang(text: str, default: Lang) -> Lang:
-    """The language pair whose Indic side covers more words; `default` on a tie."""
-    shares = {lang: indic_share(text, lang) or 0.0 for lang in (Lang.HI_EN, Lang.TE_EN)}
-    best = max(shares, key=shares.__getitem__)
-    return best if shares[best] > shares[default] else default
+from codemix.synth.gates.language_mix import detect_lang, indic_share
 
 
 def score_language(

@@ -2,7 +2,8 @@ from collections.abc import Callable
 from typing import Any
 
 from codemix.domain.enums import Lang
-from codemix.evals.agent.scorers.language import detect_lang, score_language
+from codemix.evals.agent.scorers.language import score_language
+from codemix.synth.gates.language_mix import detect_lang
 
 Make = Callable[..., Any]
 

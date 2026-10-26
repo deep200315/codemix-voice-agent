@@ -1,0 +1,14 @@
+# local_mlx_routed, but the large route calls an OpenAI-compatible server instead of loading
+# the 7B in-process. For agent evals on one Mac, point it at the mlx_lm.server that also plays
+# the simulated caller, so only one 7B is in memory:
+#   python -m mlx_lm server --model models/qwen2.5-7b-instruct-4bit --port 8085
+name: local_mlx_routed_shared
+scenario: collections
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: mlx-community/whisper-small-mlx, language: hi}
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, adapter: models/llm_lora_mlx/collections, max_new_tokens: 200, temperature: 0.3}
+  large: {kind: remote, model: models/qwen2.5-7b-instruct-4bit, base_url: "http://127.0.0.1:8085/v1", max_new_tokens: 200, temperature: 0.3, timeout_s: 120}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
+tts: {kind: stub}
+routing: {kind: rules, asr_confidence_tau: 0.5, max_large_ratio: 0.3}

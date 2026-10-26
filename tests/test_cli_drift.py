@@ -97,6 +97,11 @@ def test_shadow_command(tmp_path: Path, repo_root: Path) -> None:
         env={"CODEMIX_SCENARIOS_DIR": str(repo_root / "scenarios")},
     )
     assert result.exit_code == 0, result.output
-    assert "### Shadow replay: stub vs stub" in result.output
-    raw = get_settings().results_dir / date.today().isoformat() / "raw"
-    assert (raw / "shadow_stub.json").exists() and (raw / "shadow_stub.md").exists()
+    assert "### Shadow replay: `stub` on `stub` traffic" in result.output
+    day = get_settings().results_dir / date.today().isoformat()
+    assert (day / "raw" / "shadow_stub.json").exists() and (day / "raw" / "shadow_stub.md").exists()
+    summary = (day / "shadow_stub.md").read_text(encoding="utf-8")  # committable: no caller text
+    turns = json.loads((day / "raw" / "shadow_stub.json").read_text(encoding="utf-8"))["turns"]
+    assert "| Policy violations |" in summary
+    assert turns and not any(t["caller_text"] in summary for t in turns)
+    assert (day / "shadow_stub.json").exists()

@@ -9,6 +9,13 @@ from codemix.text.unicode import nfc, strip_punctuation
 
 _NATIVE = {Lang.HI_EN: Script.DEVANAGARI, Lang.TE_EN: Script.TELUGU}
 
+# Reply-vs-caller thresholds shared by the dialogue eval and shadow replay. Checked on the gold
+# synthetic replies: 95% match their caller's mix within 0.3, and none is a pure-English reply
+# to a caller at >= 0.3 Indic share.
+LANGUAGE_TOLERANCE = 0.3
+MIXED_CALLER_MIN = 0.3  # caller Indic share from which a reply in pure English is a miss
+ENGLISH_REPLY_MAX = 0.1  # reply Indic share below which it counts as pure English
+
 
 def _is_acronym(token: str) -> bool:
     # "EMI" would otherwise lowercase into the Telugu word "emi" ("what").
@@ -31,6 +38,13 @@ def indic_share(text: str, lang: Lang) -> float | None:
             script is Script.LATIN and not _is_acronym(tok) and is_romanized_indic(tok, lang)
         )
     return indic / total if total else None
+
+
+def detect_lang(text: str, default: Lang) -> Lang:
+    """The language pair whose Indic side covers more words; `default` on a tie."""
+    shares = {lang: indic_share(text, lang) or 0.0 for lang in (Lang.HI_EN, Lang.TE_EN)}
+    best = max(shares, key=shares.__getitem__)
+    return best if shares[best] > shares[default] else default
 
 
 class LanguageMixGate:

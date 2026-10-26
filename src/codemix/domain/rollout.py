@@ -38,6 +38,33 @@ class ShadowReport(DomainModel):
         return {k: sum(s.get(k, 0.0) for s in scored) / len(scored) for k in keys}
 
 
+class ShadowQuality(DomainModel):
+    """Label-free reply quality of one side of a shadow replay, over the same turns."""
+
+    n: int = Field(ge=0, description="turns compared (the candidate answered)")
+    language_match: float = Field(ge=0.0, le=1.0, description="reply Indic share within 0.3")
+    english_to_mixed: float = Field(ge=0.0, le=1.0, description="pure English to a mixed caller")
+    n_mixed: int = Field(ge=0, description="code-mixed caller turns")
+    policy_violations: float = Field(ge=0.0, le=1.0)
+    escalations: float = Field(ge=0.0, le=1.0, description="share of escalate_human replies")
+    cites_kb: float = Field(ge=0.0, le=1.0, description="share of replies citing a KB chunk")
+    mean_words: float = Field(ge=0.0)
+
+
+class ShadowSummary(DomainModel):
+    """The committable part of a shadow replay: aggregates only, no caller text."""
+
+    candidate: str
+    baseline: str
+    created_at: datetime
+    turns: int = Field(ge=0)
+    skipped: int = Field(ge=0)
+    errors: int = Field(ge=0)
+    agreement: dict[str, float]
+    logged: ShadowQuality
+    shadow: ShadowQuality
+
+
 class CanaryRollback(DomainModel):
     ts: datetime
     reason: str
