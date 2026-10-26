@@ -184,6 +184,13 @@ codemix serve --config configs/local_best.yaml     # voice WebSocket: the best m
 codemix demo                                 # Gradio: mic in, baseline/improved toggle
 ```
 
+Indic Parler-TTS (gated: accept its terms on Hugging Face, then `hf auth login`) pins `transformers==4.46.1`, which the rest of the stack has outgrown, so it gets its own environment:
+
+```bash
+python3.11 -m venv .venv-tts && .venv-tts/bin/pip install -e ".[tts]"
+.venv-tts/bin/codemix render-tts --config configs/improved.yaml   # emotion-styled Parler clips
+```
+
 `codemix --help` lists all commands (data prep, training, every eval, drift, shadow, registry and promotion).
 
 ## Code layout
@@ -204,8 +211,7 @@ Layers depend downward only, which `lint-imports` enforces in CI. Tests mirror t
 
 ## Still needs a human
 
-- **Indic Parler-TTS:** accept the model terms at huggingface.co/ai4bharat/indic-parler-tts, then run `hf auth login`. Until then the macOS voices (`configs/local_mlx_say.yaml`) are the TTS.
-- **MOS study:** run `codemix render-tts` then `codemix mos` with 5 or more raters.
+- **MOS study:** the clips are rendered and loudness-matched (50 lines × 3 systems: Parler baseline, Parler with emotion styles, macOS voices). Run `codemix mos --manifest data/tts_samples/{baseline,improved,local_mlx_say}/manifest.jsonl` with 5 or more raters, then `codemix mos-report`.
 - **Judge calibration:** hand-label 50 conversations from `codemix eval-agent --export-labels`, then pass them back with `--judge-labels` (the gate is κ ≥ 0.6).
 - **Demo video:** the 90-second demo.
 - **Hub upload:** push the adapters to the Hugging Face Hub.
