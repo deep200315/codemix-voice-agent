@@ -69,11 +69,11 @@ jobs:
           python -c 'import json, sys; s = json.load(open(sys.argv[1])); assert s["kept"] > 0, s' \
             "$RUNNER_TEMP/synth/gate_stats.json"
 
-  # Placeholder until Task 14 lands `codemix eval-agent`: until then the guard step skips the
-  # job cleanly. Assumed interface (adjust here when Task 14 lands):
-  #   codemix eval-agent SUITE --config CONFIG --mode text --out REPORT.json  (a SuiteReport)
-  # Pushes to main store the score as the `agent-golden-main` artifact; PRs compare against
-  # the newest one with `codemix promote`, whose default tolerance for
+  # The golden suite needs a caller-simulator LLM, which a GitHub runner doesn't have. Set the
+  # repo variables CODEMIX_SIMULATOR_URL (an OpenAI-compatible base URL, e.g. mlx_lm.server or
+  # exo on a reachable host) and CODEMIX_SIMULATOR_MODEL to turn the gate on; until then it
+  # skips with a notice. Pushes to main store the score as the `agent-golden-main` artifact;
+  # PRs compare against the newest one with `codemix promote`, whose default tolerance for
   # agent.<suite>.success_rate fails a drop of more than 2 pts.
   agent-golden:
     name: agent golden suite gate
@@ -83,9 +83,10 @@ jobs:
       actions: read  # download main's stored score
     env:
       SUITE: evals/suites/collections_golden.yaml
-      # Plan: a small quantized model on CPU. The stub keeps the gate's plumbing exercised
-      # until a CPU model config exists.
       AGENT_CONFIG: configs/stub.yaml
+      SIMULATOR_URL: ${{ vars.CODEMIX_SIMULATOR_URL }}
+      SIMULATOR_MODEL: ${{ vars.CODEMIX_SIMULATOR_MODEL }}
+      CODEMIX_RESULTS_DIR: ${{ github.workspace }}/ci-results
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -94,20 +95,21 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e '.[dev]'
-      - name: Is the agent eval harness here yet? (Task 14)
+      - name: Is a caller simulator configured?
         id: harness
         run: |
-          if codemix eval-agent --help > /dev/null 2>&1 && [ -f "$SUITE" ]; then
+          if [ -n "$SIMULATOR_URL" ] && [ -n "$SIMULATOR_MODEL" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::codemix eval-agent or $SUITE not found (Task 14): golden gate skipped"
+            echo "::notice::CODEMIX_SIMULATOR_URL / CODEMIX_SIMULATOR_MODEL not set: golden gate skipped"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Golden suite, text mode
         if: steps.harness.outputs.ready == 'true'
-        run: >
-          codemix eval-agent "$SUITE" --config "$AGENT_CONFIG" --mode text
-          --out "$RUNNER_TEMP/agent-golden.json"
+        run: |
+          codemix eval-agent --suite "$SUITE" --config "$AGENT_CONFIG" --mode text \
+            --simulator-model "$SIMULATOR_MODEL" --llm-base-url "$SIMULATOR_URL" --name agent-golden
+          cp "$CODEMIX_RESULTS_DIR"/*/agent-golden.json "$RUNNER_TEMP/agent-golden.json"
       - name: Store main's score
         if: steps.harness.outputs.ready == 'true' && github.event_name == 'push'
         uses: actions/upload-artifact@v4

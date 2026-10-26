@@ -90,21 +90,26 @@ jobs:
               codemix eval-asr data/manifests/mucs_hi-en_test.jsonl --config "$cfg"
           done
           CODEMIX_RESULTS_DIR=results/nightly/candidate codemix eval-rag collections --embedder bge_m3
-      - name: Agent suites (golden, red team, audio subset); skipped until Task 14
+      - name: Agent suites (golden, red team, audio subset)
+        env:
+          SIMULATOR_URL: ${{ vars.CODEMIX_SIMULATOR_URL }}
+          SIMULATOR_MODEL: ${{ vars.CODEMIX_SIMULATOR_MODEL }}
         run: |
-          if ! codemix eval-agent --help > /dev/null 2>&1; then
-            echo "::notice::codemix eval-agent not found (Task 14): agent suites skipped"
+          if [ -z "$SIMULATOR_URL" ] || [ -z "$SIMULATOR_MODEL" ]; then
+            echo "::notice::CODEMIX_SIMULATOR_URL / CODEMIX_SIMULATOR_MODEL not set: agent suites skipped"
             exit 0
           fi
+          sim=(--simulator-model "$SIMULATOR_MODEL" --llm-base-url "$SIMULATOR_URL")
           for side in candidate baseline; do
             cfg=$CANDIDATE_CONFIG; [ "$side" = baseline ] && cfg=$BASELINE_CONFIG
-            for suite in collections_golden collections_redteam; do
-              codemix eval-agent "evals/suites/$suite.yaml" --config "$cfg" --mode text \
-                --out "results/nightly/$side/agent/$suite.json"
+            for suite in collections_golden redteam; do
+              CODEMIX_RESULTS_DIR="results/nightly/$side/agent" codemix eval-agent \
+                --suite "evals/suites/$suite.yaml" --config "$cfg" --mode text "${sim[@]}" --name "$suite"
             done
-            # Same suite name as text mode, so it lives outside the folders the gate reads.
-            codemix eval-agent evals/suites/collections_golden.yaml --config "$cfg" \
-              --mode audio --limit 10 --out "results/nightly/${side}_audio/collections_golden.json"
+            # Audio mode lives outside the folders the gate reads (same suite name as text mode).
+            CODEMIX_RESULTS_DIR="results/nightly/${side}_audio" codemix eval-agent \
+              --suite evals/suites/collections_golden.yaml --config "$cfg" --mode audio --limit 10 \
+              "${sim[@]}" --name collections_golden
           done
       - uses: actions/upload-artifact@v4
         with:
