@@ -128,3 +128,27 @@ def test_a_failing_mirror_falls_back_to_the_others(tmp_path: Path) -> None:
         sleep=lambda s: None,
     )
     assert dest.read_bytes() == PAYLOAD
+
+
+def test_incomplete_read_is_retried(tmp_path: Path) -> None:
+    import http.client
+
+    failed: list[int] = []
+
+    def fetch(url: str, start: int, end: int) -> bytes:
+        if not failed:
+            failed.append(start)
+            raise http.client.IncompleteRead(b"partial", 100)  # not an OSError
+        return PAYLOAD[start : end + 1]
+
+    dest = tmp_path / "f.bin"
+    parallel_download(
+        "http://a/f",
+        dest,
+        size=len(PAYLOAD),
+        connections=2,
+        chunk_size=10_000,
+        fetch=fetch,
+        sleep=lambda s: None,
+    )
+    assert dest.read_bytes() == PAYLOAD

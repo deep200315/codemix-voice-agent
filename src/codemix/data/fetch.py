@@ -6,6 +6,7 @@ are written in place into a pre-sized file; finished chunk offsets go to `<dest>
 so a crash or a power cut resumes where it stopped.
 """
 
+import http.client
 import json
 import threading
 import time
@@ -81,7 +82,7 @@ def parallel_download(
                 if len(data) != want:
                     raise OSError(f"short chunk at {chunk.start}: {len(data)} of {want} bytes")
                 break
-            except OSError:
+            except (OSError, http.client.HTTPException):  # IncompleteRead is not an OSError
                 if attempt == retries - 1:
                     raise
                 sleep(min(30.0, 2.0**attempt))
