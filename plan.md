@@ -502,9 +502,9 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 
 ### Task 10: ASR LoRA fine-tune
 **Files:** `training/common.py`, `training/asr_lora.py`, `notebooks/train_asr.ipynb`
-- [ ] LoRA (r=32, target q/v proj) on Whisper-small, MUCS train, ≤ 6 GPU hours; hyper-parameters in an `AsrTrainConfig` model
-- [ ] `make eval` → baseline vs improved WER table, broken down by slice
-- [ ] Commit the adapter to the HF Hub (not git) and the results table to `results/`
+- [x] LoRA (r=32, target q/v proj) on Whisper-small, MUCS train, ≤ 6 GPU hours; hyper-parameters in an `AsrTrainConfig` model (2,000 steps on the Mac mini's MPS in 5.8 h; validation WER 46.8% → 33.8%)
+- [x] `make eval` → baseline vs improved WER table, broken down by slice (MUCS test: off-the-shelf 136.2%, + loop guard 85.1%, same decoder without / with the LoRA 86.3% → 45.3%; code-mixed 86.2% → 41.3%)
+- [ ] Commit the adapter to the HF Hub (not git) and the results table to `results/` (results committed: `results/2026-10-26/asr_*`; the Hub upload needs the owner's HF account)
 
 ### Task 11: LLM QLoRA fine-tune
 **Files:** `training/llm_qlora.py`, `notebooks/train_llm.ipynb`, `evals/metrics/dialogue.py`, `evals/stage/dialogue.py`
