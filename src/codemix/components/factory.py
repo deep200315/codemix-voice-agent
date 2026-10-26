@@ -34,6 +34,9 @@ _REGISTRY: dict[tuple[Stage, str], _Entry] = {
     ("asr", "mlx_whisper"): _Entry(
         "codemix.components.asr.mlx_whisper:MlxWhisperASR", "Task 3", "asr-mlx"
     ),
+    ("asr", "hf_whisper"): _Entry(
+        "codemix.components.asr.hf_whisper:HfWhisperASR", "Task 10", "asr"
+    ),
     ("llm", "stub"): _Entry("codemix.components.stubs.llm:StubLLM", "Task 1"),
     ("llm", "qwen"): _Entry("codemix.components.llm.qwen:QwenLLM", "Task 5", "llm"),
     ("llm", "remote"): _Entry("codemix.components.llm.remote:RemoteLLM", "Task 5"),

@@ -28,6 +28,14 @@ def load_audio(
     return np.ascontiguousarray(mono, dtype=np.float32)
 
 
+def audio_duration_s(path: str | Path) -> float:
+    """Length of an audio file from its header, without decoding it."""
+    import soundfile as sf
+
+    info = sf.info(str(path))
+    return float(info.frames) / float(info.samplerate)
+
+
 def write_wav(path: str | Path, audio: np.ndarray, sr: int) -> Path:
     """Write mono float audio as 16-bit PCM WAV, creating parent folders."""
     import soundfile as sf

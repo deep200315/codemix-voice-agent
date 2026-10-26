@@ -196,3 +196,32 @@ def router_pairs(n: int = 40) -> list[RouterPair]:
 @pytest.fixture
 def make_pairs() -> Callable[..., list[RouterPair]]:
     return router_pairs
+
+
+@pytest.fixture
+def tiny_train_cfg(tiny_whisper: Path, tmp_path: Path) -> Any:
+    """`make(**overrides)`: an AsrTrainConfig for the tiny Whisper, on CPU, in tmp_path."""
+    from codemix.training.asr_config import AsrTrainConfig
+
+    def make(**kw: Any) -> AsrTrainConfig:
+        fields: dict[str, Any] = {
+            "base_model": str(tiny_whisper),
+            "lora_r": 4,
+            "lora_alpha": 8.0,
+            "batch_size": 2,
+            "grad_accum": 2,
+            "max_steps": 4,
+            "warmup_steps": 1,
+            "learning_rate": 1e-2,
+            "device": "cpu",
+            "num_workers": 0,
+            "valid_fraction": 0.25,
+            "valid_max_rows": 2,
+            "log_every": 1,
+            "eval_every": 100,
+            "save_every": 2,
+            "output_dir": tmp_path / "run",
+        }
+        return AsrTrainConfig(**(fields | kw))
+
+    return make

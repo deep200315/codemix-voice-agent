@@ -30,3 +30,10 @@ def test_write_wav_round_trips_and_creates_folders(tmp_path: Path) -> None:
     back, sr = sf.read(path, dtype="float32")
     assert sr == 24_000 and back.shape == audio.shape
     assert np.allclose(back, audio, atol=1e-4)
+
+
+def test_audio_duration_reads_the_header(tmp_path: Path) -> None:
+    from codemix.audio.io import audio_duration_s, write_wav
+
+    path = write_wav(tmp_path / "a.wav", np.zeros(24_000, dtype=np.float32), 16_000)
+    assert audio_duration_s(path) == 1.5

@@ -1,0 +1,13 @@
+# The baseline ASR (configs/baseline.yaml: MLX Whisper-small, language pinned to hi) plus the
+# loop guard (components/asr/loop_guard.py), and nothing else: "improved decoding" measured
+# without training against results/2026-10-10/asr_baseline_mucs_hi-en_test.md.
+#   codemix eval-asr data/manifests/mucs_hi-en_test.jsonl --config configs/asr_mlx_loop_guard.yaml
+name: asr_mlx_loop_guard
+scenario: collections
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: mlx-community/whisper-small-mlx, language: hi, loop_guard: true}
+llm:
+  small: {kind: stub}
+retriever: {kind: none}
+tts: {kind: stub}
+routing: {kind: always_small}

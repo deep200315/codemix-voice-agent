@@ -51,3 +51,22 @@ def test_registered_checkpoint_replaces_the_base_model(
     WhisperASR(WhisperASRConfig(adapter=ref))
     WhisperASR(WhisperASRConfig(model="tiny"))
     assert loaded == [path, "tiny"]
+
+
+def test_loop_guard_applies_to_faster_whisper(monkeypatch: pytest.MonkeyPatch) -> None:
+    from codemix.components.asr.whisper import WhisperASR
+    from codemix.config.stages import WhisperASRConfig
+
+    seg = types.SimpleNamespace(text=" कल " + "pay " * 30, avg_logprob=-0.2, start=0.0, end=2.0)
+
+    class FakeModel:
+        def __init__(self, model: str, **kw: Any) -> None: ...
+
+        def transcribe(self, audio: np.ndarray, **kw: Any) -> tuple[Any, Any]:
+            return iter([seg]), types.SimpleNamespace(language="hi")
+
+    mod = types.ModuleType("faster_whisper")
+    mod.WhisperModel = FakeModel  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "faster_whisper", mod)
+    asr = WhisperASR(WhisperASRConfig(loop_guard=True))
+    assert asr.transcribe(np.zeros(32_000, dtype=np.float32), 16_000).text == "कल pay"

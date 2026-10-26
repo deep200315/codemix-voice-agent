@@ -36,7 +36,10 @@ data-mucs:
 	cd data/raw/mucs && curl -fL -C - --retry 5 -o Hindi-English_test.tar.gz \
 		https://www.openslr.org/resources/104/Hindi-English_test.tar.gz && tar -xzf Hindi-English_test.tar.gz
 	$(BIN)/codemix prep-mucs data/raw/mucs/test
-train-asr: ; @echo "not implemented yet (Task 10)"; exit 1
+ASR_TRAIN ?= data/manifests/mucs_hi-en_train.jsonl
+train-asr:
+	$(BIN)/codemix train-asr --config configs/train/asr_lora_whisper_small.yaml --train $(ASR_TRAIN) \
+		$(if $(MAX_STEPS),--max-steps $(MAX_STEPS) --output-dir models/asr_smoke) $(if $(RESUME),--resume)
 train-llm: ; @echo "not implemented yet (Task 11)"; exit 1
 eval:      ; @echo "full eval not implemented yet (Tasks 6, 9, 11, 14); use eval-asr"; exit 1
 

@@ -27,6 +27,7 @@ from codemix.cli import (
     routing_cmds,
     sft_cmds,
     synth_cmds,
+    train_asr_cmds,
     train_llm_cmds,
     tts_cmds,
 )
@@ -67,6 +68,8 @@ COMMANDS: tuple[tuple[str, Callable[..., Any]], ...] = (
     ("registry-list", registry.registry_list_cmd),
     ("prep-sft", sft_cmds.prep_sft),
     ("train-llm", train_llm_cmds.train_llm),
+    ("train-asr", train_asr_cmds.train_asr),
+    ("merge-asr", train_asr_cmds.merge_asr),
     ("eval-dialogue", llm_cmds.eval_dialogue),
     ("eval-agent", agent_eval_cmds.eval_agent),
 )

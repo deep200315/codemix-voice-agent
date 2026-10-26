@@ -1,0 +1,16 @@
+# Off-the-shelf Whisper-small through transformers (the hf_whisper backend, Task 10) with
+# length-bounded decoding and the loop guard. The same decoder as asr_hf_whisper_lora.yaml
+# minus the adapter, so the pair isolates what the LoRA fine-tune changes.
+#   codemix eval-asr data/manifests/mucs_hi-en_test.jsonl --config configs/asr_hf_whisper_base.yaml
+# Only the ASR stage is built by eval-asr; the other stages are stubs.
+name: asr_hf_whisper_base
+scenario: collections
+vad: {kind: stub}
+# At most 12 tokens/s of audio + 16 new tokens: Hinglish takes 3-4 Whisper tokens per word.
+# no_repeat_ngram_size stays off: real Hindi repeats 5-11 token n-grams ("के बारे में").
+asr: {kind: hf_whisper, model: openai/whisper-small, language: hi, tokens_per_s: 12.0, loop_guard: true}
+llm:
+  small: {kind: stub}
+retriever: {kind: none}
+tts: {kind: stub}
+routing: {kind: always_small}
