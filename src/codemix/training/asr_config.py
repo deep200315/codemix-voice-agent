@@ -32,16 +32,16 @@ class AsrTrainConfig(ConfigModel):
     warmup_steps: int = Field(default=100, ge=0, description="Then linear decay to 0")
     weight_decay: float = Field(default=0.0, ge=0.0)
     max_grad_norm: float | None = Field(default=1.0, gt=0.0)
-    batch_size: int = Field(default=4, ge=1)
-    grad_accum: int = Field(default=4, ge=1)
-    max_steps: int | None = Field(default=3000, ge=1, description="Optimizer steps; wins")
+    batch_size: int = Field(default=2, ge=1, description="4 swapped on a 24 GB Mac mini")
+    grad_accum: int = Field(default=8, ge=1)
+    max_steps: int | None = Field(default=2000, ge=1, description="Optimizer steps; wins")
     epochs: float | None = Field(default=None, gt=0.0)
 
     device: Literal["auto", "mps", "cuda", "cpu"] = "auto"
     precision: Literal["auto", "fp32", "fp16"] = Field(
         default="auto", description="auto = fp16 autocast on CUDA, fp32 elsewhere (MPS)"
     )
-    gradient_checkpointing: bool = False
+    gradient_checkpointing: bool = True
     num_workers: int = Field(default=2, ge=0, description="DataLoader feature workers")
 
     max_audio_s: float = Field(default=30.0, gt=0.0, le=30.0)

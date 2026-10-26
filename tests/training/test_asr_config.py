@@ -22,7 +22,7 @@ def test_train_config_length_and_resume_rules() -> None:
     by_epochs = AsrTrainConfig(max_steps=None, epochs=1.5, batch_size=4, grad_accum=4)
     assert by_epochs.total_steps(1000) == 94  # ceil(1.5 * 250 / 4)
     with pytest.raises(ValueError, match="batch_size"):
-        AsrTrainConfig().batches_per_epoch(3)
+        AsrTrainConfig().batches_per_epoch(1)  # fewer rows than one batch (default 2)
     base = AsrTrainConfig()
     assert base.resume_diff(base.model_copy(update={"eval_every": 5, "device": "cpu"})) == {}
     assert base.resume_diff(base.model_copy(update={"lora_r": 8})) == {"lora_r": (8, 32)}

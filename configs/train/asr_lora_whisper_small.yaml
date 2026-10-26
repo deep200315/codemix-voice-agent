@@ -35,13 +35,13 @@ learning_rate: 1.0e-4
 warmup_steps: 100        # then linear decay to 0 at max_steps
 weight_decay: 0.0
 max_grad_norm: 1.0
-batch_size: 4            # clips per forward pass: ~2 GB of fp32 activations each (est.)
-grad_accum: 4            # 16 clips per optimizer step
-max_steps: 3000
+batch_size: 2            # measured on the 24 GB Mac mini: batch 4 swapped (5 GB, 8 -> 31 s/step)
+grad_accum: 8            # 16 clips per optimizer step
+max_steps: 2000          # measured 10 s/step -> ~5.6 h, inside max_wall_hours, so the LR decays to 0
 
 device: auto             # mps on the Mac mini
 precision: auto          # fp32 on MPS, fp16 autocast on CUDA
-gradient_checkpointing: false
+gradient_checkpointing: true   # with batch 2: 70% memory free, no swap
 num_workers: 2           # log-mel features computed in parallel with the GPU
 
 max_audio_s: 30.0        # Whisper's window; MUCS segments are 2-15 s
