@@ -1,0 +1,124 @@
+"""Romanized Hinglish / Tenglish words -> Devanagari / Telugu script, for Indic TTS voices.
+
+Only words in the romanized lexicon (`codemix.text.romanized`) are converted, so English words,
+names and acronyms stay in Latin: the code-mixed form Indic voices and Parler prompts expect.
+Casual spellings are read as ITRANS after a few rules plus a short exception list.
+Unlike `transliterate.py` (scoring only) the output is meant to be heard, not compared.
+Known gaps: casual romanization drops retroflex vs dental (t/ṭ, d/ḍ), Telugu short vs long
+e/o, and most medial vowel length ("bataiye" -> बतैये, not बताइए).
+"""
+
+import re
+from collections.abc import Callable
+
+from indic_transliteration import sanscript
+
+from codemix.domain.enums import Lang
+from codemix.text.romanized import is_romanized_indic
+
+# Leading punctuation, one ASCII word, trailing punctuation: "Ji," -> ("", "Ji", ",").
+_TOKEN = re.compile(r"^([^\w]*)([A-Za-z]+)([^\w]*)$")
+_WHITESPACE = re.compile(r"(\s+)")
+
+_HINDI_EXCEPTIONS = {
+    "nahi": "नहीं",
+    "nahin": "नहीं",
+    "mein": "में",
+    "hum": "हम",
+    "humein": "हमें",
+    "theek": "ठीक",
+    "thik": "ठीक",
+    "kyun": "क्यों",
+    "kyunki": "क्योंकि",
+    "kuch": "कुछ",
+    "accha": "अच्छा",
+    "acha": "अच्छा",
+    "thoda": "थोड़ा",
+    "thodi": "थोड़ी",
+    "pehle": "पहले",
+    "yeh": "यह",
+    "woh": "वो",
+    "toh": "तो",
+    "bhai": "भाई",
+    "chahiye": "चाहिए",
+    "yahan": "यहाँ",
+    "kahan": "कहाँ",
+}
+
+_TELUGU_EXCEPTIONS = {
+    "garu": "గారు",
+    "chala": "చాలా",
+    "chaala": "చాలా",
+    "ga": "గా",
+    "kuda": "కూడా",
+    "kooda": "కూడా",
+    "ela": "ఎలా",
+    "eppudu": "ఎప్పుడు",
+    "ippudu": "ఇప్పుడు",
+    "appudu": "అప్పుడు",
+    "oka": "ఒక",
+    "okka": "ఒక్క",
+    "koncham": "కొంచెం",
+    "konchem": "కొంచెం",
+    "telusu": "తెలుసు",
+    "cheppandi": "చెప్పండి",
+    "kattali": "కట్టాలి",
+}
+
+# Hindi: a final n after a long vowel is a nasal ("hain" -> हैं), final a/i are long.
+_HI_NASAL = re.compile(r"(aa|ii|ee|oo|uu|ai|e|o)n$")
+_HI_LONG_A = re.compile(r"(?<!a)a$")
+_HI_LONG_I = re.compile(r"(?<![ai])i$")
+# Telugu: "th"/"dh" are the plain dentals; the "-andi" ending ("cheyandi") is retroflex;
+# a nasal before a stop or a final m is an anusvara.
+_TE_ANDI = re.compile(r"andi$")
+_TE_ANUSVARA = re.compile(r"[nm](?=[kgcjtdpb])|m$")
+
+
+def _hindi_itrans(word: str) -> str:
+    return _HI_LONG_I.sub("ii", _HI_LONG_A.sub("aa", _HI_NASAL.sub(r"\1M", word)))
+
+
+def _telugu_itrans(word: str) -> str:
+    plain = _TE_ANDI.sub("aMDi", word.replace("th", "t").replace("dh", "d"))
+    return _TE_ANUSVARA.sub("M", plain)
+
+
+_RULES: dict[Lang, tuple[dict[str, str], Callable[[str], str], str]] = {
+    Lang.HI_EN: (_HINDI_EXCEPTIONS, _hindi_itrans, sanscript.DEVANAGARI),
+    Lang.TE_EN: (_TELUGU_EXCEPTIONS, _telugu_itrans, sanscript.TELUGU),
+}
+_VIRAMAS = "्్"
+
+
+def word_to_native(word: str, lang: Lang) -> str:
+    """One romanized Hindi (hi-en) or Telugu (te-en) word in its native script."""
+    exceptions, to_itrans, script = _RULES[lang]
+    key = word.lower()
+    if key in exceptions:
+        return exceptions[key]
+    native: str = sanscript.transliterate(to_itrans(key), sanscript.ITRANS, script)
+    return native.rstrip(_VIRAMAS)  # spelled without a final virama; the schwa is not spoken
+
+
+def _indic_word(token: str, lang: Lang) -> re.Match[str] | None:
+    match = _TOKEN.match(token)
+    return match if match and is_romanized_indic(match.group(2), lang) else None
+
+
+def romanized_tokens(text: str, lang: Lang) -> list[str]:
+    """The words `to_native_script` converts, without their punctuation."""
+    return [m.group(2) for tok in text.split() if (m := _indic_word(tok, lang))]
+
+
+def _convert(token: str, lang: Lang) -> str:
+    match = _indic_word(token, lang)
+    if match is None:
+        return token
+    lead, word, trail = match.groups()
+    return f"{lead}{word_to_native(word, lang)}{trail}"
+
+
+def to_native_script(text: str, lang: Lang) -> str:
+    """Write the romanized Indic words of `text` in native script; keep everything else."""
+    return "".join(_convert(part, lang) for part in _WHITESPACE.split(text))

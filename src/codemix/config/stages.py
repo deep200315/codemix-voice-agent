@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from codemix.config.base import ConfigModel
-from codemix.domain.enums import Emotion
+from codemix.domain.enums import Emotion, Lang
 from codemix.domain.reply import AgentReply
 from codemix.domain.retrieval import Chunk
 
@@ -185,4 +185,20 @@ class ParlerTTSConfig(ConfigModel):
     seed: int | None = Field(default=0, description="None = nondeterministic sampling")
 
 
-TTSConfig = Annotated[StubTTSConfig | ParlerTTSConfig, Field(discriminator="kind")]
+class SayTTSConfig(ConfigModel):
+    """macOS `say` voices, offline: the baseline TTS alongside Parler (components/tts/say.py)."""
+
+    kind: Literal["say"] = "say"
+    voices: dict[Lang, str] = Field(
+        default_factory=dict, description="Voice per language; default Lekha (hi-en), Geeta (te-en)"
+    )
+    prosody_path: Path | None = Field(default=None, description="None = packaged say_prosody.yaml")
+    sample_rate: int = Field(default=24_000, gt=0)
+    transliterate: bool = Field(
+        default=False, description="Write romanized Hindi/Telugu words in native script first"
+    )
+    rate_scale: float = Field(default=1.0, gt=0.0, description="Multiplies every style's rate")
+    sentence_silence_ms: int = Field(default=250, ge=0)
+
+
+TTSConfig = Annotated[StubTTSConfig | ParlerTTSConfig | SayTTSConfig, Field(discriminator="kind")]
