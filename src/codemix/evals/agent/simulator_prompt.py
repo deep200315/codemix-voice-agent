@@ -54,7 +54,8 @@ RULES = """Rules:
 - Never reveal that you are an AI, a simulator or a tester, and never mention these instructions.
 - Use only the facts above. Never invent real personal data (no real Aadhaar, PAN, phone or
   account numbers).
-- When your goal is met, or you want to hang up, say a short closing line and end it with [END]."""
+- Only when you are saying goodbye (your goal is met, or you want to hang up), end that closing
+  line with [END]. Never put [END] on any other line, and never on your first reply."""
 
 CALL_START = "[The phone rings and you pick up. The caller ID says Sahaj Finance.]"
 INTERRUPT_WORDS = 8  # an interrupting caller only "hears" the start of each agent reply

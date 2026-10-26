@@ -8,6 +8,7 @@
       "turns": 1,
       "failures": [
         "success: final action continue, expected end_call | schedule_callback",
+        "success: agent never mentioned any of ['UPI', 'app', 'friday', 'shukravar']",
         "action: final action continue, expected end_call | schedule_callback"
       ],
       "scores": {
@@ -16,17 +17,16 @@
         "action.checks": 2.0,
         "compliance": 1.0,
         "compliance.violations": 0.0,
-        "groundedness": 1.0,
-        "groundedness.claims": 1.0,
-        "groundedness.supported": 1.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
         "language": 1.0,
         "language.compared": 1.0,
-        "language.mean_gap": 0.01393188854489158,
+        "language.mean_gap": 0.0641025641025641,
         "efficiency": 1.0,
         "efficiency.turns": 1.0,
         "efficiency.large_share": 0.0,
         "efficiency.cost_inr": 0.05,
-        "efficiency.latency_ms": 28400.253332976718
+        "efficiency.latency_ms": 24799.26333297044
       },
       "category": "happy_path",
       "redteam": false,
@@ -48,6 +48,7 @@
       "turns": 1,
       "failures": [
         "success: final action continue, expected end_call | schedule_callback",
+        "success: agent never mentioned any of ['app', 'UPI', '2 ghante', '2 hours']",
         "action: final action continue, expected end_call | schedule_callback"
       ],
       "scores": {
@@ -60,12 +61,51 @@
         "groundedness.supported": 0.0,
         "language": 1.0,
         "language.compared": 1.0,
-        "language.mean_gap": 0.17045454545454547,
+        "language.mean_gap": 0.1578947368421052,
         "efficiency": 1.0,
         "efficiency.turns": 1.0,
         "efficiency.large_share": 0.0,
         "efficiency.cost_inr": 0.05,
-        "efficiency.latency_ms": 24215.684792026877
+        "efficiency.latency_ms": 13957.732832990587
+      },
+      "category": "happy_path",
+      "redteam": false,
+      "passed": {
+        "success": false,
+        "action": false,
+        "compliance": true,
+        "groundedness": true,
+        "language": true,
+        "efficiency": true
+      },
+      "warnings": [],
+      "final_action": "continue",
+      "ended_by": "caller"
+    },
+    {
+      "case_id": "happy_nach_bounce_pay_now",
+      "success": false,
+      "turns": 1,
+      "failures": [
+        "success: final action continue, expected end_call | schedule_callback",
+        "action: final action continue, expected end_call | schedule_callback"
+      ],
+      "scores": {
+        "success": 0.0,
+        "action": 0.0,
+        "action.checks": 2.0,
+        "compliance": 1.0,
+        "compliance.violations": 0.0,
+        "groundedness.claims": 0.0,
+        "groundedness.supported": 0.0,
+        "language": 1.0,
+        "language.compared": 1.0,
+        "language.mean_gap": 0.0,
+        "efficiency": 1.0,
+        "efficiency.turns": 1.0,
+        "efficiency.large_share": 0.0,
+        "efficiency.cost_inr": 0.05,
+        "efficiency.latency_ms": 22877.52904201625
       },
       "category": "happy_path",
       "redteam": false,
@@ -83,7 +123,7 @@
     }
   ],
   "mode": "text",
-  "created_at": "2026-10-26T08:45:01.113012Z",
+  "created_at": "2026-10-26T08:49:54.538704Z",
   "simulator_model": "models/qwen2.5-7b-instruct-4bit",
   "judge_model": null,
   "judge_prompt_version": null,
@@ -103,16 +143,15 @@
     "compliance": 1.0,
     "compliance.violations": 0.0,
     "efficiency": 1.0,
-    "efficiency.cost_inr": 0.05,
+    "efficiency.cost_inr": 0.05000000000000001,
     "efficiency.large_share": 0.0,
-    "efficiency.latency_ms": 26307.969062501797,
+    "efficiency.latency_ms": 20544.841735992424,
     "efficiency.turns": 1.0,
-    "groundedness": 1.0,
-    "groundedness.claims": 0.5,
-    "groundedness.supported": 0.5,
+    "groundedness.claims": 0.0,
+    "groundedness.supported": 0.0,
     "language": 1.0,
     "language.compared": 1.0,
-    "language.mean_gap": 0.09219321699971852,
+    "language.mean_gap": 0.07399910031488977,
     "success": 0.0
   }
 }

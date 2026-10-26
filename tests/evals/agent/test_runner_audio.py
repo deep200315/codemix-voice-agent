@@ -93,10 +93,10 @@ def test_audio_run_keeps_asr_confidence(make_case: Make) -> None:
 def test_run_suite_in_audio_mode(write_suite: Callable[[str], Path], fake_agent: Any) -> None:
     path = write_suite(
         "- id: a\n  persona: {mix: hinglish, mood: calm}\n  goal: g\n"
-        "  script: ['kal pay karunga [END]']\n"
+        "  script: ['haan ji bolo', 'kal pay karunga [END]']\n"
     )
     channel = AudioChannel(ToneTTS(), RecordingASR("kal pay karunga"))
     report = run_suite(path, fake_agent(), caller_factory(None), mode="audio", channel=channel)
-    assert report.mode == "audio" and report.results[0].turns == 1
+    assert report.mode == "audio" and report.results[0].turns == 2
     with pytest.raises(ValueError, match="mode='text' but the channel is 'audio'"):
         run_suite(path, fake_agent(), caller_factory(None), channel=channel)

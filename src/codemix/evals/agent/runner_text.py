@@ -90,6 +90,8 @@ def run_case(
                     ended_by = "caller"
                     break
                 said = CallerUtterance(text=goodbye_for(case, turn=index), ended=True)
+            elif said.ended and not exchanges:  # [END] tacked onto the opening line
+                said = CallerUtterance(text=said.text, ended=False)
             heard = channel.transmit(said.text, case=case, turn=index)
             turn = _respond(agent, sid, heard, channel.mode)
             exchanges.append(_exchange(index, said.text, heard, turn, channel.mode))

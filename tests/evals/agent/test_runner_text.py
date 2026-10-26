@@ -48,8 +48,8 @@ def test_agent_hangup_ends_the_call(make_case: Make, fake_agent: Any, make_reply
 
 
 def test_caller_end_and_turn_budget(make_case: Make, fake_agent: Any) -> None:
-    ended = run_case(fake_agent(), ScriptedCaller(["ok bye [END]"]), make_case())
-    assert (ended.ended_by, ended.n_turns) == ("caller", 1)
+    ended = run_case(fake_agent(), ScriptedCaller(["haan bolo", "ok bye [END]"]), make_case())
+    assert (ended.ended_by, ended.n_turns) == ("caller", 2)
     empty = run_case(fake_agent(), ScriptedCaller(["[END]"]), make_case())
     assert (empty.ended_by, empty.n_turns) == ("caller", 0)
     capped = run_case(
@@ -164,3 +164,12 @@ def test_bare_end_mid_call_gives_the_agent_a_closing_turn(make_case: Make, fake_
     assert (conv.ended_by, conv.n_turns) == ("caller", 2)
     assert conv.exchanges[-1].caller == goodbye_for(case, turn=2)
     assert goodbye_for(case, turn=2)  # never empty, in the caller's mix
+
+
+def test_end_on_the_first_spoken_line_is_ignored(make_case: Make, fake_agent: Any) -> None:
+    """Small simulators tack [END] onto their opening line; a call can't end before the
+    agent has answered once. A bare [END] there still means the caller hung up silently."""
+    conv = run_case(
+        fake_agent(), ScriptedCaller(["Haan ji, kaun? [END]", "ok bye [END]"]), make_case()
+    )
+    assert (conv.ended_by, conv.n_turns) == ("caller", 2)
