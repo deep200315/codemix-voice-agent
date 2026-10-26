@@ -156,6 +156,14 @@ class MlxLLMConfig(ConfigModel):
     max_new_tokens: int = Field(default=96, ge=1)
     temperature: float = Field(default=0.3, ge=0.0)
     scenario: str = _SCENARIO_FIELD
+    prefix_cache: bool = Field(
+        default=False,
+        description=(
+            "Reuse the prefilled KV of the static system prefix (~3% faster). Off keeps the "
+            "single-pass prefill the published eval numbers used: MLX picks 4-bit kernels by "
+            "pass size, so the two-chunk prefill changes some greedy outputs"
+        ),
+    )
 
 
 LLMConfig = Annotated[

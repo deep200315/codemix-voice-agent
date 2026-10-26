@@ -14,6 +14,7 @@ from codemix.cli import (
     agent_eval_cmds,
     apps_cmds,
     asr_cmds,
+    bench_cmds,
     config_cmds,
     drift_cmds,
     fetch_cmds,
@@ -71,6 +72,7 @@ COMMANDS: tuple[tuple[str, Callable[..., Any]], ...] = (
     ("train-asr", train_asr_cmds.train_asr),
     ("merge-asr", train_asr_cmds.merge_asr),
     ("eval-dialogue", llm_cmds.eval_dialogue),
+    ("bench-llm", bench_cmds.bench_llm),
     ("eval-agent", agent_eval_cmds.eval_agent),
 )
 

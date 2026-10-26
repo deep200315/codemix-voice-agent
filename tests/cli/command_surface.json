@@ -6585,6 +6585,291 @@
       ]
     },
     {
+      "name": "bench-llm",
+      "help": "Time the MLX dialogue LLM with prefix KV-cache reuse off vs on (and one-pass prefill).",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/local_mlx.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "rows",
+          "kind": "option",
+          "opts": [
+            "--rows"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "data/synth/test.jsonl"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Synth rows to build prompts from",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "adapter",
+          "kind": "option",
+          "opts": [
+            "--adapter"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Local LoRA adapter dir; overrides llm.small.adapter",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "limit",
+          "kind": "option",
+          "opts": [
+            "--limit"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": 30,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Prompts to time (the first N rows)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "k",
+          "kind": "option",
+          "opts": [
+            "--k"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Chunks per turn; default the config's retriever k",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "max_tokens",
+          "kind": "option",
+          "opts": [
+            "--max-tokens"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntRange",
+            "name": "int range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 1,
+            "min_open": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Default: the config's llm.small.max_new_tokens",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "temperature",
+          "kind": "option",
+          "opts": [
+            "--temperature"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "FloatRange",
+            "name": "float range",
+            "clamp": false,
+            "max": null,
+            "max_open": false,
+            "min": 0.0,
+            "min_open": false
+          },
+          "required": false,
+          "default": 0.0,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "0 = greedy: both modes must agree",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "name",
+          "kind": "option",
+          "opts": [
+            "--name"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Result name; default bench_llm_<config>",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
       "name": "eval-agent",
       "help": "Multi-turn agent eval with simulated callers (golden + red-team suites).",
       "short_help": null,

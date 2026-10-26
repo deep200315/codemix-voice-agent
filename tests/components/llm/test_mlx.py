@@ -24,35 +24,45 @@ def test_injected_generate_fn(
     assert fake_chat.calls[0][1:] == (96, 0.3)
 
 
+@pytest.mark.parametrize("prefix_cache", [True, False])
 def test_mlx_lm_backend_with_fake_module(
-    prompt: ScenarioPrompt, history: list[Turn], monkeypatch: pytest.MonkeyPatch
+    prompt: ScenarioPrompt,
+    history: list[Turn],
+    chunks: list[Chunk],
+    monkeypatch: pytest.MonkeyPatch,
+    fake_mlx_lm: Any,
+    fake_model: Any,
+    fake_tokenizer: Any,
+    fake_cache_ops: Any,
+    prefix_cache: bool,
 ) -> None:
     calls: dict[str, Any] = {}
 
-    class Tok:
-        def apply_chat_template(self, msgs: list[dict[str, str]], **kw: Any) -> str:
-            calls["template"] = kw
-            return "PROMPT"
-
-    def load(model: str, adapter_path: str | None = None) -> tuple[object, Tok]:
+    def load(model: str, adapter_path: str | None = None) -> tuple[object, Any]:
         calls["load"] = (model, adapter_path)
-        return object(), Tok()
-
-    def generate(model: object, tok: Tok, **kw: Any) -> str:
-        calls["generate"] = kw
-        return 'Sure: {"text": "Ji", "emotion": "cheerful"}'
+        return fake_model, fake_tokenizer
 
     mod = types.ModuleType("mlx_lm")
     mod.load = load  # type: ignore[attr-defined]
-    mod.generate = generate  # type: ignore[attr-defined]
+    mod.stream_generate = fake_mlx_lm.stream_generate  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "mlx_lm", mod)
-    monkeypatch.setitem(sys.modules, "mlx_lm.sample_utils", None)  # old mlx-lm: no sampler
+    fake_mlx_lm.reply = 'Sure: {"text": "Ji", "emotion": "cheerful"}'
 
-    reply = MlxLLM(MlxLLMConfig(adapter="adapters/x"), prompt=prompt).reply(history, [])
-    assert reply.emotion is Emotion.CHEERFUL
+    llm = MlxLLM(MlxLLMConfig(adapter="adapters/x", prefix_cache=prefix_cache), prompt=prompt)
+    assert llm.reply(history, chunks).emotion is Emotion.CHEERFUL
+    assert llm.reply(history, chunks).emotion is Emotion.CHEERFUL
     assert calls["load"] == ("mlx-community/Qwen2.5-3B-Instruct-4bit", "adapters/x")
-    assert calls["template"] == {"add_generation_prompt": True, "tokenize": False}
-    assert calls["generate"]["prompt"] == "PROMPT" and calls["generate"]["temp"] == 0.3
+    # fake_cache_ops hides mlx_lm.sample_utils, as on old mlx-lm: `temp` instead of a sampler
+    assert all(c["temp"] == 0.3 and c["max_tokens"] == 96 for c in fake_mlx_lm.calls)
+    # On: the static prefix is prefilled once, then reused. Off: no anchor, so no separate
+    # prefix pass; mlx-lm's stream_generate prefills the whole prompt in one go.
+    assert len(fake_model.passes) == (1 if prefix_cache else 0)
+
+
+def test_prefix_cache_is_off_by_default() -> None:
+    # Off keeps the one-pass prefill behind the published eval numbers (see MlxLLMConfig).
+    assert MlxLLMConfig().prefix_cache is False
+    assert MlxLLMConfig.model_validate({"prefix_cache": True}).prefix_cache is True
 
 
 def test_registered_and_selectable_by_kind() -> None:
