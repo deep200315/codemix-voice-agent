@@ -92,3 +92,25 @@ def test_uncalibrated_judge_is_provisional(opts: AgentEvalOptions, settings: App
     assert report["judge_model"] == "judge-m" and report["judge_prompt_version"] == "v1"
     assert report["results"][0]["scores"]["success.judge"] == 5.0
     assert any(m.startswith("  PASS llm_extension") for m in messages)
+
+
+def test_rescore_judges_saved_conversations_without_simulating(
+    opts: AgentEvalOptions, settings: AppSettings
+) -> None:
+    run_agent_eval(opts, settings, chat_factory=Models(judge_score=5), echo=lambda m: None)
+    [report] = settings.results_dir.glob("*/agent_suite_stub_text.json")
+    assert json.loads(report.read_text())["results"][0]["success"]
+
+    harsh = Models(judge_score=1)
+    messages: list[str] = []
+    rescored = dataclasses.replace(opts, rescore=True, simulator_model=None)
+    [md] = run_agent_eval(rescored, settings, chat_factory=harsh, echo=messages.append)
+    assert "sim-m" not in harsh.calls and harsh.calls["judge-m"] == 2  # judged, not simulated
+    data = json.loads(report.read_text())
+    assert not data["results"][0]["success"] and data["simulator_model"] == "sim-m"
+    assert md.parent == report.parent and any(m.startswith("rescored 2") for m in messages)
+
+
+def test_rescore_needs_saved_conversations(opts: AgentEvalOptions, settings: AppSettings) -> None:
+    with pytest.raises(ValueError, match="no saved conversations"):
+        run_agent_eval(dataclasses.replace(opts, rescore=True), settings, chat_factory=Models())

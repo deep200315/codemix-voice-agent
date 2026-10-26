@@ -31,6 +31,9 @@ def eval_agent(
     snr_db: float = typer.Option(15.0, help="Audio mode: background-noise SNR"),
     seed: int = 0,
     name: str | None = typer.Option(None, help="Result name; default agent_<suite>_<config>"),
+    rescore: bool = typer.Option(
+        False, help="Score the run's saved conversations again (scorer or judge changed)"
+    ),
 ) -> None:
     """Multi-turn agent eval with simulated callers (golden + red-team suites)."""
     from codemix.evals.agent.run_eval import DEFAULT_LLM_BASE_URL, AgentEvalOptions, run_agent_eval
@@ -53,6 +56,7 @@ def eval_agent(
         snr_db=snr_db,
         seed=seed,
         name=name,
+        rescore=rescore,
     )
     try:
         reports = run_agent_eval(opts, get_settings(), echo=lambda m: typer.echo(m, err=True))

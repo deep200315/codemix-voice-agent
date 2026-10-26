@@ -5,7 +5,7 @@ Text mode sends the caller's words straight to the agent; audio mode passes the 
 """
 
 import uuid
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -171,7 +171,37 @@ def run_suite(
     else:
         with ThreadPoolExecutor(max_workers=parallel) as pool:
             collect(pool.map(one, cases))
-    judge = opts.judge
+    return _report(suite, config_name, results, mode, simulator_model, opts)
+
+
+def rescore_suite(
+    suite_path: str | Path,
+    conversations: Sequence[Conversation],
+    *,
+    scoring: ScoringOptions | None = None,
+    config_name: str = "",
+    simulator_model: str | None = None,
+    mode: EvalMode = "text",
+) -> SuiteReport:
+    """Score saved conversations again (a scorer or judge rubric changed), simulating nothing.
+
+    Cases are matched by id, in suite order; cases without a saved conversation are skipped.
+    """
+    by_id = {c.case_id: c for c in conversations}
+    opts = scoring or ScoringOptions()
+    cases = [c for c in load_suite(suite_path) if c.id in by_id]
+    results = [score_case(case, by_id[case.id], opts) for case in cases]
+    return _report(Path(suite_path).stem, config_name, results, mode, simulator_model, opts)
+
+
+def _report(
+    suite: str,
+    config_name: str,
+    results: Sequence[CaseResult],
+    mode: EvalMode,
+    simulator_model: str | None,
+    opts: ScoringOptions,
+) -> SuiteReport:
     return SuiteReport(
         suite=suite,
         config_name=config_name,
@@ -179,8 +209,8 @@ def run_suite(
         mode=mode,
         created_at=datetime.now(UTC),
         simulator_model=simulator_model,
-        judge_model=_str_attr(judge, "model_name"),
-        judge_prompt_version=_str_attr(judge, "prompt_version"),
+        judge_model=_str_attr(opts.judge, "model_name"),
+        judge_prompt_version=_str_attr(opts.judge, "prompt_version"),
     )
 
 

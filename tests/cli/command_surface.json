@@ -7417,6 +7417,36 @@
           "show_choices": true,
           "show_envvar": true,
           "rich_help_panel": null
+        },
+        {
+          "name": "rescore",
+          "kind": "option",
+          "opts": [
+            "--rescore"
+          ],
+          "secondary_opts": [
+            "--no-rescore"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": false,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Score the run's saved conversations again (scorer or judge changed)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
         }
       ]
     }

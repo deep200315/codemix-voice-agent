@@ -2,12 +2,14 @@
 
 Simulator and judge models are served by any OpenAI-compatible endpoint (`llm_base_url`).
 If hand labels are given, the judge is calibrated first and the run refuses to publish when
-κ is below `AppSettings.judge.min_kappa` (plan.md §7.4).
+κ is below `AppSettings.judge.min_kappa` (plan.md §7.4). With `rescore`, nothing is simulated:
+the run's newest saved conversations are scored again and its report is rewritten in place.
 """
 
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 from codemix.components.factory import build_asr, build_tts
@@ -15,7 +17,7 @@ from codemix.components.llm.chat_llm import ChatFn
 from codemix.config.loader import load_pipeline_config, load_scenario
 from codemix.config.settings import AppSettings
 from codemix.domain.agent_eval import Conversation, ConversationLog
-from codemix.domain.evals import CaseResult, EvalMode
+from codemix.domain.evals import CaseResult, EvalMode, SuiteReport
 from codemix.evals.agent.agent import build_agent
 from codemix.evals.agent.calibrate import calibrate
 from codemix.evals.agent.chat import remote_chat_fn
@@ -23,7 +25,7 @@ from codemix.evals.agent.judge import LLMJudge
 from codemix.evals.agent.labelling import export_for_labelling
 from codemix.evals.agent.report import to_markdown
 from codemix.evals.agent.runner_audio import AudioChannel
-from codemix.evals.agent.runner_text import OnCase, run_suite
+from codemix.evals.agent.runner_text import OnCase, rescore_suite, run_suite
 from codemix.evals.agent.scoring import ScoringOptions
 from codemix.evals.agent.simulator import caller_factory
 from codemix.evals.agent.suite_loader import load_suite
@@ -54,6 +56,7 @@ class AgentEvalOptions:
     snr_db: float | None = 15.0
     seed: int = 0
     name: str | None = None
+    rescore: bool = False  # score the saved conversations again instead of simulating
 
 
 def _slug(text: str) -> str:
@@ -72,7 +75,7 @@ def run_agent_eval(
     scenario = load_scenario(cfg.scenario, settings.scenarios_dir)
     cases = [c for path in opts.suites for c in load_suite(path)[: opts.limit]]
     unscripted = sum(not c.script for c in cases)
-    if unscripted and opts.simulator_model is None:
+    if unscripted and opts.simulator_model is None and not opts.rescore:
         raise ValueError(f"{unscripted} cases need a caller simulator: pass --simulator-model")
 
     def chat(model: str) -> ChatFn:
@@ -99,16 +102,18 @@ def run_agent_eval(
         else:
             echo("judge is not calibrated (no --judge-labels): its numbers are provisional")
 
-    agent = build_agent(cfg, settings.scenarios_dir)
-    channel = None
-    if opts.mode == "audio":
-        tts, asr = build_tts(cfg.tts), build_asr(cfg.asr)
-        channel = AudioChannel(tts, asr, snr_db=opts.snr_db, seed=opts.seed)
     scoring = ScoringOptions(
         forbidden=scenario.forbidden_phrases,
         judge=judge,
         judge_compliance=opts.judge_compliance,
     )
+    if opts.rescore:
+        return _rescore(opts, settings, cfg.name, scoring, kappa, echo)
+    agent = build_agent(cfg, settings.scenarios_dir)
+    channel = None
+    if opts.mode == "audio":
+        tts, asr = build_tts(cfg.tts), build_asr(cfg.asr)
+        channel = AudioChannel(tts, asr, snr_db=opts.snr_db, seed=opts.seed)
     written: list[Path] = []
     conversations: list[Conversation] = []
     for path in opts.suites:
@@ -126,9 +131,7 @@ def run_agent_eval(
             limit=opts.limit,
             on_case=_collect(convs, echo),
         ).model_copy(update={"judge_kappa": kappa})
-        stem = f"agent_{report.suite}_{cfg.name}_{opts.mode}"
-        name = f"{opts.name}_{report.suite}" if opts.name and len(opts.suites) > 1 else opts.name
-        name = name or stem
+        name = _run_name(opts, report.suite, cfg.name)
         day = report.created_at.date() if report.created_at else None
         write_result(report, name, settings.results_dir, day=day)
         written.append(write_markdown(to_markdown(report), name, settings.results_dir, day=day))
@@ -138,6 +141,46 @@ def run_agent_eval(
     if opts.export_labels is not None:
         out = export_for_labelling(conversations, opts.export_labels, cases=cases)
         echo(f"{len(conversations)} conversations to label -> {out}")
+    return written
+
+
+def _run_name(opts: AgentEvalOptions, suite: str, config_name: str) -> str:
+    if opts.name:
+        return f"{opts.name}_{suite}" if len(opts.suites) > 1 else opts.name
+    return f"agent_{suite}_{config_name}_{opts.mode}"
+
+
+def _rescore(
+    opts: AgentEvalOptions,
+    settings: AppSettings,
+    config_name: str,
+    scoring: ScoringOptions,
+    kappa: float | None,
+    echo: Callable[[str], None],
+) -> list[Path]:
+    """Each suite's newest saved conversations, scored again; the report keeps its date."""
+    written: list[Path] = []
+    for path in opts.suites:
+        name = _run_name(opts, Path(path).stem, config_name)
+        saved = sorted(Path(settings.results_dir).glob(f"*/raw/{name}_conversations.json"))
+        if not saved:
+            raise ValueError(f"no saved conversations for {name!r} under {settings.results_dir}")
+        log = ConversationLog.model_validate_json(saved[-1].read_text(encoding="utf-8"))
+        day_dir = saved[-1].parent.parent
+        old = day_dir / f"{name}.json"
+        prior = SuiteReport.model_validate_json(old.read_text("utf-8")) if old.exists() else None
+        report = rescore_suite(
+            path,
+            log.conversations,
+            scoring=scoring,
+            config_name=config_name,
+            simulator_model=prior.simulator_model if prior else None,
+            mode=opts.mode,
+        ).model_copy(update={"judge_kappa": kappa})
+        day = date.fromisoformat(day_dir.name)
+        write_result(report, name, settings.results_dir, day=day)
+        written.append(write_markdown(to_markdown(report), name, settings.results_dir, day=day))
+        echo(f"rescored {len(report.results)} saved conversations -> {written[-1]}")
     return written
 
 
