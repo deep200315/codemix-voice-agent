@@ -46,7 +46,7 @@ def results_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def test_train_router_then_eval_routing(tmp_path: Path, results_dir: Path) -> None:
     labels = _labels(tmp_path / "router_labels.jsonl")
-    model = tmp_path / "router.pkl"
+    model = tmp_path / "router.json"
     runner = CliRunner()
 
     trained = runner.invoke(app, ["train-router", str(labels), "--out", str(model), "--delta", "1"])

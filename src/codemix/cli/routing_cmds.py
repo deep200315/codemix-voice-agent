@@ -10,7 +10,9 @@ from codemix.config.settings import get_settings
 
 def train_router_cmd(
     labels: Path,
-    out: Annotated[Path, typer.Option(help="Where to save the router")] = Path("models/router.pkl"),
+    out: Annotated[Path, typer.Option(help="Where to save the router")] = Path(
+        "models/router.json"
+    ),
     delta: float = typer.Option(0.0, help="LARGE label when it wins by more than this"),
     c: float = typer.Option(1.0, help="Inverse L2 regularization strength"),
     threshold: float = typer.Option(0.5, help="P(LARGE) at or above which to route LARGE"),

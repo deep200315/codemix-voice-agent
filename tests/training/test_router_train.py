@@ -52,7 +52,7 @@ def test_embeddings_must_agree_in_size(make_labels: MakeLabels) -> None:
 def test_train_from_file_saves_a_loadable_router(make_labels: MakeLabels, tmp_path: Path) -> None:
     labels = write_labels(make_labels(120), tmp_path / "router_labels.jsonl")
     assert len(read_labels(labels)) == 120
-    summary = train_router_file(labels, tmp_path / "models" / "router.pkl", delta=0.5)
+    summary = train_router_file(labels, tmp_path / "models" / "router.json", delta=0.5)
     assert summary.n_rows == 120 and 0 < summary.n_large < 120
     assert summary.train_accuracy > 0.9
     loaded = LearnedRouter.load(summary.model_path)

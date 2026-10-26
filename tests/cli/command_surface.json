@@ -2187,7 +2187,7 @@
           },
           "required": false,
           "default": {
-            "path": "models/router.pkl"
+            "path": "models/router.json"
           },
           "nargs": 1,
           "multiple": false,

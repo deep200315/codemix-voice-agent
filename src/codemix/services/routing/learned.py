@@ -3,10 +3,11 @@
 The model is anything sklearn-like with `predict_proba`, so tests inject a fake and
 `training/router_train.py` fits a scaled logistic regression. An optional turn embedding
 (e.g. BGE-M3) is appended to the scalar features when the model was trained with one.
-Saved routers are pickles: load only files you trained yourself.
+Saved routers are plain JSON (scaler + logistic-regression weights), never pickles, so
+loading a router file can't run code.
 """
 
-import pickle
+import json
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
@@ -29,7 +30,7 @@ SCALAR_FEATURES: tuple[str, ...] = (
     "angry_streak",
 )
 FEATURE_NAMES: tuple[str, ...] = (*SCALAR_FEATURES, *(f"intent={i.value}" for i in Intent))
-_FORMAT = 1
+_FORMAT = 2  # 1 was a pickle; refused on load
 
 
 class ProbaModel(Protocol):
@@ -53,6 +54,61 @@ def vectorize(features: TurnFeatures, embedding: Sequence[float] = ()) -> list[f
     ]
     one_hot = [float(f.intent == i.value) for i in Intent]
     return [*scalars, *one_hot, *(float(v) for v in embedding)]
+
+
+class LinearProbaModel:
+    """A standardized logistic regression, rebuilt from JSON numbers (no sklearn needed)."""
+
+    def __init__(
+        self,
+        mean: Sequence[float],
+        scale: Sequence[float],
+        coef: Sequence[float],
+        intercept: float,
+        classes: Sequence[int] = (0, 1),
+    ) -> None:
+        self.mean = np.asarray(mean, dtype=np.float64)
+        self.scale = np.asarray(scale, dtype=np.float64)
+        self.coef = np.asarray(coef, dtype=np.float64)
+        self.intercept = float(intercept)
+        self.classes_ = list(classes)
+
+    def predict_proba(self, x: Any) -> Any:
+        z = ((np.asarray(x, dtype=np.float64) - self.mean) / self.scale) @ self.coef
+        p1 = 1.0 / (1.0 + np.exp(-(z + self.intercept)))
+        return np.stack([1.0 - p1, p1], axis=1)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "mean": self.mean.tolist(),
+            "scale": self.scale.tolist(),
+            "coef": self.coef.tolist(),
+            "intercept": self.intercept,
+            "classes": self.classes_,
+        }
+
+
+def as_linear(model: Any) -> LinearProbaModel:
+    """A fitted make_pipeline(StandardScaler(), LogisticRegression()) as plain numbers."""
+    if isinstance(model, LinearProbaModel):
+        return model
+    steps = [step for _, step in getattr(model, "steps", [])]
+    if (
+        len(steps) != 2
+        or not all(hasattr(steps[0], a) for a in ("mean_", "scale_"))
+        or not all(hasattr(steps[1], a) for a in ("coef_", "intercept_", "classes_"))
+    ):
+        raise TypeError("only a fitted StandardScaler + LogisticRegression pipeline can be saved")
+    scaler, lr = steps
+    if np.asarray(lr.coef_).shape[0] != 1:
+        raise TypeError("only a binary LogisticRegression can be saved")
+    return LinearProbaModel(
+        scaler.mean_,
+        scaler.scale_,
+        np.asarray(lr.coef_)[0],
+        float(np.asarray(lr.intercept_)[0]),
+        [int(c) for c in lr.classes_],
+    )
 
 
 class LearnedRouter:
@@ -85,21 +141,25 @@ class LearnedRouter:
         path.parent.mkdir(parents=True, exist_ok=True)
         bundle = {
             "format": _FORMAT,
-            "model": self.model,
+            "model": as_linear(self.model).to_dict(),
             "threshold": self.threshold,
             "embed_dim": self.embed_dim,
-            "feature_names": FEATURE_NAMES,
+            "feature_names": list(FEATURE_NAMES),
         }
-        path.write_bytes(pickle.dumps(bundle))
+        path.write_text(json.dumps(bundle, indent=1), encoding="utf-8")
         return path
 
     @classmethod
     def load(cls, path: str | Path) -> "LearnedRouter":
-        bundle = pickle.loads(Path(path).read_bytes())  # trusted, self-trained files only
+        try:
+            bundle = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as e:
+            raise ValueError(f"{path}: not a codemix router bundle (JSON, format {_FORMAT})") from e
         if not isinstance(bundle, dict) or bundle.get("format") != _FORMAT:
-            raise ValueError(f"{path}: not a codemix router bundle")
+            raise ValueError(f"{path}: not a codemix router bundle (JSON, format {_FORMAT})")
+        m = bundle["model"]
         return cls(
-            bundle["model"],
+            LinearProbaModel(m["mean"], m["scale"], m["coef"], m["intercept"], m["classes"]),
             threshold=float(bundle["threshold"]),
             embed_dim=int(bundle["embed_dim"]),
             feature_names=tuple(bundle["feature_names"]),
