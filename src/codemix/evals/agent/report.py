@@ -39,6 +39,7 @@ def _judge_line(report: SuiteReport) -> str:
 def _aggregates(report: SuiteReport) -> list[str]:
     m, rates = report.mean_scores, report.pass_rates
     errored = sum(any(f.startswith("error:") for f in r.failures) for r in report.results)
+    resampled = sum(r.simulator_resamples for r in report.results)
     rows = [
         ("cases", str(len(report.results))),
         ("errored cases (no scores)", str(errored)),
@@ -50,6 +51,7 @@ def _aggregates(report: SuiteReport) -> list[str]:
         ("LARGE-route share (mean)", _pct(m.get("efficiency.large_share"))),
         ("cost per call, INR (mean)", _num(m.get("efficiency.cost_inr"))),
         ("agent latency per turn, ms (mean)", _num(m.get("efficiency.latency_ms"), ".0f")),
+        ("simulator lines resampled (role breaks)", str(resampled)),
     ]
     return ["| metric | value |", "|---|---:|", *(f"| {k} | {v} |" for k, v in rows)]
 

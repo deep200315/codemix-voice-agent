@@ -114,6 +114,7 @@ def run_case(
         exchanges=tuple(exchanges),
         ended_by=ended_by,
         error=error,
+        simulator_resamples=getattr(simulator, "role_breaks", 0),
     )
 
 

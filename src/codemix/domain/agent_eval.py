@@ -34,6 +34,7 @@ class Conversation(DomainModel):
     exchanges: tuple[Exchange, ...] = ()
     ended_by: EndReason = "max_turns"
     error: str | None = None
+    simulator_resamples: int = Field(default=0, ge=0)  # caller lines that broke the role play
 
     @computed_field  # type: ignore[prop-decorator]
     @property

@@ -119,6 +119,7 @@ class CaseResult(DomainModel):
     warnings: tuple[str, ...] = ()  # failures of non-gating scorers
     final_action: Action | None = None
     ended_by: str | None = None
+    simulator_resamples: int = Field(default=0, ge=0)  # caller lines that broke the role play
 
 
 class SuiteReport(DomainModel):

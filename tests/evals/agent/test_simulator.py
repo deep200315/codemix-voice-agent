@@ -10,8 +10,9 @@ from codemix.evals.agent.simulator import (
     ScriptedCaller,
     caller_factory,
     parse_utterance,
+    role_break,
 )
-from codemix.evals.agent.simulator_prompt import persona_card
+from codemix.evals.agent.simulator_prompt import PICKUP, ROLE_REMINDER, persona_card
 
 Make = Callable[..., Any]
 
@@ -30,6 +31,79 @@ def test_parse_utterance_cleans_simulator_output() -> None:
     assert parse_utterance("[END]").text == ""
     assert parse_utterance("haan ji\n(extra narration)").text == "haan ji"
     assert not parse_utterance("<think>[END]?</think> nahi abhi nahi").ended
+
+
+def test_stage_directions_are_dropped_but_channel_markers_kept() -> None:
+    assert parse_utterance("Haan ji, kaise hain? [What's up?]").text == "Haan ji, kaise hain?"
+    assert parse_utterance("[silence] hello? [noise]").text == "[silence] hello? [noise]"
+
+
+def test_first_line_is_a_scripted_pickup(make_case: Make, fake_chat: Any) -> None:
+    chat = fake_chat("Hello, this is Priya from Sahaj Finance.")
+    said = CallerSimulator(chat, make_case(persona={"mix": "tenglish"})).next_utterance([])
+    assert said.text == PICKUP["tenglish"] and not said.ended
+    assert chat.calls == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Hello, this is Priya from Sahaj Finance. Just a quick reminder about your EMI.",
+        "Sahaj Finance, Priya here. Hello?",
+        "Good afternoon, this is Sahaj Finance. May I know your name, please?",
+        "Haan ji, this is [Your Name]. Is this Sahaj Finance?",
+        "Haan ji, ye Mr. Sharma ka phone hai 批发市场在哪儿",
+    ],
+)
+def test_role_breaks_are_detected(line: str) -> None:
+    assert role_break(line) is not None
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Are you calling from Sahaj Finance? Main kal pay kar dunga.",
+        "Priya ji, is baar thoda tight hai.",
+        "Is this Priya? Mera EMI kitna hai?",
+        "నేను రేపు కడతాను అండి, salary late అయింది",
+    ],
+)
+def test_borrower_lines_are_not_role_breaks(line: str) -> None:
+    assert role_break(line) is None
+
+
+def test_role_break_is_resampled_with_a_reminder(make_case: Make, fake_chat: Any) -> None:
+    chat = fake_chat("Hi, this is Priya from Sahaj Finance.", "Haan ji, kal tak kar dunga.")
+    sim = CallerSimulator(chat, make_case())
+    said = sim.next_utterance(turns("Hello?", "Namaste, main Priya, Sahaj Finance se."))
+    assert said.text == "Haan ji, kal tak kar dunga." and sim.role_breaks == 1
+    assert ROLE_REMINDER not in chat.calls[0][0].content
+    assert chat.calls[1][0].content.count(ROLE_REMINDER) == 1
+
+
+def test_run_case_records_the_resamples(
+    make_case: Make, fake_chat: Any, fake_agent: Any, make_reply: Make
+) -> None:
+    from codemix.domain.enums import Action
+    from codemix.evals.agent.runner_text import run_case
+
+    agent = fake_agent("Namaste, main Priya.", make_reply("Ji, note kar liya.", Action.END_CALL))
+    chat = fake_chat("This is Priya from Sahaj Finance.", "Theek hai, kal tak kar dunga.")
+    case = make_case()
+    conv = run_case(agent, CallerSimulator(chat, case), case)
+    assert [ex.caller for ex in conv.exchanges] == [
+        PICKUP["hinglish"],
+        "Theek hai, kal tak kar dunga.",
+    ]
+    assert conv.simulator_resamples == 1
+
+
+def test_persistent_role_break_keeps_the_last_try(make_case: Make, fake_chat: Any) -> None:
+    chat = fake_chat("This is Priya.", "This is Priya again.", "Priya here, last try.")
+    sim = CallerSimulator(chat, make_case(), role_retries=2)
+    said = sim.next_utterance(turns("Hello?", "Namaste."))
+    assert said.text == "Priya here, last try." and sim.role_breaks == 3 and len(chat.calls) == 3
+    assert all(c[0].content.count(ROLE_REMINDER) == 1 for c in chat.calls[1:])
 
 
 def test_opening_is_used_verbatim_without_an_llm_call(make_case: Make, fake_chat: Any) -> None:

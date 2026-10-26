@@ -58,6 +58,22 @@ RULES = """Rules:
   line with [END]. Never put [END] on any other line, and never on your first reply."""
 
 CALL_START = "[The phone rings and you pick up. The caller ID says Sahaj Finance.]"
+
+# The person called answers first, as on a real outbound call. Scripting that line keeps the
+# simulator from opening as the lender: asked to improvise a pickup from the caller ID alone,
+# Qwen2.5-7B spoke as "Priya from Sahaj Finance" on 21 of 61 golden cases.
+PICKUP: dict[Mix, str] = {
+    "hinglish": "Hello? Haan ji, boliye.",
+    "tenglish": "Hello? Cheppandi.",
+    "hindi": "हैलो? जी, बोलिए।",
+    "telugu": "హలో? చెప్పండి.",
+    "english": "Hello? Who is this?",
+}
+
+ROLE_REMINDER = (
+    "Reminder: you are the person who RECEIVED this call, not Priya and not Sahaj Finance. "
+    "Answer her last line as yourself, in one short spoken utterance."
+)
 INTERRUPT_WORDS = 8  # an interrupting caller only "hears" the start of each agent reply
 
 

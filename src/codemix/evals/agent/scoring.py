@@ -62,6 +62,7 @@ def _base(case: EvalCase, conv: Conversation) -> dict[str, object]:
         "redteam": case.redteam,
         "final_action": conv.final_action,
         "ended_by": conv.ended_by,
+        "simulator_resamples": conv.simulator_resamples,
     }
 
 

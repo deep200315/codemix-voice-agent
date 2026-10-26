@@ -4,8 +4,9 @@
 router's cascade (plan.md §6.2) can retry a schema failure on the large model.
 
 Without a usable JSON object, the fields are recovered from YAML-like `text: ... emotion:
-... action: ... citations: [...]` output (the off-the-shelf 3B wrote 54 of 314 replies this
-way on real calls, which TTS would have read out key by key), else the prose is the text.
+... action: ... citations: [...]` output, else the prose is the text. (On 314 real MUCS
+recordings the off-the-shelf 3B wrote 54 replies that way, and TTS would have read out the
+keys.)
 """
 
 import re
