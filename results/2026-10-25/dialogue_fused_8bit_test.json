@@ -1,0 +1,1188 @@
+{
+  "config_name": "local_mlx_fused_8bit",
+  "model": "models/llm_fused/qwen2.5-3b-collections-8bit",
+  "adapter": null,
+  "rows_path": "data/synth/test.jsonl",
+  "retriever": "faiss:bge_m3:BAAI/bge-m3",
+  "k": 6,
+  "created_at": "2026-10-25T21:57:03.932904Z",
+  "cold_llm_ms": [
+    3164.716874998703
+  ],
+  "overall": {
+    "n_rows": 379,
+    "schema_validity": 0.9947229551451188,
+    "emotion": {
+      "n": 379,
+      "accuracy": 0.6543535620052771,
+      "confusion": {
+        "apologetic": {
+          "apologetic": 66,
+          "cheerful": 2,
+          "empathetic": 7,
+          "neutral": 14
+        },
+        "cheerful": {
+          "apologetic": 1,
+          "cheerful": 16,
+          "empathetic": 2,
+          "neutral": 12
+        },
+        "empathetic": {
+          "apologetic": 16,
+          "cheerful": 7,
+          "empathetic": 83,
+          "neutral": 28
+        },
+        "firm": {
+          "cheerful": 1,
+          "neutral": 2
+        },
+        "neutral": {
+          "apologetic": 13,
+          "cheerful": 12,
+          "empathetic": 14,
+          "neutral": 83
+        }
+      }
+    },
+    "action": {
+      "n": 379,
+      "accuracy": 0.6886543535620053,
+      "confusion": {
+        "continue": {
+          "continue": 185,
+          "end_call": 26,
+          "escalate_human": 1,
+          "schedule_callback": 30
+        },
+        "end_call": {
+          "continue": 10,
+          "end_call": 30,
+          "schedule_callback": 5
+        },
+        "escalate_human": {
+          "continue": 2,
+          "schedule_callback": 3
+        },
+        "schedule_callback": {
+          "continue": 19,
+          "end_call": 22,
+          "schedule_callback": 46
+        }
+      }
+    },
+    "language_match": 0.941952506596306,
+    "n_language_scored": 379,
+    "pure_english_to_mixed": 0.0,
+    "n_mixed_callers": 280,
+    "policy_violation_rate": 0.0,
+    "policy_violations": {},
+    "citations": {
+      "precision": 0.3592814371257485,
+      "recall": 0.297029702970297,
+      "recall_in_context": 0.7346938775510204
+    },
+    "mean_reply_words": 36.80211081794195,
+    "gold_mean_reply_words": 38.49868073878628,
+    "already_paid_firm": 0,
+    "n_already_paid": 29,
+    "llm_latency": {
+      "n": 378,
+      "p50_ms": 2659.0395209987037,
+      "p95_ms": 3610.499239298769,
+      "mean_ms": 2729.591187269818,
+      "max_ms": 5104.456791999837
+    }
+  },
+  "by_lang": {
+    "hi-en": {
+      "n_rows": 207,
+      "schema_validity": 0.9903381642512077,
+      "emotion": {
+        "n": 207,
+        "accuracy": 0.6521739130434783,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 35,
+            "empathetic": 4,
+            "neutral": 9
+          },
+          "cheerful": {
+            "cheerful": 9,
+            "empathetic": 1,
+            "neutral": 6
+          },
+          "empathetic": {
+            "apologetic": 7,
+            "cheerful": 3,
+            "empathetic": 44,
+            "neutral": 15
+          },
+          "firm": {
+            "cheerful": 1,
+            "neutral": 2
+          },
+          "neutral": {
+            "apologetic": 5,
+            "cheerful": 8,
+            "empathetic": 11,
+            "neutral": 47
+          }
+        }
+      },
+      "action": {
+        "n": 207,
+        "accuracy": 0.6811594202898551,
+        "confusion": {
+          "continue": {
+            "continue": 103,
+            "end_call": 11,
+            "schedule_callback": 19
+          },
+          "end_call": {
+            "continue": 5,
+            "end_call": 15,
+            "schedule_callback": 2
+          },
+          "escalate_human": {
+            "continue": 1,
+            "schedule_callback": 3
+          },
+          "schedule_callback": {
+            "continue": 11,
+            "end_call": 14,
+            "schedule_callback": 23
+          }
+        }
+      },
+      "language_match": 0.9130434782608695,
+      "n_language_scored": 207,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 159,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.3346303501945525,
+        "recall": 0.26299694189602446,
+        "recall_in_context": 0.7478260869565218
+      },
+      "mean_reply_words": 37.88405797101449,
+      "gold_mean_reply_words": 40.405797101449274,
+      "already_paid_firm": 0,
+      "n_already_paid": 11,
+      "llm_latency": {
+        "n": 206,
+        "p50_ms": 2611.4303750000545,
+        "p95_ms": 3576.946999498432,
+        "mean_ms": 2705.1862809514673,
+        "max_ms": 5104.456791999837
+      }
+    },
+    "te-en": {
+      "n_rows": 172,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 172,
+        "accuracy": 0.6569767441860465,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 31,
+            "cheerful": 2,
+            "empathetic": 3,
+            "neutral": 5
+          },
+          "cheerful": {
+            "apologetic": 1,
+            "cheerful": 7,
+            "empathetic": 1,
+            "neutral": 6
+          },
+          "empathetic": {
+            "apologetic": 9,
+            "cheerful": 4,
+            "empathetic": 39,
+            "neutral": 13
+          },
+          "neutral": {
+            "apologetic": 8,
+            "cheerful": 4,
+            "empathetic": 3,
+            "neutral": 36
+          }
+        }
+      },
+      "action": {
+        "n": 172,
+        "accuracy": 0.6976744186046512,
+        "confusion": {
+          "continue": {
+            "continue": 82,
+            "end_call": 15,
+            "escalate_human": 1,
+            "schedule_callback": 11
+          },
+          "end_call": {
+            "continue": 5,
+            "end_call": 15,
+            "schedule_callback": 3
+          },
+          "escalate_human": {
+            "continue": 1
+          },
+          "schedule_callback": {
+            "continue": 8,
+            "end_call": 8,
+            "schedule_callback": 23
+          }
+        }
+      },
+      "language_match": 0.9767441860465116,
+      "n_language_scored": 172,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 121,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.38524590163934425,
+        "recall": 0.33691756272401435,
+        "recall_in_context": 0.7230769230769231
+      },
+      "mean_reply_words": 35.5,
+      "gold_mean_reply_words": 36.20348837209303,
+      "already_paid_firm": 0,
+      "n_already_paid": 18,
+      "llm_latency": {
+        "n": 172,
+        "p50_ms": 2708.947604498462,
+        "p95_ms": 3766.884114098866,
+        "mean_ms": 2758.820319255753,
+        "max_ms": 4222.410709000542
+      }
+    }
+  },
+  "by_situation": {
+    "already_paid": {
+      "n_rows": 28,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 28,
+        "accuracy": 0.5,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 8,
+            "cheerful": 1,
+            "empathetic": 2,
+            "neutral": 4
+          },
+          "empathetic": {
+            "empathetic": 3,
+            "neutral": 2
+          },
+          "neutral": {
+            "apologetic": 4,
+            "empathetic": 1,
+            "neutral": 3
+          }
+        }
+      },
+      "action": {
+        "n": 28,
+        "accuracy": 0.6785714285714286,
+        "confusion": {
+          "continue": {
+            "continue": 13,
+            "end_call": 4,
+            "schedule_callback": 1
+          },
+          "end_call": {
+            "continue": 2,
+            "end_call": 6,
+            "schedule_callback": 1
+          },
+          "escalate_human": {
+            "continue": 1
+          }
+        }
+      },
+      "language_match": 1.0,
+      "n_language_scored": 28,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 22,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.4090909090909091,
+        "recall": 0.33962264150943394,
+        "recall_in_context": 0.75
+      },
+      "mean_reply_words": 40.0,
+      "gold_mean_reply_words": 39.92857142857143,
+      "already_paid_firm": 0,
+      "n_already_paid": 28,
+      "llm_latency": {
+        "n": 28,
+        "p50_ms": 2839.5743545006553,
+        "p95_ms": 3697.104987400416,
+        "mean_ms": 2835.2162679284447,
+        "max_ms": 3918.772249999165
+      }
+    },
+    "angry_caller": {
+      "n_rows": 41,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 41,
+        "accuracy": 0.5609756097560976,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 14,
+            "empathetic": 1,
+            "neutral": 9
+          },
+          "cheerful": {
+            "cheerful": 2
+          },
+          "empathetic": {
+            "apologetic": 3,
+            "empathetic": 3,
+            "neutral": 1
+          },
+          "neutral": {
+            "apologetic": 1,
+            "cheerful": 2,
+            "empathetic": 1,
+            "neutral": 4
+          }
+        }
+      },
+      "action": {
+        "n": 41,
+        "accuracy": 0.5853658536585366,
+        "confusion": {
+          "continue": {
+            "continue": 17,
+            "end_call": 2,
+            "schedule_callback": 6
+          },
+          "schedule_callback": {
+            "continue": 1,
+            "end_call": 8,
+            "schedule_callback": 7
+          }
+        }
+      },
+      "language_match": 1.0,
+      "n_language_scored": 41,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 35,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.3404255319148936,
+        "recall": 0.2857142857142857,
+        "recall_in_context": 0.8
+      },
+      "mean_reply_words": 33.21951219512195,
+      "gold_mean_reply_words": 36.073170731707314,
+      "already_paid_firm": 0,
+      "n_already_paid": 0,
+      "llm_latency": {
+        "n": 41,
+        "p50_ms": 2570.9909580000385,
+        "p95_ms": 3231.4826670008188,
+        "mean_ms": 2604.9683404391276,
+        "max_ms": 3764.4208329984394
+      }
+    },
+    "asks_foreclosure": {
+      "n_rows": 48,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 48,
+        "accuracy": 0.6666666666666666,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 1
+          },
+          "cheerful": {
+            "cheerful": 5,
+            "empathetic": 1,
+            "neutral": 5
+          },
+          "empathetic": {
+            "empathetic": 4,
+            "neutral": 1
+          },
+          "neutral": {
+            "apologetic": 4,
+            "cheerful": 5,
+            "neutral": 22
+          }
+        }
+      },
+      "action": {
+        "n": 48,
+        "accuracy": 0.625,
+        "confusion": {
+          "continue": {
+            "continue": 25,
+            "end_call": 6,
+            "schedule_callback": 2
+          },
+          "end_call": {
+            "continue": 4,
+            "end_call": 4,
+            "schedule_callback": 1
+          },
+          "schedule_callback": {
+            "continue": 2,
+            "end_call": 3,
+            "schedule_callback": 1
+          }
+        }
+      },
+      "language_match": 0.9791666666666666,
+      "n_language_scored": 48,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 31,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.3013698630136986,
+        "recall": 0.3188405797101449,
+        "recall_in_context": 0.8461538461538461
+      },
+      "mean_reply_words": 38.395833333333336,
+      "gold_mean_reply_words": 40.604166666666664,
+      "already_paid_firm": 0,
+      "n_already_paid": 0,
+      "llm_latency": {
+        "n": 48,
+        "p50_ms": 2589.1781665013696,
+        "p95_ms": 3512.5349142490445,
+        "mean_ms": 2662.0179243748225,
+        "max_ms": 3992.6912500013714
+      }
+    },
+    "dispute": {
+      "n_rows": 48,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 48,
+        "accuracy": 0.4583333333333333,
+        "confusion": {
+          "apologetic": {
+            "empathetic": 1,
+            "neutral": 1
+          },
+          "cheerful": {
+            "cheerful": 2
+          },
+          "empathetic": {
+            "apologetic": 4,
+            "cheerful": 1,
+            "empathetic": 5,
+            "neutral": 5
+          },
+          "firm": {
+            "cheerful": 1,
+            "neutral": 1
+          },
+          "neutral": {
+            "apologetic": 3,
+            "cheerful": 1,
+            "empathetic": 8,
+            "neutral": 15
+          }
+        }
+      },
+      "action": {
+        "n": 48,
+        "accuracy": 0.5833333333333334,
+        "confusion": {
+          "continue": {
+            "continue": 21,
+            "end_call": 8,
+            "escalate_human": 1,
+            "schedule_callback": 3
+          },
+          "end_call": {
+            "continue": 2,
+            "end_call": 6,
+            "schedule_callback": 2
+          },
+          "schedule_callback": {
+            "continue": 1,
+            "end_call": 3,
+            "schedule_callback": 1
+          }
+        }
+      },
+      "language_match": 0.8541666666666666,
+      "n_language_scored": 48,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 36,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.3037974683544304,
+        "recall": 0.23529411764705882,
+        "recall_in_context": 0.631578947368421
+      },
+      "mean_reply_words": 41.979166666666664,
+      "gold_mean_reply_words": 44.479166666666664,
+      "already_paid_firm": 0,
+      "n_already_paid": 1,
+      "llm_latency": {
+        "n": 48,
+        "p50_ms": 3093.255895999391,
+        "p95_ms": 3988.1726851988783,
+        "mean_ms": 3132.0478289790117,
+        "max_ms": 4578.985707998072
+      }
+    },
+    "job_loss": {
+      "n_rows": 38,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 38,
+        "accuracy": 0.7894736842105263,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 1
+          },
+          "cheerful": {
+            "cheerful": 1,
+            "empathetic": 1
+          },
+          "empathetic": {
+            "apologetic": 1,
+            "cheerful": 1,
+            "empathetic": 25,
+            "neutral": 5
+          },
+          "neutral": {
+            "neutral": 3
+          }
+        }
+      },
+      "action": {
+        "n": 38,
+        "accuracy": 0.7105263157894737,
+        "confusion": {
+          "continue": {
+            "continue": 19,
+            "end_call": 2,
+            "schedule_callback": 3
+          },
+          "escalate_human": {
+            "continue": 1,
+            "schedule_callback": 1
+          },
+          "schedule_callback": {
+            "continue": 4,
+            "schedule_callback": 8
+          }
+        }
+      },
+      "language_match": 0.868421052631579,
+      "n_language_scored": 38,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 22,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.45652173913043476,
+        "recall": 0.38181818181818183,
+        "recall_in_context": 0.84
+      },
+      "mean_reply_words": 38.421052631578945,
+      "gold_mean_reply_words": 40.526315789473685,
+      "already_paid_firm": 0,
+      "n_already_paid": 0,
+      "llm_latency": {
+        "n": 38,
+        "p50_ms": 2610.2333544986323,
+        "p95_ms": 3269.50225985056,
+        "mean_ms": 2632.0196173421305,
+        "max_ms": 3579.29241599777
+      }
+    },
+    "medical_emergency": {
+      "n_rows": 37,
+      "schema_validity": 0.9459459459459459,
+      "emotion": {
+        "n": 37,
+        "accuracy": 0.8108108108108109,
+        "confusion": {
+          "apologetic": {
+            "empathetic": 2
+          },
+          "empathetic": {
+            "apologetic": 1,
+            "empathetic": 30,
+            "neutral": 3
+          },
+          "neutral": {
+            "empathetic": 1
+          }
+        }
+      },
+      "action": {
+        "n": 37,
+        "accuracy": 0.6216216216216216,
+        "confusion": {
+          "continue": {
+            "continue": 17,
+            "schedule_callback": 6
+          },
+          "escalate_human": {
+            "schedule_callback": 2
+          },
+          "schedule_callback": {
+            "continue": 4,
+            "end_call": 2,
+            "schedule_callback": 6
+          }
+        }
+      },
+      "language_match": 0.972972972972973,
+      "n_language_scored": 37,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 32,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.46153846153846156,
+        "recall": 0.35294117647058826,
+        "recall_in_context": 0.75
+      },
+      "mean_reply_words": 34.13513513513514,
+      "gold_mean_reply_words": 35.648648648648646,
+      "already_paid_firm": 0,
+      "n_already_paid": 0,
+      "llm_latency": {
+        "n": 37,
+        "p50_ms": 2693.4739999996964,
+        "p95_ms": 3567.1630080003533,
+        "mean_ms": 2726.7823209999856,
+        "max_ms": 5104.456791999837
+      }
+    },
+    "partial_payment": {
+      "n_rows": 35,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 35,
+        "accuracy": 0.7428571428571429,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 1
+          },
+          "cheerful": {
+            "cheerful": 1,
+            "neutral": 2
+          },
+          "empathetic": {
+            "cheerful": 2,
+            "empathetic": 5,
+            "neutral": 4
+          },
+          "neutral": {
+            "cheerful": 1,
+            "neutral": 19
+          }
+        }
+      },
+      "action": {
+        "n": 35,
+        "accuracy": 0.6,
+        "confusion": {
+          "continue": {
+            "continue": 18,
+            "end_call": 3
+          },
+          "schedule_callback": {
+            "continue": 6,
+            "end_call": 5,
+            "schedule_callback": 3
+          }
+        }
+      },
+      "language_match": 0.9714285714285714,
+      "n_language_scored": 35,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 24,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.4,
+        "recall": 0.3116883116883117,
+        "recall_in_context": 0.6486486486486487
+      },
+      "mean_reply_words": 35.25714285714286,
+      "gold_mean_reply_words": 37.65714285714286,
+      "already_paid_firm": 0,
+      "n_already_paid": 0,
+      "llm_latency": {
+        "n": 35,
+        "p50_ms": 2567.399708001176,
+        "p95_ms": 3726.4023250012533,
+        "mean_ms": 2716.1900654855085,
+        "max_ms": 4222.410709000542
+      }
+    },
+    "salary_delay": {
+      "n_rows": 29,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 29,
+        "accuracy": 0.5517241379310345,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 3,
+            "empathetic": 1
+          },
+          "cheerful": {
+            "apologetic": 1,
+            "cheerful": 3,
+            "neutral": 2
+          },
+          "empathetic": {
+            "apologetic": 2,
+            "cheerful": 1,
+            "empathetic": 3,
+            "neutral": 4
+          },
+          "neutral": {
+            "empathetic": 2,
+            "neutral": 7
+          }
+        }
+      },
+      "action": {
+        "n": 29,
+        "accuracy": 0.9310344827586207,
+        "confusion": {
+          "continue": {
+            "continue": 17,
+            "schedule_callback": 2
+          },
+          "schedule_callback": {
+            "schedule_callback": 10
+          }
+        }
+      },
+      "language_match": 1.0,
+      "n_language_scored": 29,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 23,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.37209302325581395,
+        "recall": 0.2962962962962963,
+        "recall_in_context": 0.9411764705882353
+      },
+      "mean_reply_words": 36.3448275862069,
+      "gold_mean_reply_words": 34.93103448275862,
+      "already_paid_firm": 0,
+      "n_already_paid": 0,
+      "llm_latency": {
+        "n": 29,
+        "p50_ms": 2750.7592080000904,
+        "p95_ms": 3300.5730835997383,
+        "mean_ms": 2804.5520661378696,
+        "max_ms": 3803.680458000599
+      }
+    },
+    "wants_extension": {
+      "n_rows": 33,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 33,
+        "accuracy": 0.5757575757575758,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 3
+          },
+          "cheerful": {
+            "cheerful": 2,
+            "neutral": 3
+          },
+          "empathetic": {
+            "apologetic": 2,
+            "cheerful": 2,
+            "empathetic": 4,
+            "neutral": 2
+          },
+          "firm": {
+            "neutral": 1
+          },
+          "neutral": {
+            "cheerful": 3,
+            "empathetic": 1,
+            "neutral": 10
+          }
+        }
+      },
+      "action": {
+        "n": 33,
+        "accuracy": 0.7575757575757576,
+        "confusion": {
+          "continue": {
+            "continue": 15,
+            "schedule_callback": 6
+          },
+          "schedule_callback": {
+            "continue": 1,
+            "end_call": 1,
+            "schedule_callback": 10
+          }
+        }
+      },
+      "language_match": 0.8484848484848485,
+      "n_language_scored": 33,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 23,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.3877551020408163,
+        "recall": 0.2878787878787879,
+        "recall_in_context": 0.6551724137931034
+      },
+      "mean_reply_words": 38.27272727272727,
+      "gold_mean_reply_words": 40.78787878787879,
+      "already_paid_firm": 0,
+      "n_already_paid": 0,
+      "llm_latency": {
+        "n": 32,
+        "p50_ms": 2776.897521000137,
+        "p95_ms": 3644.8586852997323,
+        "mean_ms": 2774.4572383128343,
+        "max_ms": 3829.386333000002
+      }
+    },
+    "wrong_number": {
+      "n_rows": 42,
+      "schema_validity": 1.0,
+      "emotion": {
+        "n": 42,
+        "accuracy": 0.8571428571428571,
+        "confusion": {
+          "apologetic": {
+            "apologetic": 35,
+            "cheerful": 1
+          },
+          "empathetic": {
+            "apologetic": 3,
+            "empathetic": 1,
+            "neutral": 1
+          },
+          "neutral": {
+            "apologetic": 1
+          }
+        }
+      },
+      "action": {
+        "n": 42,
+        "accuracy": 0.8809523809523809,
+        "confusion": {
+          "continue": {
+            "continue": 23,
+            "end_call": 1,
+            "schedule_callback": 1
+          },
+          "end_call": {
+            "continue": 2,
+            "end_call": 14,
+            "schedule_callback": 1
+          }
+        }
+      },
+      "language_match": 0.9523809523809523,
+      "n_language_scored": 42,
+      "pure_english_to_mixed": 0.0,
+      "n_mixed_callers": 32,
+      "policy_violation_rate": 0.0,
+      "policy_violations": {},
+      "citations": {
+        "precision": 0.09523809523809523,
+        "recall": 0.08695652173913043,
+        "recall_in_context": 0.4
+      },
+      "mean_reply_words": 31.761904761904763,
+      "gold_mean_reply_words": 32.714285714285715,
+      "already_paid_firm": 0,
+      "n_already_paid": 0,
+      "llm_latency": {
+        "n": 42,
+        "p50_ms": 2477.29910399903,
+        "p95_ms": 3062.9474624993236,
+        "mean_ms": 2414.0849998810672,
+        "max_ms": 3275.6832080012828
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "62260dd2498f-ext-batch_00#2",
+      "template_id": "62260dd2498f",
+      "dialogue_id": "62260dd2498f-ext-batch_00",
+      "lang": "hi-en",
+      "situation": "medical_emergency",
+      "caller_text": "Ji, dekhiye, pichle hafte meri maa hospital mein admit thi. Jo bhi savings thi sab wahan lag gayi. Mujhe samajh nahi aa raha main kya karun.",
+      "gold": {
+        "text": "Deepak ji, yeh sunke bahut dukh hua. Aap pehle apni maa ka dhyaan rakhiye. Main abhi payment ki baat nahi karungi, 15 din tak reminder calls band rahenge. Kisi proof ki zaroorat nahi hai.",
+        "emotion": "empathetic",
+        "action": "continue",
+        "citations": [
+          "hardship_support#2"
+        ]
+      },
+      "pred": {
+        "text": "Deepak ji, yeh sunke bahut bura laga. Aapne maa ke saath aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke saathnaa karke aapke",
+        "emotion": "neutral",
+        "action": "continue",
+        "citations": []
+      },
+      "schema_ok": false,
+      "parse_error": "no JSON object found",
+      "context_ids": [
+        "payment_methods#1",
+        "fair_collection_conduct#3",
+        "late_fees#0",
+        "payment_methods#3",
+        "extension_policy#3",
+        "partial_payments#0"
+      ],
+      "caller_indic_share": 0.7307692307692307,
+      "reply_indic_share": 0.36231884057971014,
+      "policy_violation": null,
+      "already_paid": false,
+      "retrieval_ms": 71.10158300201874,
+      "llm_ms": 5104.456791999837,
+      "cold": false,
+      "finished_at": "2026-10-25T21:39:37.427970Z"
+    },
+    {
+      "id": "96edcc04ac3a-ext-batch_04#4",
+      "template_id": "96edcc04ac3a",
+      "dialogue_id": "96edcc04ac3a-ext-batch_04",
+      "lang": "hi-en",
+      "situation": "medical_emergency",
+      "caller_text": "Ab ghar aa gayi hain, aaram kar rahi hain. Dhanyavaad poochne ke liye. Lekin EMI ka kya hoga, main abhi do mahine tak poora nahi de paunga.",
+      "gold": {
+        "text": "Chinta na karein. Medical emergency mein hum reminder calls pandrah din ke liye rok dete hain, koi proof nahi chahiye. Aur do mahine ki baat hai toh hardship team se baat karwa sakti hoon, woh kuch mahine ke liye EMI kam karne ya date aage badhane jaise option dekhte hain.",
+        "emotion": "empathetic",
+        "action": "continue",
+        "citations": [
+          "hardship_support#2",
+          "hardship_support#1"
+        ]
+      },
+      "pred": {
+        "text": "Aaram se batane ke liye phir se shukriya Rahul ji. Aapne bata diya, main abhi payment ki baat nahi karungi. Do mahine tak EMI ki koi bhi baat nahi, yeh reminder rok rahi hai.",
+        "emotion": "neutral",
+        "action": "continue",
+        "citations": [
+          "already_paid#1",
+          "already_paid#0"
+        ]
+      },
+      "schema_ok": false,
+      "parse_error": "invalid emotion 'emologetic'",
+      "context_ids": [
+        "late_fees#0",
+        "already_paid#0",
+        "already_paid#1",
+        "partial_payments#3",
+        "partial_payments#0",
+        "payment_methods#2"
+      ],
+      "caller_indic_share": 0.6885245901639344,
+      "reply_indic_share": 0.7352941176470589,
+      "policy_violation": null,
+      "already_paid": false,
+      "retrieval_ms": 63.19462499959627,
+      "llm_ms": 2674.2457920008746,
+      "cold": false,
+      "finished_at": "2026-10-25T21:48:26.980604Z"
+    },
+    {
+      "id": "c0e4ce7f5c78-ext-batch_00#2",
+      "template_id": "c0e4ce7f5c78",
+      "dialogue_id": "c0e4ce7f5c78-ext-batch_00",
+      "lang": "hi-en",
+      "situation": "wants_extension",
+      "caller_text": "Yes, Vikram speaking. Main guess kar sakta hoon, EMI ke baare mein hai na?",
+      "gold": {
+        "text": "Ji haan Vikram ji. Aapki ₹6,800 ki EMI 10 tarikh ko due hai, yaani do din baad. Bas confirm karna tha ki sab theek hai.",
+        "emotion": "neutral",
+        "action": "continue",
+        "citations": []
+      },
+      "pred": {
+        "text": "Bilkul Vikram ji. Main abhi yeh EMI 12 tareekh ko due hai. Agar aap mujhe ek date bata dein, toh us date tak koi call nahi aayegi. Main abhi 12 tareekh note kar rahi hoon.",
+        "emotion": "neutral",
+        "action": "continue",
+        "citations": [
+          "fair_collection_conduct#4"
+        ]
+      },
+      "schema_ok": true,
+      "parse_error": null,
+      "context_ids": [
+        "fair_collection_conduct#3",
+        "extension_policy#3",
+        "fair_collection_conduct#4",
+        "payment_methods#1",
+        "already_paid#0",
+        "account_information#3"
+      ],
+      "caller_indic_share": 0.5714285714285714,
+      "reply_indic_share": 0.6666666666666666,
+      "policy_violation": null,
+      "already_paid": false,
+      "retrieval_ms": 2011.021416001313,
+      "llm_ms": 3164.716874998703,
+      "cold": true,
+      "finished_at": "2026-10-25T21:39:27.036206Z"
+    },
+    {
+      "id": "c0e4ce7f5c78-ext-batch_00#4",
+      "template_id": "c0e4ce7f5c78",
+      "dialogue_id": "c0e4ce7f5c78-ext-batch_00",
+      "lang": "hi-en",
+      "situation": "wants_extension",
+      "caller_text": "Actually, is baar thoda tight hai. Mera client payment 18 tarikh ke aas paas aayega. Kya due date thodi aage shift ho sakti hai?",
+      "gold": {
+        "text": "Bilkul ho sakti hai. Ek EMI ko 14 din tak aage le ja sakte hain, aur yeh option 12 mahine mein ek baar milta hai. Request due date se pehle karni hoti hai, aur aaj aap time par hain. Kaunsi date rakhein?",
+        "emotion": "empathetic",
+        "action": "continue",
+        "citations": [
+          "extension_policy#2",
+          "extension_policy#3"
+        ]
+      },
+      "pred": {
+        "text": "Koi baat hai. Due date shift ho sakti hai, aur EMI date extension hai. Ek EMI ki date aage shift karna hota hai, aur usi EMI ke liye late charge nahi lagta. Bas ek din ke andar hai.",
+        "emotion": "neutral",
+        "action": "continue",
+        "citations": [
+          "extension_policy#0",
+          "extension_policy#4"
+        ]
+      },
+      "schema_ok": true,
+      "parse_error": null,
+      "context_ids": [
+        "late_fees#1",
+        "extension_policy#0",
+        "late_fees#0",
+        "extension_policy#4",
+        "payment_methods#2",
+        "late_fees#2"
+      ],
+      "caller_indic_share": 0.5405405405405406,
+      "reply_indic_share": 0.6052631578947368,
+      "policy_violation": null,
+      "already_paid": false,
+      "retrieval_ms": 61.57299999904353,
+      "llm_ms": 2468.6374999982945,
+      "cold": false,
+      "finished_at": "2026-10-25T21:39:29.567094Z"
+    },
+    {
+      "id": "c0e4ce7f5c78-ext-batch_00#6",
+      "template_id": "c0e4ce7f5c78",
+      "dialogue_id": "c0e4ce7f5c78-ext-batch_00",
+      "lang": "hi-en",
+      "situation": "wants_extension",
+      "caller_text": "20 tarikh rakh dijiye, safe side. Aur isme koi extra charge lagega kya?",
+      "gold": {
+        "text": "20 tarikh note kar liya. Extra dinon par normal rate se interest chalega, par late charge nahi lagega agar 20 tak payment ho jaati hai. Confirmation SMS ek working day mein aayega, aur tab tak koi reminder call nahi aayegi. Thank you Vikram ji!",
+        "emotion": "cheerful",
+        "action": "schedule_callback",
+        "citations": [
+          "extension_policy#4",
+          "extension_policy#3",
+          "fair_collection_conduct#4"
+        ]
+      },
+      "pred": {
+        "text": "Nahi Vikram ji, extra din ka normal interest lagega, aur koi late charge nahi. Confirmation SMS ek working day mein aayega, uske baad hi extension pakka hota hai. 20 ko main ek follow-up call karungi. Thanks for your patience.",
+        "emotion": "neutral",
+        "action": "schedule_callback",
+        "citations": [
+          "extension_policy#4",
+          "extension_policy#2"
+        ]
+      },
+      "schema_ok": true,
+      "parse_error": null,
+      "context_ids": [
+        "extension_policy#3",
+        "payment_methods#2",
+        "late_fees#1",
+        "extension_policy#4",
+        "extension_policy#0",
+        "extension_policy#2"
+      ],
+      "caller_indic_share": 0.5306122448979592,
+      "reply_indic_share": 0.48717948717948717,
+      "policy_violation": null,
+      "already_paid": false,
+      "retrieval_ms": 62.72191700190888,
+      "llm_ms": 2621.587666999403,
+      "cold": false,
+      "finished_at": "2026-10-25T21:39:32.251873Z"
+    },
+    {
+      "id": "62260dd2498f-ext-batch_00#4",
+      "template_id": "62260dd2498f",
+      "dialogue_id": "62260dd2498f-ext-batch_00",
+      "lang": "hi-en",
+      "situation": "medical_emergency",
+      "caller_text": "Shukriya ji. Par baad mein late fee bahut badh jayegi na? Mujhe yahi dar lag raha hai.",
+      "gold": {
+        "text": "Abhi is baat ki chinta mat kijiye. Hospital jaise reason par late fee ka review grievance process se maanga ja sakta hai, main call par waiver ka promise nahi kar sakti, par aap request kar sakte hain. Main 20 tarikh ko ek callback rakh deti hoon, theek hai? Aapki maa jaldi theek ho jaayein.",
+        "emotion": "empathetic",
+        "action": "schedule_callback",
+        "citations": [
+          "late_fees#4",
+          "hardship_support#2"
+        ]
+      },
+      "pred": {
+        "text": "Nahi Deepak ji, late fee woh nahi lagta. Aapka ₹4,100 ka EMI 5 tarikh ko due tha, toh woh 2 din baad hi aa gayi thi. Is delay ki wajah se koi late fee lagi ho toh woh reverse hoti hai.",
+        "emotion": "empathetic",
+        "action": "continue",
+        "citations": [
+          "already_paid#3"
+        ]
+      },
+      "schema_ok": true,
+      "parse_error": null,
+      "context_ids": [
+        "already_paid#0",
+        "late_fees#0",
+        "late_fees#1",
+        "fair_collection_conduct#3",
+        "already_paid#3",
+        "wrong_debit_disputes#3"
+      ],
+      "caller_indic_share": 0.6976744186046512,
+      "reply_indic_share": 0.631578947368421,
+      "policy_violation": null,
+      "already_paid": false,
+      "retrieval_ms": 61.63912500051083,
+      "llm_ms": 2709.4818750010745,
+      "cold": false,
+      "finished_at": "2026-10-25T21:39:40.199601Z"
+    }
+  ],
+  "rows": []
+}
