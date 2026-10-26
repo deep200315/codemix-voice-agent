@@ -1,0 +1,65 @@
+{
+  "config_name": "asr_mlx_loop_guard",
+  "model": "mlx-community/whisper-small-mlx",
+  "manifest": "data/manifests/mucs_hi-en_test.jsonl",
+  "created_at": "2026-10-26T12:56:51.437130Z",
+  "rtf": 0.4557110156818978,
+  "overall": {
+    "n_utterances": 3136,
+    "audio_s": 18641.55,
+    "wer": 0.8514796203238414,
+    "wer_scoring": 0.7867572608579803,
+    "cer": 0.7538037543549477,
+    "errors": {
+      "hits": 9159,
+      "substitutions": 18942,
+      "deletions": 9510,
+      "insertions": 3573
+    }
+  },
+  "slices": {
+    "code_mixed": {
+      "n_utterances": 2507,
+      "audio_s": 15058.060000000001,
+      "wer": 0.8520133452251181,
+      "wer_scoring": 0.7869650127437027,
+      "cer": 0.7627709574686665,
+      "errors": {
+        "hits": 7352,
+        "substitutions": 15460,
+        "deletions": 7461,
+        "insertions": 2872
+      }
+    },
+    "monolingual": {
+      "n_utterances": 629,
+      "audio_s": 3583.4899999999993,
+      "wer": 0.8492777323521395,
+      "wer_scoring": 0.7858997130755567,
+      "cer": 0.7156101296286167,
+      "errors": {
+        "hits": 1807,
+        "substitutions": 3482,
+        "deletions": 2049,
+        "insertions": 701
+      }
+    },
+    "mucs": {
+      "n_utterances": 3136,
+      "audio_s": 18641.55,
+      "wer": 0.8514796203238414,
+      "wer_scoring": 0.7867572608579803,
+      "cer": 0.7538037543549477,
+      "errors": {
+        "hits": 9159,
+        "substitutions": 18942,
+        "deletions": 9510,
+        "insertions": 3573
+      }
+    }
+  },
+  "looping_clips": 66,
+  "loop_insertion_share": 0.019488979287974263,
+  "wer_without_loops": 0.8324679168123974,
+  "wer_scoring_without_loops": 0.7678701431768544
+}
