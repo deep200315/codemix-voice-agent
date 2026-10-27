@@ -1,72 +1,74 @@
 # Agent lines for the TTS MOS / emotion-agreement study (plan.md §4, Task 7; rated in Task 12).
 # Lender "DemoLend" is fictional; names, amounts and dates are made up. No PII.
-# Code-mixed as an Indic TTS prompt expects: Hindi/Telugu in native script, English loanwords
-# in Latin. Rendered once per system (baseline, improved) -> 20 clips per emotion.
+# Code-mixed as an Indic TTS prompt expects: Telugu/Hindi in native script, English loanwords
+# in Latin. Weighted to the rater pool (Telugu speakers): per emotion, 6 Tenglish lines,
+# 2 English-leaning lines in the Telugu voice (te-en 07-08) and 2 Hinglish lines, so 10 per
+# emotion and 50 per system.
 # Loaded by codemix.evals.stage.tts_samples.load_tts_lines (domain.tts_eval.TtsLineBank).
 
 lines:
   neutral:
-    hi-en:
-      - "नमस्ते, मैं DemoLend से Priya बोल रही हूँ।"
-      - "आपकी next EMI की due date पंद्रह तारीख है।"
-      - "आपका outstanding amount बारह हज़ार रुपये है।"
-      - "आप UPI या net banking से payment कर सकते हैं।"
-      - "मैं आपको payment link SMS पर भेज देती हूँ।"
-      - "क्या अभी बात करने का सही time है?"
-      - "आपका last payment दस तारीख को receive हुआ था।"
     te-en:
       - "నమస్కారం, నేను DemoLend నుండి Priya మాట్లాడుతున్నాను."
       - "మీ next EMI due date పదిహేనో తేదీ."
       - "మీరు UPI ద్వారా payment చేయవచ్చు."
-  empathetic:
+      - "మీ outstanding amount పన్నెండు వేల రూపాయలు."
+      - "నేను మీకు payment link SMS లో పంపిస్తాను."
+      - "ఇప్పుడు మాట్లాడటానికి మీకు time ఉందా?"
+      - "Your last payment was received on the tenth, thank you."
+      - "You can pay through the DemoLend app or net banking."
     hi-en:
-      - "मैं समझ सकती हूँ, salary late आना सच में stressful होता है।"
-      - "कोई बात नहीं, हम मिलकर एक आसान plan बना सकते हैं।"
-      - "आप tension मत लीजिए, पहले बताइए आपके लिए कौन सी date ठीक रहेगी?"
-      - "घर में medical emergency है तो पहले family का ध्यान रखिए।"
-      - "मैं आपकी situation note कर रही हूँ, ताकि आपको बार-बार explain न करना पड़े।"
-      - "अगर पूरा amount अभी मुश्किल है, तो partial payment भी चलेगा।"
-      - "आपने honestly बताया, उसके लिए thank you।"
+      - "नमस्ते, मैं DemoLend से Priya बोल रही हूँ।"
+      - "आपकी next EMI की due date पंद्रह तारीख है।"
+  empathetic:
     te-en:
       - "అర్థమైంది, salary late అయితే నిజంగా stress గా ఉంటుంది."
       - "పర్వాలేదు, మనం కలిసి ఒక easy plan చేద్దాం."
       - "మీకు ఏ date convenient గా ఉంటుందో చెప్పండి."
-  cheerful:
+      - "ఇంట్లో medical emergency ఉంటే, ముందు family ని చూసుకోండి."
+      - "Full amount ఇప్పుడు కష్టమైతే, partial payment కూడా చేయవచ్చు."
+      - "మీరు నిజాయితీగా చెప్పినందుకు thank you అండి."
+      - "I understand, this must be a difficult month for you."
+      - "Please don't worry, we will find an option that works for you."
     hi-en:
-      - "बहुत बढ़िया! आपका payment successfully receive हो गया है।"
-      - "Congratulations, आपका loan पूरा close हो गया है!"
-      - "Great news, आपकी EMI इस महीने time पर clear है।"
-      - "आपका good repayment record देखकर अच्छा लगा!"
-      - "Done! मैंने आपकी callback request Monday के लिए book कर दी है।"
-      - "आपका receipt अभी email पर आ जाएगा, have a nice day!"
-      - "Thank you so much, आपसे बात करके अच्छा लगा!"
+      - "मैं समझ सकती हूँ, salary late आना सच में stressful होता है।"
+      - "कोई बात नहीं, हम मिलकर एक आसान plan बना सकते हैं।"
+  cheerful:
     te-en:
       - "చాలా బాగుంది! మీ payment successful గా receive అయింది."
       - "Congratulations, మీ loan పూర్తిగా close అయింది!"
       - "Thank you, మీతో మాట్లాడటం చాలా బాగుంది!"
-  firm:
+      - "Super! మీ auto-debit ఇప్పుడు activate అయింది."
+      - "మీరు time కి pay చేశారు, అందుకే late fee ఏమీ లేదు!"
+      - "మంచి వార్త, మీ extension request approve అయింది!"
+      - "Great news, your payment has been received in full!"
+      - "Thank you so much, you're all set for this month!"
     hi-en:
-      - "आपकी EMI पिछले दो महीने से pending है, इसे इस हफ़्ते clear करना ज़रूरी है।"
-      - "Due date के बाद late fee policy के हिसाब से लगती है।"
-      - "कृपया बताइए, आप exact किस date तक payment करेंगे?"
-      - "मुझे आज एक confirmed payment date note करनी होगी।"
-      - "Partial payment से account regular नहीं होगा, minimum due भरना होगा।"
-      - "यह reminder आपके credit record को सही रखने के लिए है।"
-      - "आपने पिछली बार भी date दी थी, इस बार please उसे follow कीजिए।"
+      - "बहुत बढ़िया! आपका payment successfully receive हो गया है।"
+      - "Congratulations, आपका loan पूरा close हो गया है!"
+  firm:
     te-en:
       - "మీ EMI రెండు నెలలుగా pending లో ఉంది, ఈ వారం clear చేయాలి."
       - "దయచేసి ఏ date కి payment చేస్తారో confirm చేయండి."
       - "Due date తర్వాత policy ప్రకారం late fee పడుతుంది."
-  apologetic:
+      - "ఇది మూడో reminder, ఈ శుక్రవారం లోపు payment చేయాలి."
+      - "Payment ఆలస్యం అయితే మీ credit score మీద effect ఉంటుంది."
+      - "దయచేసి ఈ రోజే కనీసం minimum amount కట్టండి."
+      - "Your EMI is now overdue, please clear it by this Friday."
+      - "A late fee will apply if the payment is not made by the due date."
     hi-en:
-      - "माफ़ कीजिए, आपको wrong time पर call करने के लिए sorry।"
-      - "Sorry, हमारी तरफ़ से आपको गलत reminder चला गया।"
-      - "माफ़ी चाहती हूँ, आपका payment system में देर से update हुआ।"
-      - "Sorry for the confusion, मैं अभी आपकी details दोबारा check करती हूँ।"
-      - "मुझे खेद है कि आपको इतनी देर wait करना पड़ा।"
-      - "Sorry, यह number गलत लगा है, हम इसे अपनी list से हटा देंगे।"
-      - "माफ़ कीजिए, यह मेरी गलती थी, मैं इसे अभी ठीक करती हूँ।"
+      - "आपकी EMI पिछले दो महीने से pending है, इसे इस हफ़्ते clear करना ज़रूरी है।"
+      - "Due date के बाद late fee policy के हिसाब से लगती है।"
+  apologetic:
     te-en:
       - "క్షమించండి, wrong time లో call చేసినందుకు sorry."
       - "Sorry, మా వైపు నుండి తప్పు reminder వచ్చింది."
       - "క్షమించండి, మీ payment system లో late గా update అయింది."
+      - "Inconvenience కి క్షమించండి, నేను ఇప్పుడే check చేస్తాను."
+      - "మీకు మళ్ళీ మళ్ళీ call వచ్చినందుకు sorry అండి."
+      - "తప్పు మా వైపు నుండే జరిగింది, late fee reverse చేస్తాము."
+      - "I'm sorry for the trouble, let me fix this for you right away."
+      - "Apologies, that reminder was sent to you by mistake."
+    hi-en:
+      - "माफ़ कीजिए, आपको wrong time पर call करने के लिए sorry।"
+      - "Sorry, हमारी तरफ़ से आपको गलत reminder चला गया।"
