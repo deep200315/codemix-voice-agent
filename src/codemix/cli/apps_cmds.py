@@ -52,16 +52,23 @@ def demo(
     scenarios_dir: Path | None = _SCENARIOS_OPT,
     host: str = _HOST_OPT,
     port: int = 7860,
+    log_dir: Annotated[
+        Path | None, typer.Option(help="Turn log + audio; default <data_dir>/traffic/demo")
+    ] = None,
+    log: bool = typer.Option(True, help="Log every turn in full (--no-log to turn it off)"),
 ) -> None:
     """Gradio demo: mic in, baseline/improved toggle, per-stage cold/warm latency."""
     from codemix.apps.demo.app import build_demo
 
+    settings = get_settings()
     configs = {"baseline": baseline, "improved": improved}
+    where = (log_dir or settings.data_dir / "traffic" / "demo") if log else None
     try:
-        ui = build_demo(configs, scenarios_dir or get_settings().scenarios_dir)
+        ui = build_demo(configs, scenarios_dir or settings.scenarios_dir, log_dir=where)
     except ConfigError as e:
         typer.echo(str(e), err=True)
         raise typer.Exit(1) from e
+    typer.echo(f"logging every turn to {where}/turns.jsonl" if where else "not logging", err=True)
     ui.launch(server_name=host, server_port=port)
 
 

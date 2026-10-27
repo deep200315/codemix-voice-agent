@@ -92,6 +92,7 @@ def record_from_result(
     *,
     lang: Lang | None = None,
     audio_ref: str | None = None,
+    reply_audio_ref: str | None = None,
     ts: datetime | None = None,
     low_confidence_tau: float = DEFAULT_TAU,
 ) -> TrafficRecord:
@@ -117,6 +118,8 @@ def record_from_result(
         route=route,
         flags=flags,
         audio_ref=audio_ref,
+        reply_audio_ref=reply_audio_ref,
+        trace=result.trace,
     )
 
 

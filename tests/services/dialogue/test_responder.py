@@ -20,4 +20,4 @@ def test_rag_span_records_retrieved_chunk_ids(make_llm: Callable[..., Any], retr
     RagLLMResponder(make_llm(), retriever, k=2).respond(turn, rec.stage)
     rag = rec.build().span(StageName.RAG)
     assert rag is not None
-    assert rag.attributes == {"n_chunks": 1, "chunk_ids": "policy-1"}
+    assert rag.attributes == {"n_chunks": 1, "chunk_ids": "policy-1", "scores": "-"}

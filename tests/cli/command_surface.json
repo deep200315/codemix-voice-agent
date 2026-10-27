@@ -4551,6 +4551,72 @@
           "show_choices": true,
           "show_envvar": true,
           "rich_help_panel": null
+        },
+        {
+          "name": "log_dir",
+          "kind": "option",
+          "opts": [
+            "--log-dir"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": null,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Turn log + audio; default <data_dir>/traffic/demo",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "log",
+          "kind": "option",
+          "opts": [
+            "--log"
+          ],
+          "secondary_opts": [
+            "--no-log"
+          ],
+          "type": {
+            "class": "BoolParamType",
+            "name": "boolean"
+          },
+          "required": false,
+          "default": true,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Log every turn in full (--no-log to turn it off)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": true,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
         }
       ]
     },

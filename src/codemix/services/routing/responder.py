@@ -29,6 +29,10 @@ from codemix.services.routing.turn_router import TurnRouter
 _CANNED = {Route.CLARIFY: CLARIFY_REPLY, Route.HUMAN: HANDOFF_REPLY}
 
 
+def _scores(chunks: list[Chunk]) -> str:
+    return ",".join(f"{c.score:.3f}" if c.score is not None else "-" for c in chunks)
+
+
 def _kinds(violations: list[Violation]) -> str:
     return ",".join(v.kind.value for v in violations)
 
@@ -80,6 +84,8 @@ class RoutedResponder:
             with timer(StageName.RAG) as span:
                 chunks = self.retriever.search(retrieval_query(t.state.turns), k=self.k)
                 span.set("n_chunks", len(chunks))
+                span.set("chunk_ids", ",".join(c.id for c in chunks))
+                span.set("scores", _scores(chunks))
         with timer(StageName.ROUTE) as span:
             if decision is None:
                 features = extract_features(t.transcript, t.signals, t.state, chunks)
@@ -89,6 +95,9 @@ class RoutedResponder:
             span.set("route", decision.route.value)
             span.set("reason", decision.reason)
             span.set("router", self.router.cfg.kind)
+            if decision.features is not None:
+                span.set("intent", decision.features.intent)
+                span.set("sentiment", round(decision.features.caller_sentiment, 2))
         return decision, chunks
 
     def _embedding(self, turn: TurnInput) -> list[float]:
@@ -108,6 +117,8 @@ class RoutedResponder:
             span.set("model", (self.retry_route if result.cascaded else result.route).value)
             span.set("cascaded", result.cascaded)
             span.set("schema_valid", result.ok)
+            if result.error:
+                span.set("schema_error", result.error)
             span.set("emotion", str(result.reply.emotion))
             span.set("action", str(result.reply.action))
         if result.cascaded:

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import gradio as gr
 
+from codemix.apps.demo.log import DemoLog
 from codemix.apps.demo.turn import LATENCY_HEADERS, GradioAudio, run_demo_turn
 from codemix.apps.pipeline_cache import PipelineCache
 from codemix.config.loader import load_pipeline_config
@@ -24,19 +25,21 @@ def _new_session() -> str:
     return uuid.uuid4().hex
 
 
-def build_blocks(pipelines: PipelineCache, scenarios: list[str]) -> gr.Blocks:
+def build_blocks(
+    pipelines: PipelineCache, scenarios: list[str], log: DemoLog | None = None
+) -> gr.Blocks:
     labels = pipelines.names
     default_scenario = pipelines.configs[labels[0]].scenario
 
     def on_send(
         audio: GradioAudio | None, text: str, label: str, scenario: str | None, session_id: str
-    ) -> tuple[GradioAudio | None, str, str, list[list[str]], str, str]:
-        turn = run_demo_turn(pipelines, label, scenario, audio, session_id, text=text)
-        return turn.audio, turn.transcript, turn.reply, turn.latency, turn.status, ""
+    ) -> tuple[GradioAudio | None, str, str, list[list[str]], str, str, str]:
+        turn = run_demo_turn(pipelines, label, scenario, audio, session_id, text=text, log=log)
+        return turn.audio, turn.transcript, turn.reply, turn.latency, turn.status, "", turn.details
 
-    def on_new_call() -> tuple[str, None, str, str, list[list[str]], str, str]:
+    def on_new_call() -> tuple[str, None, str, str, list[list[str]], str, str, str]:
         cleared = "New call: the dialogue history is cleared."
-        return _new_session(), None, "", "", [], cleared, ""
+        return _new_session(), None, "", "", [], cleared, "", ""
 
     demo = gr.Blocks(title="Codemix voice agent", analytics_enabled=False)
     with demo:
@@ -66,8 +69,10 @@ def build_blocks(pipelines: PipelineCache, scenarios: list[str]) -> gr.Blocks:
                 latency = gr.Dataframe(
                     headers=LATENCY_HEADERS, label="Latency per stage", interactive=False
                 )
+                with gr.Accordion("Turn details (what the caller doesn't see)", open=False):
+                    details = gr.Markdown()
         inputs = [mic, typed, system, scenario, session]
-        outputs = [reply_audio, transcript, reply, latency, status, typed]
+        outputs = [reply_audio, transcript, reply, latency, status, typed, details]
         send.click(on_send, inputs=inputs, outputs=outputs)
         typed.submit(on_send, inputs=inputs, outputs=outputs)
         mic.stop_recording(on_send, inputs=inputs, outputs=outputs)
@@ -76,13 +81,18 @@ def build_blocks(pipelines: PipelineCache, scenarios: list[str]) -> gr.Blocks:
 
 
 def build_demo(
-    configs: Mapping[str, str | Path], scenarios_dir: str | Path = "scenarios"
+    configs: Mapping[str, str | Path],
+    scenarios_dir: str | Path = "scenarios",
+    *,
+    log_dir: str | Path | None = None,
 ) -> gr.Blocks:
     """`configs` maps a UI label (e.g. baseline / improved) to a pipeline YAML.
 
-    YAMLs are validated now; models load on the first turn that uses them.
+    YAMLs are validated now; models load on the first turn that uses them. With `log_dir`,
+    every turn is logged in full there (`apps/demo/log.py`).
     """
     if not configs:
         raise ValueError("build_demo needs at least one config")
     loaded = {label: load_pipeline_config(path) for label, path in configs.items()}
-    return build_blocks(PipelineCache(loaded, scenarios_dir), list_scenarios(scenarios_dir))
+    log = DemoLog(log_dir) if log_dir is not None else None
+    return build_blocks(PipelineCache(loaded, scenarios_dir), list_scenarios(scenarios_dir), log)

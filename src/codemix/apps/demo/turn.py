@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from codemix.apps.demo.log import DemoLog
 from codemix.apps.pipeline_cache import PipelineCache
 from codemix.audio.io import TARGET_SR, float_to_pcm16, resample
 from codemix.domain.reply import AgentReply
@@ -25,6 +26,7 @@ class DemoTurn:
     transcript: str = ""
     reply: str = ""
     latency: list[list[str]] = field(default_factory=list)
+    details: str = ""  # what the caller never sees: retrieval, route, guard, schema
 
 
 def to_pipeline_audio(audio: GradioAudio) -> np.ndarray:
@@ -59,6 +61,20 @@ def reply_markdown(reply: AgentReply) -> str:
     )
 
 
+_HIDDEN = {"emotion", "action", "audio_s"}  # already shown with the reply
+
+
+def details_markdown(trace: Trace) -> str:
+    """Per-stage attributes the reply panel doesn't show (chunk ids, route, guard, ...)."""
+    lines = [f"trace `{trace.trace_id}`"]
+    for span in trace.spans:
+        attrs = {k: v for k, v in span.attributes.items() if k not in _HIDDEN}
+        if attrs:
+            shown = " · ".join(f"{k} `{v}`" for k, v in attrs.items() if v != "")
+            lines.append(f"- **{span.stage}** {shown}")
+    return "\n".join(lines)
+
+
 def _budget(stage: str) -> str:
     budget = LATENCY_BUDGET_MS.get(stage)
     return f"{budget:.0f}" if budget is not None else "–"
@@ -88,6 +104,7 @@ def run_demo_turn(
     audio: GradioAudio | None,
     session_id: str,
     text: str = "",
+    log: DemoLog | None = None,
 ) -> DemoTurn:
     """Never raises: failures (missing extras, bad audio, model errors) become the status.
 
@@ -111,10 +128,18 @@ def run_demo_turn(
     status += f" · {result.trace.total_ms:.0f} ms"
     if first_use:
         status += " · models loaded on this first turn (load time not in the table)"
+    if log is not None:
+        try:
+            caller = None if text.strip() or audio is None else to_pipeline_audio(audio)
+            log.record(result, config_name=label, session_id=session_id, caller_audio=caller)
+            status += f" · logged to `{log.log.path}`"
+        except Exception as e:  # a full disk must not break the call
+            status += f" · **not logged**: {type(e).__name__}: {e}"
     return DemoTurn(
         status=status,
         audio=(result.sample_rate, pcm),
         transcript=transcript_markdown(result.transcript),
         reply=reply_markdown(result.reply),
         latency=latency_rows(result.trace),
+        details=details_markdown(result.trace),
     )

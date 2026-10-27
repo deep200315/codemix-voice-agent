@@ -88,7 +88,9 @@ def test_append_and_read_tolerates_a_torn_last_line(tmp_path: Path, repo_root: P
     records = log.read()
     assert [r.audio_ref for r in records] == ["a/0.wav", "a/1.wav", "a/2.wav"]
     lines = log.path.read_text(encoding="utf-8").splitlines()[:3]
-    assert max(len(line) for line in lines) < 2000  # audio by reference, never inline
+    # Audio by reference, never inline: 1 s of 16 kHz PCM16 as base64 would be ~43k chars.
+    assert max(len(line) for line in lines) < 8000
+    assert all(r.trace is not None and r.trace.spans for r in records)  # the full trace is kept
 
 
 def test_observer_logs_each_finished_turn(repo_root: Path, tmp_path: Path) -> None:

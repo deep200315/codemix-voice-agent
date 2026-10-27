@@ -6,6 +6,7 @@ import pytest
 from codemix.apps.demo.turn import LATENCY_HEADERS, run_demo_turn, to_pipeline_audio
 from codemix.apps.pipeline_cache import PipelineCache
 from codemix.config.loader import load_pipeline_config
+from codemix.domain.enums import StageName
 
 SR = 16_000
 
@@ -56,6 +57,25 @@ def test_typed_turn_skips_vad_and_asr(pipelines: PipelineCache) -> None:
     # typed text wins over audio when both are given
     both = run_demo_turn(pipelines, "improved", None, _mic(0.5), "s3", text="kal tak")
     assert "**kal tak**" in both.transcript
+
+
+def test_every_turn_is_logged_in_full(pipelines: PipelineCache, tmp_path: Path) -> None:
+    from codemix.apps.demo.log import DemoLog
+
+    log = DemoLog(tmp_path / "demo")
+    spoken = run_demo_turn(pipelines, "improved", None, _mic(1.0), "call-1", log=log)
+    typed = run_demo_turn(pipelines, "improved", None, None, "call-1", text="kal tak", log=log)
+    assert "logged to" in spoken.status and "logged to" in typed.status
+    first, second = log.log.read()
+    assert first.audio_ref and (log.root / first.audio_ref).is_file()  # the caller's clip
+    assert second.audio_ref is None  # typed: no caller audio
+    for rec in (first, second):
+        assert rec.reply_audio_ref and (log.root / rec.reply_audio_ref).is_file()
+        assert rec.trace is not None and rec.trace.trace_id == rec.trace_id
+        assert rec.config_name == "improved" and rec.session_id == "call-1"
+    rag = first.trace.span(StageName.RAG) if first.trace else None
+    assert rag is not None and rag.attributes["chunk_ids"] == "policy-1"
+    assert "**route** route `small`" in spoken.details and "chunk_ids `policy-1`" in spoken.details
 
 
 def test_errors_show_in_the_status_instead_of_raising(pipelines: PipelineCache) -> None:

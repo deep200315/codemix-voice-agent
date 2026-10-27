@@ -115,6 +115,8 @@ def test_span_attributes_follow_the_telemetry_contract(
     spans = rec.build().spans
     attrs = {s.stage: s.attributes for s in spans}  # the last span of each stage
     assert attrs[StageName.ROUTE]["route"] == "small"
+    assert attrs[StageName.ROUTE]["intent"] == "extension_request"  # explains the route
+    assert attrs[StageName.RAG]["chunk_ids"] and "scores" in attrs[StageName.RAG]
     first_llm, regen_llm = (s.attributes for s in spans if s.stage is StageName.LLM)
     assert first_llm["schema_valid"] is True and regen_llm["schema_valid"] is False
     first_guard, second_guard = (s.attributes for s in spans if s.stage is StageName.GUARD)

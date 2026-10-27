@@ -46,10 +46,15 @@ class RagLLMResponder:
             chunks = self.retriever.search(retrieval_query(turn.state.turns), k=self.k)
             span.set("n_chunks", len(chunks))
             span.set("chunk_ids", ",".join(c.id for c in chunks))
+            span.set(
+                "scores", ",".join(f"{c.score:.3f}" if c.score is not None else "-" for c in chunks)
+            )
         with timer(StageName.LLM) as span:
             result = reply_with_status(self.llm, turn.state.turns, chunks)
             reply = result.reply
             span.set("schema_valid", result.ok)
+            if result.error:
+                span.set("schema_error", result.error)
             span.set("emotion", str(reply.emotion))
             span.set("action", str(reply.action))
         return reply
