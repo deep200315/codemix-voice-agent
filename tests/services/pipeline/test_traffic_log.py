@@ -121,3 +121,16 @@ def test_config_version_tracks_model_versions(repo_root: Path) -> None:
         ),
     )
     assert config_version(bumped.trace) != config_version(result.trace)
+
+
+def test_typed_turns_run_the_pipeline_without_vad_and_asr(repo_root: Path, tmp_path: Path) -> None:
+    log = TrafficLog(tmp_path / "log.jsonl")
+    pipeline = _pipeline(repo_root)
+    pipeline.observers = (TrafficObserver(log, "stub"),)
+    result = pipeline.run_text("  Kal   tak pay kar dunga ", session_id="typed")
+    stages = [s.stage for s in result.trace.spans]
+    assert StageName.VAD not in stages and StageName.ASR not in stages
+    assert stages[0] is StageName.LID and stages[-1] is StageName.TTS
+    assert result.transcript is not None and result.transcript.text == "kal tak pay kar dunga"
+    assert result.audio.size > 0 and len(log.read()) == 1  # observers see typed turns too
+    assert pipeline.run_text("   ", session_id="typed").transcript is None  # nothing said

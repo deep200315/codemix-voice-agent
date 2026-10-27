@@ -28,9 +28,11 @@ def test_build_demo_with_the_stub_config_for_both_labels(repo_root: Path) -> Non
     assert isinstance(scenario, gr.Dropdown) and scenario.value == "collections"
     mic = parts["Caller audio"]
     assert isinstance(mic, gr.Audio) and set(mic.sources) == {"microphone", "upload"}
+    typed = parts["...or type what the caller says (skips speech recognition)"]
+    assert isinstance(typed, gr.Textbox)
     handlers = sorted(fn.fn.__name__ for fn in demo.fns.values() if fn.fn is not None)
-    # Send + stop-recording, New call, and a fresh session id per page load.
-    assert handlers == ["_new_session", "on_new_call", "on_send", "on_send"]
+    # Send, Enter in the text box, stop-recording, New call, and a fresh session per page load.
+    assert handlers == ["_new_session", "on_new_call", "on_send", "on_send", "on_send"]
 
 
 def test_pipelines_load_lazily(repo_root: Path) -> None:

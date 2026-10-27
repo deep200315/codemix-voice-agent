@@ -47,6 +47,17 @@ def test_turn_returns_audio_transcript_reply_and_latency(pipelines: PipelineCach
     assert not pipelines.is_loaded("baseline")  # the other system is still lazy
 
 
+def test_typed_turn_skips_vad_and_asr(pipelines: PipelineCache) -> None:
+    turn = run_demo_turn(pipelines, "improved", None, None, "s3", text="thoda time chahiye")
+    assert "**thoda time chahiye**" in turn.transcript and "typed (no ASR)" in turn.transcript
+    assert turn.audio is not None and "`policy-1`" in turn.reply
+    assert [row[0] for row in turn.latency][:2] == ["lid", "rag"]
+    assert "vad" not in {row[0] for row in turn.latency}
+    # typed text wins over audio when both are given
+    both = run_demo_turn(pipelines, "improved", None, _mic(0.5), "s3", text="kal tak")
+    assert "**kal tak**" in both.transcript
+
+
 def test_errors_show_in_the_status_instead_of_raising(pipelines: PipelineCache) -> None:
     missing = run_demo_turn(pipelines, "baseline", None, None, "s2")
     assert missing.status.startswith("**Error:**") and missing.audio is None

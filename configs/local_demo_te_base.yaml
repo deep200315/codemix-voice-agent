@@ -1,0 +1,12 @@
+# local_demo_te with the off-the-shelf 3B (no adapter, no router or guard): the demo's
+# baseline, so switching systems changes only the dialogue model.
+#   codemix demo --baseline configs/local_demo_te_base.yaml --improved configs/local_demo_te.yaml
+name: local_demo_te_base
+scenario: collections
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: te, loop_guard: true}
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
+tts: {kind: say, voices: {hi-en: Lekha, te-en: Geeta}, sample_rate: 24000, transliterate: true}
+routing: {kind: always_small, language: {default: te-en}}

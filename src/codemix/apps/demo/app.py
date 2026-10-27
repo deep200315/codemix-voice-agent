@@ -11,11 +11,9 @@ from codemix.apps.pipeline_cache import PipelineCache
 from codemix.config.loader import load_pipeline_config
 
 INTRO = """# Code-mixed voice agent
-Hinglish / Tenglish loan-reminder calls. Record (it sends when you stop) or upload a clip,
-then compare **baseline** and **improved**. *Cold* marks the first call of a stage in this
-process; pipelines load on first use."""
-
-Outputs = tuple[GradioAudio | None, str, str, list[list[str]], str]
+Hinglish / Tenglish loan-reminder calls. Record (it sends when you stop), upload a clip, or
+type what the caller says, then compare **baseline** and **improved**. *Cold* marks the first
+call of a stage in this process; pipelines load on first use."""
 
 
 def list_scenarios(scenarios_dir: str | Path) -> list[str]:
@@ -31,13 +29,14 @@ def build_blocks(pipelines: PipelineCache, scenarios: list[str]) -> gr.Blocks:
     default_scenario = pipelines.configs[labels[0]].scenario
 
     def on_send(
-        audio: GradioAudio | None, label: str, scenario: str | None, session_id: str
-    ) -> Outputs:
-        turn = run_demo_turn(pipelines, label, scenario, audio, session_id)
-        return turn.audio, turn.transcript, turn.reply, turn.latency, turn.status
+        audio: GradioAudio | None, text: str, label: str, scenario: str | None, session_id: str
+    ) -> tuple[GradioAudio | None, str, str, list[list[str]], str, str]:
+        turn = run_demo_turn(pipelines, label, scenario, audio, session_id, text=text)
+        return turn.audio, turn.transcript, turn.reply, turn.latency, turn.status, ""
 
-    def on_new_call() -> tuple[str, None, str, str, list[list[str]], str]:
-        return _new_session(), None, "", "", [], "New call: the dialogue history is cleared."
+    def on_new_call() -> tuple[str, None, str, str, list[list[str]], str, str]:
+        cleared = "New call: the dialogue history is cleared."
+        return _new_session(), None, "", "", [], cleared, ""
 
     demo = gr.Blocks(title="Codemix voice agent", analytics_enabled=False)
     with demo:
@@ -46,6 +45,10 @@ def build_blocks(pipelines: PipelineCache, scenarios: list[str]) -> gr.Blocks:
         with gr.Row():
             with gr.Column():
                 mic = gr.Audio(sources=["microphone", "upload"], type="numpy", label="Caller audio")
+                typed = gr.Textbox(
+                    label="...or type what the caller says (skips speech recognition)",
+                    placeholder="e.g. Hello andi, ee nela salary late ayyindi",
+                )
                 system = gr.Radio(labels, value=labels[0], label="System")
                 scenario = gr.Dropdown(
                     scenarios or [default_scenario], value=default_scenario, label="Scenario"
@@ -63,9 +66,10 @@ def build_blocks(pipelines: PipelineCache, scenarios: list[str]) -> gr.Blocks:
                 latency = gr.Dataframe(
                     headers=LATENCY_HEADERS, label="Latency per stage", interactive=False
                 )
-        inputs = [mic, system, scenario, session]
-        outputs = [reply_audio, transcript, reply, latency, status]
+        inputs = [mic, typed, system, scenario, session]
+        outputs = [reply_audio, transcript, reply, latency, status, typed]
         send.click(on_send, inputs=inputs, outputs=outputs)
+        typed.submit(on_send, inputs=inputs, outputs=outputs)
         mic.stop_recording(on_send, inputs=inputs, outputs=outputs)
         new_call.click(on_new_call, outputs=[session, *outputs])
     return demo

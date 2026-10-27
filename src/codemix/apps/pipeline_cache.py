@@ -103,3 +103,11 @@ class PipelineCache:
         pipeline = self.get(name, scenario)
         with self._run_locks[self._key(name, scenario)]:
             return pipeline.run(audio, sr, session_id=session_id)
+
+    def run_text(
+        self, name: str, text: str, *, session_id: str, scenario: str | None = None
+    ) -> PipelineResult:
+        """A typed caller turn (no VAD / ASR), serialized like `run`."""
+        pipeline = self.get(name, scenario)
+        with self._run_locks[self._key(name, scenario)]:
+            return pipeline.run_text(text, session_id=session_id)

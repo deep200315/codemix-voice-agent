@@ -1,4 +1,7 @@
-"""The demo's turn handler: caller audio in, everything the UI shows out. No Gradio here."""
+"""The demo's turn handler: caller audio (or typed text) in, everything the UI shows out.
+
+No Gradio here.
+"""
 
 from dataclasses import dataclass, field
 
@@ -40,6 +43,8 @@ def to_pipeline_audio(audio: GradioAudio) -> np.ndarray:
 def transcript_markdown(transcript: Transcript | None) -> str:
     if transcript is None:
         return "_No speech detected, so the agent asks the caller to repeat._"
+    if transcript.audio_ms == 0:
+        return f"**{transcript.text}**\n\ntyped (no ASR)"
     return (
         f"**{transcript.text}**\n\n"
         f"confidence {transcript.confidence:.2f} · {transcript.audio_ms} ms of speech"
@@ -82,15 +87,23 @@ def run_demo_turn(
     scenario: str | None,
     audio: GradioAudio | None,
     session_id: str,
+    text: str = "",
 ) -> DemoTurn:
-    """Never raises: failures (missing extras, bad audio, model errors) become the status."""
-    if audio is None:
-        return DemoTurn(status="**Error:** record or upload some audio first.")
+    """Never raises: failures (missing extras, bad audio, model errors) become the status.
+
+    Typed `text` takes precedence over `audio` and skips VAD and ASR.
+    """
+    if audio is None and not text.strip():
+        return DemoTurn(status="**Error:** record, upload or type a caller line first.")
     try:
         first_use = not pipelines.is_loaded(label, scenario)
-        result = pipelines.run(
-            label, to_pipeline_audio(audio), TARGET_SR, session_id=session_id, scenario=scenario
-        )
+        if text.strip():
+            result = pipelines.run_text(label, text, session_id=session_id, scenario=scenario)
+        else:
+            assert audio is not None
+            result = pipelines.run(
+                label, to_pipeline_audio(audio), TARGET_SR, session_id=session_id, scenario=scenario
+            )
     except Exception as e:  # shown in the UI instead of a stack trace
         return DemoTurn(status=f"**Error** ({label}): {type(e).__name__}: {e}")
     pcm = np.frombuffer(float_to_pcm16(result.audio), dtype="<i2")

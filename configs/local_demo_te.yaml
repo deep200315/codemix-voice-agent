@@ -1,0 +1,20 @@
+# End-to-end voice demo for Telugu / Tenglish callers, offline on a Mac. local_best, except
+# the ASR: the Task 10 LoRA is Hindi-English only (MUCS has no Telugu set), and Whisper-small
+# is weak on Telugu, so this uses Whisper large-v3-turbo (MLX, mlx-community/whisper-large-v3-turbo
+# downloaded to models/) forced to Telugu, with the loop guard.
+# The fine-tuned 3B reads Telugu-script transcripts fine and answers in Tenglish; the Geeta
+# voice speaks it (romanized Telugu words are written in Telugu script first).
+# Get the ASR model (1.6 GB) first:
+#   B=https://huggingface.co/mlx-community/whisper-large-v3-turbo/resolve/main
+#   mkdir -p models/whisper-large-v3-turbo && curl -sL -o models/whisper-large-v3-turbo/config.json $B/config.json
+#   codemix fetch $B/weights.safetensors models/whisper-large-v3-turbo/weights.safetensors
+#   codemix demo --baseline configs/local_demo_te_base.yaml --improved configs/local_demo_te.yaml
+name: local_demo_te
+scenario: collections
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: te, loop_guard: true}
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, adapter: models/llm_lora_mlx/collections, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
+tts: {kind: say, voices: {hi-en: Lekha, te-en: Geeta}, sample_rate: 24000, transliterate: true}
+routing: {kind: small_guarded, asr_confidence_tau: 0.5, language: {default: te-en}}

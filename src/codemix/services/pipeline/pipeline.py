@@ -27,7 +27,7 @@ from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder
 from codemix.services.dialogue.retrieval_query import DEFAULT_K
 from codemix.services.pipeline.observers import PipelineObserver
-from codemix.services.pipeline.tracer import Tracer
+from codemix.services.pipeline.tracer import Tracer, TraceRecorder
 from codemix.services.pipeline.versions import stage_versions
 from codemix.services.routing.language_router import LanguageRouter
 from codemix.services.routing.wiring import build_routed_responder
@@ -108,13 +108,30 @@ class Pipeline:
             span.set("n_segments", len(segments))
 
         transcript: Transcript | None = None
-        if not segments:
-            reply = CLARIFY_REPLY
-        else:
+        if segments:
             with rec.stage(StageName.ASR) as span:
                 transcript = parts.asr.transcribe(_speech_span(audio, sr, segments), sr)
                 span.set("confidence", transcript.confidence)
                 span.set("audio_ms", transcript.audio_ms)
+        return self._answer(rec, transcript, session_id)
+
+    def run_text(self, text: str, *, session_id: str) -> PipelineResult:
+        """A typed caller turn: the same pipeline without VAD and ASR (demo text box, debugging).
+
+        The text is taken as a certain transcript (confidence 1.0), so it never clarifies on
+        ASR confidence; LID, the dialogue stack, the guard and TTS all run as for speech.
+        """
+        transcript = Transcript(text=text, confidence=1.0, audio_ms=0) if text.strip() else None
+        return self._answer(self.tracer.trace(), transcript, session_id)
+
+    def _answer(
+        self, rec: TraceRecorder, transcript: Transcript | None, session_id: str
+    ) -> PipelineResult:
+        """Everything after ASR: normalize, LID, dialogue (or clarify on no speech), TTS."""
+        parts = self.components
+        if transcript is None:
+            reply = CLARIFY_REPLY
+        else:
             transcript = transcript.model_copy(update={"text": normalize(transcript.text)})
             with rec.stage(StageName.LID) as span:
                 span.set("lang", self._update_language(session_id, transcript).value)
