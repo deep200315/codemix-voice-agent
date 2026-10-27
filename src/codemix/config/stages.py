@@ -227,6 +227,9 @@ class ParlerTTSConfig(ConfigModel):
     max_chars_per_chunk: int = Field(default=200, ge=20, description="Parler degrades on long text")
     chunk_silence_ms: int = Field(default=150, ge=0)
     seed: int | None = Field(default=0, description="None = nondeterministic sampling")
+    transliterate: bool = Field(
+        default=True, description="Write romanized Hindi/Telugu words in native script first"
+    )
 
 
 class SayTTSConfig(ConfigModel):
@@ -245,4 +248,15 @@ class SayTTSConfig(ConfigModel):
     sentence_silence_ms: int = Field(default=250, ge=0)
 
 
-TTSConfig = Annotated[StubTTSConfig | ParlerTTSConfig | SayTTSConfig, Field(discriminator="kind")]
+class RemoteTTSConfig(ConfigModel):
+    """A voice served over HTTP by `codemix tts-serve`, e.g. Parler from its own venv."""
+
+    kind: Literal["remote"] = "remote"
+    base_url: str = "http://127.0.0.1:8790"
+    sample_rate: int = Field(default=44_100, gt=0, description="Server audio is resampled to it")
+    timeout_s: float = Field(default=180.0, gt=0.0, description="Parler can take a while")
+
+
+TTSConfig = Annotated[
+    StubTTSConfig | ParlerTTSConfig | SayTTSConfig | RemoteTTSConfig, Field(discriminator="kind")
+]

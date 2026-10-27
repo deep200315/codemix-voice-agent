@@ -1,7 +1,9 @@
 """Emotive TTS with Indic Parler-TTS (plan.md §2.2, Task 7).
 
 Baseline (`styles_path: null`): one fixed description per language, emotion ignored.
-Improved: the Emotion x Lang style table in `emotion_styles.yaml`.
+Improved: the Emotion x Lang style table in `emotion_styles.yaml`. With `transliterate` (the
+default) romanized Hindi/Telugu words, as the dialogue LLM writes them, are put in native
+script first: Indic Parler reads Indic words from native script, English from Latin.
 """
 
 import numpy as np
@@ -11,6 +13,7 @@ from codemix.components.tts.parler_backend import HFParlerBackend, ParlerBackend
 from codemix.components.tts.styles import EmotionStyles, load_styles
 from codemix.config.stages import ParlerTTSConfig
 from codemix.domain.enums import Emotion, Lang
+from codemix.text.native_script import to_native_script
 
 
 class ParlerTTS:
@@ -35,6 +38,8 @@ class ParlerTTS:
 
     def speak(self, text: str, emotion: Emotion, lang: Lang) -> np.ndarray:
         """Synthesize mono float32 audio at `self.sample_rate`; long text is chunked."""
+        if self.cfg.transliterate:
+            text = to_native_script(text, lang)
         chunks = split_text(text, self.cfg.max_chars_per_chunk)
         if not chunks:
             return np.zeros(0, dtype=np.float32)

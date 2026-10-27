@@ -1,0 +1,14 @@
+# local_demo_te with the planned voice: Indic Parler-TTS (Lalitha for Telugu, Divya for Hindi,
+# one style per emotion) instead of the macOS voices. Parler pins transformers 4.46.1, so it runs
+# in its own venv behind `codemix tts-serve` and this pipeline calls it over HTTP:
+#   .venv-tts/bin/codemix tts-serve --config configs/improved.yaml       # the voice, port 8790
+#   codemix demo --baseline configs/local_demo_te.yaml --improved configs/local_demo_te_parler.yaml
+name: local_demo_te_parler
+scenario: collections
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: te, loop_guard: true}
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, adapter: models/llm_lora_mlx/collections, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
+tts: {kind: remote, base_url: "http://127.0.0.1:8790", sample_rate: 44100}
+routing: {kind: small_guarded, asr_confidence_tau: 0.5, language: {default: te-en}}

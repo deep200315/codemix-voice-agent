@@ -32,7 +32,7 @@ def test_speaks_float32_mono_at_the_configured_rate(fake_say: Any) -> None:
 def test_script_sets_prosody_once_and_pauses_between_sentences(fake_say: Any) -> None:
     tts = SayTTS(SayTTSConfig(sentence_silence_ms=300), runner=fake_say)
     assert tts.script("Pehla sentence. Doosra!", Emotion.EMPATHETIC, Lang.HI_EN) == (
-        "[[rate 145]] [[pbas 43]] [[volm 0.85]] Pehla sentence. [[slnc 300]] Doosra!"
+        "[[rate 162]] [[pbas 43]] [[volm 0.85]] Pehla sentence. [[slnc 300]] Doosra!"
     )
     no_gap = SayTTS(SayTTSConfig(sentence_silence_ms=0), runner=fake_say)
     assert no_gap.script("Ek. Do.", Emotion.NEUTRAL, Lang.HI_EN) == "[[rate 175]] Ek. Do."
@@ -48,7 +48,7 @@ def test_each_language_uses_its_voice(fake_say: Any) -> None:
 def test_config_voice_overrides_the_table_and_drops_ignored_commands(fake_say: Any) -> None:
     tts = SayTTS(SayTTSConfig(voices={Lang.HI_EN: "Aman"}), runner=fake_say)
     tts.speak("Namaste.", Emotion.EMPATHETIC, Lang.HI_EN)
-    assert fake_say.spoken == [("Aman", "[[rate 145]] [[pbas 43]] Namaste.")]  # no volm
+    assert fake_say.spoken == [("Aman", "[[rate 162]] [[pbas 43]] Namaste.")]  # no volm
 
 
 def test_rate_scale_applies_to_every_style(fake_say: Any) -> None:

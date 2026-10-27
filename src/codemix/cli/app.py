@@ -43,6 +43,7 @@ COMMANDS: tuple[tuple[str, Callable[..., Any]], ...] = (
     ("eval-asr", asr_cmds.eval_asr),
     ("asr-summary", asr_cmds.asr_summary),
     ("render-tts", tts_cmds.render_tts),
+    ("tts-serve", tts_cmds.tts_serve),
     ("eval-latency", latency_cmds.eval_latency),
     ("build-index", rag_cmds.build_index_cmd),
     ("eval-rag", rag_cmds.eval_rag),

@@ -1,4 +1,4 @@
-"""`codemix render-tts`: render the MOS-study clips with a config's TTS stage."""
+"""`codemix render-tts | tts-serve`: render MOS clips, or serve a config's TTS stage."""
 
 from pathlib import Path
 from typing import Annotated
@@ -31,3 +31,22 @@ def render_tts(
         on_progress=lambda n, line: typer.echo(f"  {n}/{len(todo)} {line.id}", err=True),
     )
     typer.echo(f"{len(todo)} clips -> {manifest}")
+
+
+def tts_serve(
+    config: Path = Path("configs/improved.yaml"),
+    host: str = typer.Option("127.0.0.1", help="Bind address (keep local; use an SSH tunnel)"),
+    port: int = 8790,
+) -> None:
+    """Serve the config's TTS stage on POST /v1/speak (for a `kind: remote` TTS elsewhere)."""
+    from codemix.apps.tts_server import make_server
+    from codemix.components.factory import build_tts
+
+    cfg = load_pipeline_config(config)
+    tts = build_tts(cfg.tts)
+    server = make_server(tts, host, port)
+    typer.echo(f"TTS `{cfg.tts.kind}` from {config} on http://{host}:{port}/v1/speak", err=True)
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()

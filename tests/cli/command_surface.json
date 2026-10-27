@@ -813,6 +813,118 @@
       ]
     },
     {
+      "name": "tts-serve",
+      "help": "Serve the config's TTS stage on POST /v1/speak (for a `kind: remote` TTS elsewhere).",
+      "short_help": null,
+      "epilog": null,
+      "hidden": false,
+      "deprecated": false,
+      "no_args_is_help": false,
+      "context_settings": {},
+      "options_metavar": "[OPTIONS]",
+      "add_help_option": true,
+      "rich_markup_mode": "rich",
+      "rich_help_panel": {
+        "placeholder": null
+      },
+      "params": [
+        {
+          "name": "config",
+          "kind": "option",
+          "opts": [
+            "--config"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "TyperPath",
+            "name": "path",
+            "allow_dash": false,
+            "dir_okay": true,
+            "exists": false,
+            "file_okay": true,
+            "readable": true,
+            "resolve_path": false,
+            "type": null,
+            "writable": false
+          },
+          "required": false,
+          "default": {
+            "path": "configs/improved.yaml"
+          },
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "host",
+          "kind": "option",
+          "opts": [
+            "--host"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": "127.0.0.1",
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": "Bind address (keep local; use an SSH tunnel)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "port",
+          "kind": "option",
+          "opts": [
+            "--port"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "IntParamType",
+            "name": "int"
+          },
+          "required": false,
+          "default": 8790,
+          "nargs": 1,
+          "multiple": false,
+          "envvar": null,
+          "metavar": null,
+          "help": null,
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        }
+      ]
+    },
+    {
       "name": "eval-latency",
       "help": "Time N pipeline calls and report per-stage p50/p95, cold vs warm.",
       "short_help": null,

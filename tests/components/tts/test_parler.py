@@ -32,7 +32,7 @@ def test_baseline_uses_one_fixed_description(fake_backend: Any) -> None:
 
 
 def test_long_text_is_chunked_and_joined_with_silence(fake_backend: Any) -> None:
-    cfg = ParlerTTSConfig(max_chars_per_chunk=20, chunk_silence_ms=50)
+    cfg = ParlerTTSConfig(max_chars_per_chunk=20, chunk_silence_ms=50, transliterate=False)
     tts = ParlerTTS(cfg, backend=fake_backend)
     audio = tts.speak("Pehla sentence hai. Doosra sentence hai!", Emotion.NEUTRAL, Lang.HI_EN)
     assert [t for t, _ in fake_backend.calls] == ["Pehla sentence hai.", "Doosra sentence hai!"]
@@ -59,3 +59,13 @@ def test_pick_device_prefers_cuda_then_mps_then_cpu() -> None:
     assert pick_device("auto", _fake_torch(cuda=False, mps=True)) == "mps"
     assert pick_device("auto", _fake_torch(cuda=False, mps=False)) == "cpu"
     assert pick_device("cpu", _fake_torch(cuda=True, mps=True)) == "cpu"
+
+
+def test_romanized_telugu_is_spoken_from_telugu_script(fake_backend: Any) -> None:
+    tts = ParlerTTS(ParlerTTSConfig(), backend=fake_backend)
+    tts.speak("Meeru oka date cheppandi.", Emotion.NEUTRAL, Lang.TE_EN)
+    spoken = fake_backend.calls[-1][0]
+    assert "date" in spoken and "మీరు" in spoken and "Meeru" not in spoken  # English stays Latin
+    raw = ParlerTTS(ParlerTTSConfig(transliterate=False), backend=fake_backend)
+    raw.speak("Meeru oka date cheppandi.", Emotion.NEUTRAL, Lang.TE_EN)
+    assert fake_backend.calls[-1][0] == "Meeru oka date cheppandi."
