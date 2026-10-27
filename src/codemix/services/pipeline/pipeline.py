@@ -89,10 +89,17 @@ class Pipeline:
         )
 
     def _update_language(self, session_id: str, transcript: Transcript) -> Lang:
-        """Fold this turn into the call's language router and store the result on the session."""
+        """Fold this turn into the call's language router and store the result on the session.
+
+        A new call starts in `routing.language.default` when the config sets it explicitly
+        (e.g. Telugu for a Telugu demo), else in the scenario's language.
+        """
         state = self.dialogue.session(session_id)
+        initial = state.lang
+        if not state.turns and "default" in self.language.model_fields_set:
+            initial = self.language.default
         router = self._languages.setdefault(
-            session_id, LanguageRouter(self.language, initial=state.lang)
+            session_id, LanguageRouter(self.language, initial=initial)
         )
         lang = router.update(transcript)
         if lang is not state.lang:

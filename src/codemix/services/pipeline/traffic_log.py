@@ -80,6 +80,16 @@ def _route(result: PipelineResult) -> Route | None:
     return Route.HUMAN if result.reply.action is Action.ESCALATE_HUMAN else None
 
 
+def _call_language(trace: Trace) -> Lang | None:
+    """The language the LID stage settled on for this turn (it also covers typed turns)."""
+    span = trace.span(StageName.LID)
+    raw = span.attributes.get("lang") if span else None
+    try:
+        return Lang(raw) if isinstance(raw, str) else None
+    except ValueError:
+        return None
+
+
 def _guard_triggered(trace: Trace) -> bool:
     span = trace.span(StageName.GUARD)
     return span is not None and any(bool(span.attributes.get(k)) for k in GUARD_KEYS)
@@ -110,7 +120,7 @@ def record_from_result(
         config_name=config_name,
         config_version=config_version(result.trace),
         trace_id=result.trace.trace_id,
-        lang=lang or (tags[0] if tags else None),
+        lang=lang or _call_language(result.trace) or (tags[0] if tags else None),
         transcript=transcript,
         reply=result.reply,
         stage_ms=_stage_ms(result.trace),

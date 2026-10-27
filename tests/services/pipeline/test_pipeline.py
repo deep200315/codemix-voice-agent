@@ -101,3 +101,16 @@ def test_language_router_switches_the_call_language(repo_root: Path) -> None:
     assert state.lang is Lang.TE_EN
     assert state.turns[-2].lang is Lang.TE_EN  # the caller turn is recorded in Telugu-English
     assert pipeline.dialogue.session("other").lang is Lang.HI_EN
+
+
+def test_an_explicit_language_default_starts_new_calls(repo_root: Path) -> None:
+    routing = {"kind": "always_small", "language": {"default": "te-en"}}
+    cfg = _config(repo_root, routing=routing)  # the scenario itself defaults to hi-en
+    pipeline = Pipeline.from_config(cfg, repo_root / "scenarios")
+    result = pipeline.run_text("haan ok", session_id="call-te")
+    lid = result.trace.span(StageName.LID)
+    assert lid is not None and lid.attributes["lang"] == Lang.TE_EN.value
+    assert pipeline.dialogue.session("call-te").lang is Lang.TE_EN  # so TTS speaks Telugu
+    implicit = Pipeline.from_config(_config(repo_root), repo_root / "scenarios")
+    assert implicit.run_text("haan ok", session_id="c").trace.span(StageName.LID) is not None
+    assert implicit.dialogue.session("c").lang is Lang.HI_EN  # no explicit default: scenario's

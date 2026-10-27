@@ -135,4 +135,5 @@ def test_typed_turns_run_the_pipeline_without_vad_and_asr(repo_root: Path, tmp_p
     assert stages[0] is StageName.LID and stages[-1] is StageName.TTS
     assert result.transcript is not None and result.transcript.text == "kal tak pay kar dunga"
     assert result.audio.size > 0 and len(log.read()) == 1  # observers see typed turns too
+    assert log.read()[0].lang is not None  # from the LID stage: typed text has no ASR tags
     assert pipeline.run_text("   ", session_id="typed").transcript is None  # nothing said
