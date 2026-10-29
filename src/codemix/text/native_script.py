@@ -2,6 +2,8 @@
 
 Only words in the romanized lexicon (`codemix.text.romanized`) are converted, so English words,
 names and acronyms stay in Latin: the code-mixed form Indic voices and Parler prompts expect.
+All-caps acronyms are never converted even when the lexicon has a homograph: "EMI" is not the
+Telugu "emi" (ఏమి, "what"), which the Telugu voice used to say.
 Casual spellings are read as ITRANS after a few rules plus a short exception list.
 Unlike `transliterate.py` (scoring only) the output is meant to be heard, not compared.
 Known gaps: casual romanization drops retroflex vs dental (t/ṭ, d/ḍ), Telugu short vs long
@@ -101,9 +103,15 @@ def word_to_native(word: str, lang: Lang) -> str:
     return native.rstrip(_VIRAMAS)  # spelled without a final virama; the schwa is not spoken
 
 
+def _is_acronym(word: str) -> bool:
+    return len(word) > 1 and word.isupper()
+
+
 def _indic_word(token: str, lang: Lang) -> re.Match[str] | None:
     match = _TOKEN.match(token)
-    return match if match and is_romanized_indic(match.group(2), lang) else None
+    if match is None or _is_acronym(match.group(2)):
+        return None
+    return match if is_romanized_indic(match.group(2), lang) else None
 
 
 def romanized_tokens(text: str, lang: Lang) -> list[str]:

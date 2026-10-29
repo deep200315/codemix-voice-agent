@@ -97,3 +97,11 @@ def test_telugu_line() -> None:
     assert to_native_script("Sare andi, payment pending undi.", Lang.TE_EN) == (
         "సరే అండి, payment pending ఉంది."
     )
+
+
+@pytest.mark.parametrize("lang", list(Lang))
+def test_acronyms_stay_latin_even_with_a_lexicon_homograph(lang: Lang) -> None:
+    # "emi" is the Telugu word for "what" (ఏమి); EMI is the acronym the agent says all day.
+    out = to_native_script("EMI 2 months pending, UPI se pay karo, ga", lang)
+    assert out.startswith("EMI 2 months pending, UPI ")
+    assert "ఏమి" not in out and "ईएमआई" not in out

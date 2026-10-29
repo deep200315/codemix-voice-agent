@@ -230,6 +230,10 @@ class ParlerTTSConfig(ConfigModel):
     transliterate: bool = Field(
         default=True, description="Write romanized Hindi/Telugu words in native script first"
     )
+    speakers: dict[Lang, str] = Field(
+        default_factory=dict,
+        description="Voice per language, e.g. {te-en: Prakash}; default: the style table's",
+    )
 
 
 class SayTTSConfig(ConfigModel):

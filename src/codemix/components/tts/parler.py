@@ -32,9 +32,10 @@ class ParlerTTS:
 
     def description(self, emotion: Emotion, lang: Lang) -> str:
         """The style caption this instance sends to Parler for (emotion, lang)."""
+        speaker = self.cfg.speakers.get(lang)
         if self.cfg.styles_path is None:
-            return self.styles.baseline(lang)
-        return self.styles.describe(emotion, lang)
+            return self.styles.baseline(lang, speaker)
+        return self.styles.describe(emotion, lang, speaker)
 
     def speak(self, text: str, emotion: Emotion, lang: Lang) -> np.ndarray:
         """Synthesize mono float32 audio at `self.sample_rate`; long text is chunked."""

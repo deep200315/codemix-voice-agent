@@ -35,7 +35,11 @@ def test_missing_entry_fails_with_a_clear_message(tmp_path: Path) -> None:
 
 
 def test_blank_description_is_rejected() -> None:
-    raw = {"default": {lang.value: "x" for lang in Lang}, "styles": {}}
+    raw = {
+        "speakers": {lang.value: "V" for lang in Lang},
+        "default": {lang.value: "x" for lang in Lang},
+        "styles": {},
+    }
     raw["styles"] = {e.value: {lang.value: "x" for lang in Lang} for e in Emotion}
     raw["styles"]["neutral"]["hi-en"] = "  "
     with pytest.raises(ValueError, match="at least 1 character"):
@@ -44,5 +48,13 @@ def test_blank_description_is_rejected() -> None:
 
 def test_baseline_description_ignores_emotion() -> None:
     styles = load_styles()
-    assert styles.baseline(Lang.HI_EN) == styles.default[Lang.HI_EN]
+    assert styles.baseline(Lang.HI_EN) == styles.default[Lang.HI_EN].replace("{speaker}", "Divya")
     assert styles.baseline(Lang.HI_EN) != styles.describe(Emotion.CHEERFUL, Lang.HI_EN)
+
+
+def test_speaker_is_a_parameter_with_the_table_as_default() -> None:
+    styles = load_styles()
+    assert styles.speakers == {Lang.HI_EN: "Divya", Lang.TE_EN: "Lalitha"}
+    assert styles.describe(Emotion.FIRM, Lang.TE_EN, "Prakash").startswith("Prakash speaks")
+    assert styles.baseline(Lang.TE_EN, "Kiran").startswith("Kiran speaks")
+    assert "{speaker}" not in styles.describe(Emotion.FIRM, Lang.TE_EN)

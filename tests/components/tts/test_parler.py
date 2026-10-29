@@ -69,3 +69,12 @@ def test_romanized_telugu_is_spoken_from_telugu_script(fake_backend: Any) -> Non
     raw = ParlerTTS(ParlerTTSConfig(transliterate=False), backend=fake_backend)
     raw.speak("Meeru oka date cheppandi.", Emotion.NEUTRAL, Lang.TE_EN)
     assert fake_backend.calls[-1][0] == "Meeru oka date cheppandi."
+
+
+def test_config_speakers_override_the_style_table(fake_backend: Any) -> None:
+    cfg = ParlerTTSConfig(styles_path=DEFAULT_STYLES_PATH, speakers={Lang.TE_EN: "Prakash"})
+    tts = ParlerTTS(cfg, backend=fake_backend)
+    tts.speak("నమస్కారం", Emotion.NEUTRAL, Lang.TE_EN)
+    tts.speak("नमस्ते", Emotion.NEUTRAL, Lang.HI_EN)
+    (_, te), (_, hi) = fake_backend.calls
+    assert te.startswith("Prakash speaks") and hi.startswith("Divya speaks")  # hi-en: table default

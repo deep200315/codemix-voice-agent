@@ -15,14 +15,20 @@ Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 
 
 class EmotionStyles(ConfigModel):
-    """`default` is the fixed baseline caption; `styles` must cover every Emotion x Lang."""
+    """`default` is the fixed baseline caption; `styles` must cover every Emotion x Lang.
 
+    Captions name the voice as `{speaker}`, filled from `speakers` per language unless the
+    caller passes one (ParlerTTSConfig.speakers), so switching voices is a config change.
+    """
+
+    speakers: dict[Lang, Description]
     default: dict[Lang, Description]
     styles: dict[Emotion, dict[Lang, Description]]
 
     @model_validator(mode="after")
     def _complete(self) -> "EmotionStyles":
-        missing = [f"default/{lang}" for lang in Lang if lang not in self.default]
+        missing = [f"speakers/{lang}" for lang in Lang if lang not in self.speakers]
+        missing += [f"default/{lang}" for lang in Lang if lang not in self.default]
         missing += [
             f"{emotion}/{lang}"
             for emotion in Emotion
@@ -33,13 +39,16 @@ class EmotionStyles(ConfigModel):
             raise ValueError(f"missing style entries: {', '.join(sorted(missing))}")
         return self
 
-    def describe(self, emotion: Emotion, lang: Lang) -> str:
+    def describe(self, emotion: Emotion, lang: Lang, speaker: str | None = None) -> str:
         """The improved, emotion-aware description."""
-        return self.styles[emotion][lang]
+        return self._fill(self.styles[emotion][lang], lang, speaker)
 
-    def baseline(self, lang: Lang) -> str:
+    def baseline(self, lang: Lang, speaker: str | None = None) -> str:
         """The fixed description used when emotion control is off."""
-        return self.default[lang]
+        return self._fill(self.default[lang], lang, speaker)
+
+    def _fill(self, caption: str, lang: Lang, speaker: str | None) -> str:
+        return caption.replace("{speaker}", speaker or self.speakers[lang])
 
 
 def load_styles(path: str | Path | None = None) -> EmotionStyles:

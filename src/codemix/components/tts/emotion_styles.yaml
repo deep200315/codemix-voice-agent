@@ -1,57 +1,61 @@
 # Indic Parler-TTS caption per Emotion x Lang (plan.md §2.2, Task 7).
-# Speakers are from the Indic Parler-TTS model card: Divya (Hindi), Lalitha (Telugu).
+# Speakers are from the Indic Parler-TTS model card: {speaker} (Hindi), {speaker} (Telugu).
 # `default` is the fixed baseline caption (no emotion control); `styles` is the improved table.
 # Validated by codemix.components.tts.styles.EmotionStyles: every Emotion needs every Lang.
 
+speakers:
+  hi-en: Divya
+  te-en: Lalitha
+
 default:
   hi-en: >-
-    Divya speaks at a moderate pace with a moderate pitch and a slightly expressive tone.
+    {speaker} speaks at a moderate pace with a moderate pitch and a slightly expressive tone.
     The recording is of very high quality, with very clear audio, close-up recording.
   te-en: >-
-    Lalitha speaks at a moderate pace with a moderate pitch and a slightly expressive tone.
+    {speaker} speaks at a moderate pace with a moderate pitch and a slightly expressive tone.
     The recording is of very high quality, with very clear audio, close-up recording.
 
 styles:
   neutral:
     hi-en: >-
-      Divya speaks in a plain, conversational tone at a moderate pace with a moderate pitch
+      {speaker} speaks in a plain, conversational tone at a moderate pace with a moderate pitch
       and little emotional variation. Very clear audio, close-up recording, no background noise.
     te-en: >-
-      Lalitha speaks in a plain, conversational tone at a moderate pace with a moderate pitch
+      {speaker} speaks in a plain, conversational tone at a moderate pace with a moderate pitch
       and little emotional variation. Very clear audio, close-up recording, no background noise.
   empathetic:
     hi-en: >-
-      Divya speaks warmly and gently at a slightly slow pace with a soft, slightly low pitch,
+      {speaker} speaks warmly and gently at a slightly slow pace with a soft, slightly low pitch,
       sounding caring and reassuring with calm, expressive delivery.
       Very clear audio, close-up recording, no background noise.
     te-en: >-
-      Lalitha speaks warmly and gently at a slightly slow pace with a soft, slightly low pitch,
+      {speaker} speaks warmly and gently at a slightly slow pace with a soft, slightly low pitch,
       sounding caring and reassuring with calm, expressive delivery.
       Very clear audio, close-up recording, no background noise.
   cheerful:
     hi-en: >-
-      Divya speaks in a happy, upbeat and friendly tone at a slightly fast pace with a slightly
+      {speaker} speaks in a happy, upbeat and friendly tone at a slightly fast pace with a slightly
       high pitch and animated, expressive delivery. Very clear audio, close-up recording,
       no background noise.
     te-en: >-
-      Lalitha speaks in a happy, upbeat and friendly tone at a slightly fast pace with a slightly
+      {speaker} speaks in a happy, upbeat and friendly tone at a slightly fast pace with a slightly
       high pitch and animated, expressive delivery. Very clear audio, close-up recording,
       no background noise.
   firm:
     hi-en: >-
-      Divya speaks in a steady, serious and confident tone at a measured, moderate pace with a
+      {speaker} speaks in a steady, serious and confident tone at a measured, moderate pace with a
       moderate pitch, calm and polite, never loud or angry. Very clear audio, close-up recording,
       no background noise.
     te-en: >-
-      Lalitha speaks in a steady, serious and confident tone at a measured, moderate pace with a
+      {speaker} speaks in a steady, serious and confident tone at a measured, moderate pace with a
       moderate pitch, calm and polite, never loud or angry. Very clear audio, close-up recording,
       no background noise.
   apologetic:
     hi-en: >-
-      Divya speaks softly and sincerely at a slow pace with a slightly low pitch, sounding
+      {speaker} speaks softly and sincerely at a slow pace with a slightly low pitch, sounding
       regretful and humble with gentle, subdued delivery. Very clear audio, close-up recording,
       no background noise.
     te-en: >-
-      Lalitha speaks softly and sincerely at a slow pace with a slightly low pitch, sounding
+      {speaker} speaks softly and sincerely at a slow pace with a slightly low pitch, sounding
       regretful and humble with gentle, subdued delivery. Very clear audio, close-up recording,
       no background noise.
