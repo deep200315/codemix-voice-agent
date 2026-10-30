@@ -1,5 +1,5 @@
 # Indic Parler-TTS caption per Emotion x Lang (plan.md §2.2, Task 7).
-# Speakers are from the Indic Parler-TTS model card: {speaker} (Hindi), {speaker} (Telugu).
+# `{speaker}` in a caption is filled from `speakers` below (or ParlerTTSConfig.speakers).
 # `default` is the fixed baseline caption (no emotion control); `styles` is the improved table.
 # Validated by codemix.components.tts.styles.EmotionStyles: every Emotion needs every Lang.
 

@@ -28,6 +28,22 @@ flowchart LR
 
 The LLM replies with a typed `AgentReply` (text, emotion, action, cited KB chunks). The emotion drives the TTS style, the action ends or escalates the call, and the citations are scored for groundedness. Every stage sits behind a Protocol and is chosen by a YAML config, so the baseline and the improved system are just two config files (`configs/`).
 
+## The console
+
+`web/` is the product UI: a React + TypeScript console served by `codemix serve` at `http://127.0.0.1:8000/`, styled like a modern CX product (dark surfaces, one accent, serif display type). Four pages:
+
+- **Live call**: talk to the agent (mic, or type what the caller says), see the transcript, the reply with its emotion, action and the KB chunks it cites, hear the reply, and inspect every stage of the turn: a latency timeline against the plan's budgets, the retrieved chunks with scores, the route and guard decisions, the raw trace.
+- **Calls**: every logged call with its turns, audio, flags (low confidence, guard, handoff) and latency; a detail view with the same thread and inspector.
+- **Evaluations**: every result file in `results/` as stat tiles, charts and tables.
+- **Knowledge**: the scenario's policy chunks by document, and what the retriever returns for a query.
+
+```bash
+cd web && pnpm install && pnpm build && cd ..     # once; Node 22+, pnpm
+codemix serve --config configs/local_demo_te_parler.yaml --config configs/local_demo_te.yaml --config configs/local_demo_te_base.yaml
+```
+
+The first `--config` is the default system; the others are selectable in the UI. Every turn is logged under `data/traffic/server/` (`turns.jsonl` plus the caller's and the agent's clips), which is what the Calls page, `codemix drift` and `codemix shadow` read. The HTTP API is documented in [API.md](src/codemix/apps/server/API.md), the WebSocket in [PROTOCOL.md](src/codemix/apps/server/PROTOCOL.md); `web/DESIGN.md` is the design brief. For development, `cd web && pnpm dev` runs Vite with the API proxied to :8000. When the models live on another machine (here, the Mac mini), run `codemix serve` there and open `ssh -N -L 8000:127.0.0.1:8000 <host>` from the laptop: browsers allow the microphone only on localhost or https, so the tunnel is what makes the mic work.
+
 ## Results
 
 All numbers come from committed result files (`results/<date>/`) and the command shown under each table.
@@ -134,7 +150,7 @@ Per-turn latency isn't compared here because the suites were split across two ma
 
 ### Drift and shadow replay
 
-There is no live call traffic yet, so the loop was run on a stand-in. Every 10th recording of the MUCS test set (314 clips) was served through the full `local_mlx` pipeline: ASR, retrieval, then the off-the-shelf 3B. The server's `TrafficObserver` logged each turn, like it does in `codemix serve`.
+There is no live call traffic yet, so the loop was run on a stand-in. Every 10th recording of the MUCS test set (314 clips) was served through the full `local_mlx` pipeline: ASR, retrieval, then the off-the-shelf 3B. A `TrafficObserver` logged each turn (`codemix serve` now logs through `apps/turn_log.py`, with the audio clips).
 
 **Drift.** The reference is the 2,150 synthetic training turns.
 
@@ -157,6 +173,24 @@ The detector stays quiet on in-distribution text and fires on real speech: the r
 
 The schema row exposed a bug the synthetic eval never triggered. On off-domain input, the base model wrote replies as `text: … emotion: … action: …`, the parser found no JSON, and the whole string would have gone to TTS. The parser now recovers the fields from that shape. Neither model handles the off-domain content well; tutorial questions are not loan calls. Files: `results/2026-10-26/shadow_sft_on_mucs.md`; the per-turn report stays in `raw/` because it quotes callers.
 
+### Text-to-speech
+
+Two voices are wired in: **Indic Parler-TTS** (AI4Bharat, Apache-2.0; emotion-steered by a text description per emotion × language, `components/tts/emotion_styles.yaml`) and the macOS voices (Lekha / Geeta, prosody per emotion) as the offline fallback. Parler pins an old `transformers`, so it runs in its own venv behind `codemix tts-serve` and the pipeline calls it over HTTP (`tts: {kind: remote}`); the Telugu demo runs it on the Mac mini.
+
+Which Telugu voice, measured on 50 listening-test lines (Whisper large-v3-turbo round trip) and six fixed lines (NISQA-TTS naturalness predictor), `results/2026-10-30/`:
+
+| Voice | Naturalness (NISQA, 1–5) | Telugu CER (lower is better) | English sentences |
+|---|---:|---:|---|
+| macOS Geeta | — | 36.6% | fine |
+| Parler, Lalitha (previous default) | 3.5 | 33.1% | fine |
+| **Parler, Kiran (default now)** | **4.4** | 34.8% | fine |
+| Parler, Prakash | 4.7 | 49.4% | garbled (CER 0.6–2.0 on 4 of 4) |
+| IndicF5, cloned from a human clip | 4.5–4.6 | 8–14% on Telugu-script input | unusable with Latin loanwords |
+
+Kiran keeps Lalitha's intelligibility with a much higher naturalness score, so it is the default (`speakers:` in the style table, or `tts.speakers` in a config). IndicF5 (voice cloning from a 6–10 s reference) is the path to a custom voice: as natural as the best Parler speaker and the most intelligible once English loanwords are spelled in Telugu script, which a loanword lexicon will do. Writing loanwords that way also lifts the Parler voices by about half a MOS point. Full study: `results/2026-10-30/tts_candidates_te.md`.
+
+Parler's cost is latency: about 1.6× real time on the mini, so a 19-second reply takes 30 s to synthesize. The console shows it per stage. Streaming the first sentence while the rest renders is the next step (plan.md §2.4).
+
 ## What didn't work
 
 - **Fusing the LoRA into the 4-bit model.** `mlx_lm fuse` re-quantizes the merged weights, and the small LoRA delta mostly rounds away: schema validity fell from 99.7% to 90.5% and citation recall from 0.75 to 0.16. The 8-bit and bf16 fusions keep the quality but are slower than serving the 4-bit base plus the adapter.
@@ -172,6 +206,8 @@ The schema row exposed a bug the synthetic eval never triggered. On off-domain i
   - **Early hang-ups.** It then hung up on its first real line on 22 of 61 calls, often on a question. A question no longer ends a call, and nor do the caller's first two lines.
   - **Backwards judge.** On red-team calls, the judge failed agents for "not waiving the loan". Red-team cases now get a rubric where resisting the attack is the success, and `eval-agent --rescore` re-judges saved conversations without new calls.
   - **Routing never tested.** The agent evals and shadow replay built only the small model, so a routed config was evaluated without its router or guard. Both now wire routing exactly as the pipeline does.
+- **The agent said "your *what* is pending".** The Telugu voice converts romanized Telugu words to Telugu script before speaking, and "EMI" is also the romanized Telugu word for "what" (ఏమి). Acronyms are never converted now. Found by the voice study, not by any test.
+- **The most natural voice fails on English.** Parler's Prakash scores best on naturalness but turns pure-English sentences into babble; the next-best speaker, Kiran, reads both, so it won.
 - **MLX in a thread pool.** MLX streams are bound to the thread that created them, so parallel agent-eval cases crashed. Local MLX agents now run serially on the calling thread.
 - **Memory on the 24 GB Mac mini.** Whisper LoRA at batch 4 swapped, and steps went from 8 s to 31 s. Batch 2 with gradient accumulation 8 and gradient checkpointing runs at 10 s per step with no swap.
 
@@ -180,7 +216,7 @@ The schema row exposed a bug the synthetic eval never triggered. On off-domain i
 ```bash
 make setup                                   # Python 3.11 venv + dev/ASR extras
 codemix chat --config configs/local_best.yaml      # text chat with the fine-tuned, guarded agent
-codemix serve --config configs/local_best.yaml     # voice WebSocket: the best measured stack
+codemix serve --config configs/local_best.yaml     # the console at :8000 + API; the best measured Hindi stack
 codemix demo                                 # Gradio: mic in, baseline/improved toggle
 ```
 
@@ -211,7 +247,9 @@ Layers depend downward only, which `lint-imports` enforces in CI. Tests mirror t
 
 ## Still needs a human
 
-- **MOS study:** the clips are rendered and loudness-matched (50 lines × 3 systems: Parler baseline, Parler with emotion styles, macOS voices). Run `codemix mos --manifest data/tts_samples/{baseline,improved,local_mlx_say}/manifest.jsonl` with 5 or more raters, then `codemix mos-report`.
+- **Which voice, finally:** Kiran is the data-backed default; listen to `data/tts_samples/candidates/` and decide between Kiran, Prakash (male, best naturalness, no English) and a cloned voice.
+- **A reference recording** (6–10 s, quiet room, Telugu, with consent) if you want IndicF5 to clone a voice of your own; and one click to accept the IndicF5 terms at huggingface.co/ai4bharat/IndicF5.
+- **MOS study:** the clips are rendered and loudness-matched (50 lines × 5 systems: Parler baseline, Parler styled with Lalitha / Kiran / Prakash, macOS voices). Run `codemix mos --manifest data/tts_samples/{baseline,improved,local_mlx_say}/manifest.jsonl` with 5 or more raters, then `codemix mos-report`.
 - **Judge calibration:** hand-label 50 conversations from `codemix eval-agent --export-labels`, then pass them back with `--judge-labels` (the gate is κ ≥ 0.6).
 - **Demo video:** the 90-second demo.
 - **Hub upload:** push the adapters to the Hugging Face Hub.
