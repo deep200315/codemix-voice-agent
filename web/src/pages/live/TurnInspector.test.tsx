@@ -62,6 +62,33 @@ describe('TurnInspector', () => {
     expect(screen.getByText('1 cold stage · 10 spans')).toBeInTheDocument();
   });
 
+  it('marks when the first audio frame left a streamed TTS stage', () => {
+    const streamed: Trace = {
+      trace_id: 'feedface00000000',
+      total_ms: 33400,
+      spans: [
+        { stage: 'asr', ms: 2000, cold: false, model_version: 'mlx_whisper:small-lora', attributes: {} },
+        { stage: 'llm', ms: 600, cold: false, model_version: 'mlx:qwen2.5-3b-sft', attributes: { schema_valid: true } },
+        { stage: 'tts', ms: 30800, cold: false, model_version: 'parler:indic', attributes: { first_audio_ms: 4100 } },
+      ],
+    };
+    const { rerender } = render(<TurnInspector turn={{ ...turn, trace: streamed }} />);
+
+    expect(screen.getByText('first audio at 4.1 s')).toBeInTheDocument();
+    expect(screen.getByText(/6\.7 s into the turn/)).toBeInTheDocument();
+    const rows = within(screen.getByRole('list', { name: 'Stage spans' })).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    expect(rows[2]).toHaveAttribute('title', expect.stringContaining('first audio at 4.1 s'));
+    expect(rows[2]?.querySelector('.firstAudioTick')).toHaveStyle({ left: `${((4100 / 30800) * 100).toFixed(2)}%` });
+    expect(rows[1]?.querySelector('.firstAudioTick')).toBeNull();
+    expect(screen.getByText(/the accent tick on TTS its first audio frame/)).toBeInTheDocument();
+
+    // a trace without the attribute (the server did not stream) shows no mark
+    rerender(<TurnInspector turn={turn} />);
+    expect(screen.queryByText(/first audio at/)).not.toBeInTheDocument();
+    expect(document.querySelector('.firstAudioTick')).toBeNull();
+  });
+
   it('lists retrieved chunks with scores, marks the cited one and loads the text', async () => {
     vi.stubGlobal(
       'fetch',

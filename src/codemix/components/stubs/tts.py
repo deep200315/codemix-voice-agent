@@ -1,5 +1,8 @@
+from collections.abc import Iterator
+
 import numpy as np
 
+from codemix.components.tts.streaming import stream_sentences
 from codemix.config.stages import StubTTSConfig
 from codemix.domain.enums import Emotion, Lang
 
@@ -16,3 +19,6 @@ class StubTTS:
     def speak(self, text: str, emotion: Emotion, lang: Lang) -> np.ndarray:
         n_words = max(1, len(text.split()))
         return np.zeros(int(self.sample_rate * _SECONDS_PER_WORD * n_words), dtype=np.float32)
+
+    def speak_stream(self, text: str, emotion: Emotion, lang: Lang) -> Iterator[np.ndarray]:
+        return stream_sentences(self, text, emotion, lang)

@@ -17,22 +17,34 @@ so `parse_event` / `parse_client_message` validate both directions.
 
 ## Server → client, per turn
 
-Every `end_of_utterance` or `text` gets back either the full sequence below or exactly one
-`error`:
+Every `end_of_utterance` or `text` gets back the sequence below, each event sent as soon as
+its stage is done rather than after the whole reply is synthesized, or an `error`:
 
-1. `{"type": "transcript", "transcript": {...}}`. `transcript` is `null` when VAD found no
-   speech; the agent then asks the caller to repeat.
-2. `{"type": "reply", "reply": {"text", "emotion", "action", "citations"}}`
+1. `{"type": "transcript", "transcript": {...}}` as soon as ASR and normalization finish,
+   before retrieval and the LLM (for a typed turn: immediately). `transcript` is `null` when
+   VAD found no speech; the agent then asks the caller to repeat.
+2. `{"type": "reply", "reply": {"text", "emotion", "action", "citations"}}` as soon as the
+   dialogue stack (LLM + guard) finishes, before any synthesis.
 3. `{"type": "audio_start", "sample_rate": 24000, "encoding": "pcm16", "channels": 1}`
-4. One or more **binary** frames of reply audio: PCM16 at `sample_rate`, 250 ms each by
-   default. The last frame may be shorter.
-5. `{"type": "audio_end", "n_samples": ..., "n_frames": ...}`
+   after `reply` and before the first frame.
+4. **Binary** frames of reply audio: PCM16 at `sample_rate`, each at most 250 ms (the
+   server's `frame_ms`). The reply is synthesized one sentence at a time; each sentence is
+   cut into frames and sent as soon as that sentence is done, so a frame never spans two
+   sentences and the last frame of a sentence may be shorter. Start playback at the first
+   frame and keep playing as frames arrive, in order, without dropping or reordering any:
+   when synthesis is slower than real time there are gaps between sentences, and the UI
+   shows "speaking" throughout. A reply that produced no audio sends no frames.
+5. `{"type": "audio_end", "n_samples": ..., "n_frames": ...}`: totals over the turn.
 6. `{"type": "latency", "trace": {...}}`: per-stage `ms`, `cold` flag and model version,
-   plus `total_ms`.
+   plus `total_ms`. The `tts` span's `ms` is the full synthesis time; its attribute
+   `first_audio_ms` is the time from the start of synthesis to the first frame.
 
 ## Errors
 
 `{"type": "error", "code": "...", "message": "..."}`. The socket stays open afterwards.
+A stage can fail after earlier events of the turn went out (a voice that fails on the second
+sentence, say): the turn then ends with `error` instead of the remaining events, so a client
+treats `error` as the end of the turn, whatever it has already received.
 
 | `code` | When |
 |---|---|
@@ -46,10 +58,14 @@ Every `end_of_utterance` or `text` gets back either the full sequence below or e
 ## Notes
 
 - Each config builds its pipeline (and loads its models) the first time a turn uses it.
-  Turns on one pipeline run one at a time in a worker thread, off the event loop.
+  Turns on one pipeline run one at a time in a worker thread, off the event loop; the
+  worker reports each stage as it finishes (`services/pipeline/events.py`) and the handler
+  forwards it at once.
 - Every turn is logged in full (record, caller clip, reply clip) under `--log-dir`; API.md
-  "Turn log" has the layout and `/v1/calls` reads it back.
+  "Turn log" has the layout and `/v1/calls` reads it back. The reply clip is the whole
+  reply, the same audio the frames carried.
 - The trace covers `Pipeline.run` only, not the model load, so the first turn's `cold`
   spans show warm-up rather than load time.
-- Not streamed yet: the reply audio is synthesized in full before `audio_start` (plan.md
-  §2.4 stretch: start TTS at the first sentence).
+- A `kind: remote` voice streams the same way from its `codemix tts-serve` server
+  (`POST /v1/speak?stream=1`, see API.md), so the first sentence of a Parler reply plays
+  while the rest is still being synthesized.

@@ -4,6 +4,10 @@ Task 13 adds a `lid` span (sticky per-call language router; it sets the session 
 the LLM replies in and TTS speaks) and, unless `routing.kind` is `always_small`, a routed
 `Responder` that records `route` and `guard` spans alongside `rag` and `llm`
 (`small_guarded` gets one with the small model in both slots).
+
+A caller may pass `events` (`PipelineEvents`) to hear the transcript, the reply and each
+synthesized sentence as they happen; TTS runs sentence by sentence (`stream_speech`), and the
+TTS span records `first_audio_ms`, the wait for the first of them.
 """
 
 from collections.abc import Sequence
@@ -13,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from codemix.components.factory import PipelineComponents, build_pipeline_components
+from codemix.components.tts.streaming import stream_speech
 from codemix.config.loader import load_scenario
 from codemix.config.pipeline import PipelineConfig
 from codemix.config.routing import LanguageRouterConfig
@@ -26,8 +31,9 @@ from codemix.services.dialogue.canned import CLARIFY_REPLY
 from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder
 from codemix.services.dialogue.retrieval_query import DEFAULT_K
+from codemix.services.pipeline.events import NullEvents, PipelineEvents
 from codemix.services.pipeline.observers import PipelineObserver
-from codemix.services.pipeline.tracer import Tracer, TraceRecorder
+from codemix.services.pipeline.tracer import SpanHandle, Tracer, TraceRecorder
 from codemix.services.pipeline.versions import stage_versions
 from codemix.services.routing.language_router import LanguageRouter
 from codemix.services.routing.wiring import build_routed_responder
@@ -106,8 +112,15 @@ class Pipeline:
             self.dialogue.store.put(state.model_copy(update={"lang": lang}))
         return lang
 
-    def run(self, audio: np.ndarray, sr: int, *, session_id: str) -> PipelineResult:
-        """One caller utterance in, the spoken agent reply out."""
+    def run(
+        self,
+        audio: np.ndarray,
+        sr: int,
+        *,
+        session_id: str,
+        events: PipelineEvents | None = None,
+    ) -> PipelineResult:
+        """One caller utterance in, the spoken agent reply out; `events` hears it as it forms."""
         parts = self.components
         rec = self.tracer.trace()
         with rec.stage(StageName.VAD) as span:
@@ -120,36 +133,66 @@ class Pipeline:
                 transcript = parts.asr.transcribe(_speech_span(audio, sr, segments), sr)
                 span.set("confidence", transcript.confidence)
                 span.set("audio_ms", transcript.audio_ms)
-        return self._answer(rec, transcript, session_id)
+        return self._answer(rec, transcript, session_id, events)
 
-    def run_text(self, text: str, *, session_id: str) -> PipelineResult:
+    def run_text(
+        self, text: str, *, session_id: str, events: PipelineEvents | None = None
+    ) -> PipelineResult:
         """A typed caller turn: the same pipeline without VAD and ASR (demo text box, debugging).
 
         The text is taken as a certain transcript (confidence 1.0), so it never clarifies on
         ASR confidence; LID, the dialogue stack, the guard and TTS all run as for speech.
         """
         transcript = Transcript(text=text, confidence=1.0, audio_ms=0) if text.strip() else None
-        return self._answer(self.tracer.trace(), transcript, session_id)
+        return self._answer(self.tracer.trace(), transcript, session_id, events)
 
     def _answer(
-        self, rec: TraceRecorder, transcript: Transcript | None, session_id: str
+        self,
+        rec: TraceRecorder,
+        transcript: Transcript | None,
+        session_id: str,
+        events: PipelineEvents | None,
     ) -> PipelineResult:
         """Everything after ASR: normalize, LID, dialogue (or clarify on no speech), TTS."""
         parts = self.components
+        if events is None:
+            events = NullEvents()
         if transcript is None:
+            events.on_transcript(None)
             reply = CLARIFY_REPLY
         else:
             transcript = transcript.model_copy(update={"text": normalize(transcript.text)})
+            events.on_transcript(transcript)
             with rec.stage(StageName.LID) as span:
                 span.set("lang", self._update_language(session_id, transcript).value)
             reply = self.dialogue.step(session_id, transcript, timer=rec.stage)
+        events.on_reply(reply)
 
         lang = self.dialogue.session(session_id).lang
         with rec.stage(StageName.TTS) as span:
-            out = parts.tts.speak(reply.text, reply.emotion, lang)
+            out = self._speak(reply, lang, span, events)
             span.set("emotion", str(reply.emotion))
             span.set("audio_s", out.shape[-1] / parts.tts.sample_rate)
         result = PipelineResult(out, parts.tts.sample_rate, transcript, reply, rec.build())
         for observer in self.observers:
             observer.on_result(result, session_id=session_id)
         return result
+
+    def _speak(
+        self, reply: AgentReply, lang: Lang, span: SpanHandle, events: PipelineEvents
+    ) -> np.ndarray:
+        """Synthesize sentence by sentence, handing each to `events`; the whole reply comes back.
+
+        `first_audio_ms` on the TTS span is the wait for the first sentence; it stays unset
+        when the reply produced no audio. Empty chunks are dropped rather than announced.
+        """
+        tts = self.components.tts
+        chunks: list[np.ndarray] = []
+        for chunk in stream_speech(tts, reply.text, reply.emotion, lang):
+            if chunk.size == 0:
+                continue
+            if not chunks:
+                span.set("first_audio_ms", span.elapsed_ms())
+            chunks.append(chunk)
+            events.on_audio(chunk, tts.sample_rate)
+        return np.concatenate(chunks) if chunks else np.zeros(0, dtype=np.float32)

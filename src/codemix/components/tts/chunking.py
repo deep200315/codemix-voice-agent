@@ -47,3 +47,15 @@ def split_text(text: str, max_chars: int) -> list[str]:
     if current:
         chunks.append(current)
     return chunks
+
+
+def sentence_chunks(text: str, max_chars: int) -> list[str]:
+    """One chunk per sentence, in order, for synthesis that streams as each sentence is done.
+
+    Unlike `split_text`, short sentences are never packed together: the first sentence's audio
+    can go out before the second is synthesized. A sentence over `max_chars` is still split
+    at word boundaries.
+    """
+    return [
+        piece for sentence in split_sentences(text) for piece in split_text(sentence, max_chars)
+    ]

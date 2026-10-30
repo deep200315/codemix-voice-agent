@@ -2,10 +2,14 @@
  * notices for errors that belong to no turn, and the selection the inspector follows. Drives
  * the shared `VoiceSocket`: connects on mount, sends `start` whenever the session or the
  * system changes, closes on unmount. Capture is the composer's job (`useRecorder`); this hook
- * forwards frames and turns the assembled reply into a WAV blob for the thread.
+ * forwards frames and turns the assembled reply into a WAV blob for the thread. Playing the
+ * reply as it streams is `useReplyPlayback`'s job; here the first frame only moves the turn to
+ * `speaking`.
  *
  * Events are matched to turns in order: the server answers one turn at a time per connection,
- * so every event belongs to the oldest turn still waiting. */
+ * so every event belongs to the oldest turn still waiting. The status walks
+ * `transcribing -> thinking` (transcript) `-> synthesizing` (reply) `-> speaking` (first audio
+ * frame) `-> done` (latency). */
 
 import { useCallback, useEffect, useReducer, useRef, useSyncExternalStore } from 'react';
 
@@ -44,6 +48,8 @@ type CallAction =
   | { type: 'add_turn'; turn: Omit<ThreadTurn, 'index'> }
   | { type: 'transcript'; transcript: Transcript | null }
   | { type: 'reply'; reply: AgentReply }
+  /** The first binary frame of the reply arrived (a no-op for the frames after it). */
+  | { type: 'audio_frame' }
   | { type: 'audio'; audio: Blob }
   | { type: 'latency'; trace: Trace }
   | { type: 'error'; error: TurnError; at: number; noticeId: string }
@@ -73,7 +79,14 @@ function reduce(state: CallState, action: CallAction): CallState {
     case 'transcript':
       return patchPending(state, (t) => ({ ...t, transcript: action.transcript, status: 'thinking' })) ?? state;
     case 'reply':
-      return patchPending(state, (t) => ({ ...t, reply: action.reply, status: 'speaking' })) ?? state;
+      return patchPending(state, (t) => ({ ...t, reply: action.reply, status: 'synthesizing' })) ?? state;
+    case 'audio_frame': {
+      // Idempotent: the same state back after the first frame, so the 70-odd frames of a long
+      // reply do not re-render the thread.
+      const pending = state.turns.find(isPending);
+      if (!pending || pending.status === 'speaking') return state;
+      return patchPending(state, (t) => ({ ...t, status: 'speaking' })) ?? state;
+    }
     case 'audio':
       return patchPending(state, (t) => ({ ...t, replyAudio: action.audio })) ?? state;
     case 'latency':
@@ -168,6 +181,10 @@ export function useLiveCall(socket: VoiceSocket, config: string | undefined): Li
       }),
       socket.on('reply', (reply) => {
         dispatch({ type: 'reply', reply });
+        arm();
+      }),
+      socket.on('audio_frame', () => {
+        dispatch({ type: 'audio_frame' });
         arm();
       }),
       socket.on('audio', ({ pcm16, sampleRate }) => {

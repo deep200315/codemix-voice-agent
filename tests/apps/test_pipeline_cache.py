@@ -32,6 +32,27 @@ def test_builds_lazily_once_and_runs(stub_cfg: PipelineConfig, repo_root: Path) 
     assert cache.is_loaded("a")
 
 
+def test_run_and_run_text_pass_events_through(stub_cfg: PipelineConfig, repo_root: Path) -> None:
+    heard: list[str] = []
+
+    class Events:
+        def on_transcript(self, transcript: object) -> None:
+            heard.append("transcript")
+
+        def on_reply(self, reply: object) -> None:
+            heard.append("reply")
+
+        def on_audio(self, chunk: np.ndarray, sample_rate: int) -> None:
+            heard.append(f"audio@{sample_rate}")
+
+    cache = PipelineCache({"a": stub_cfg}, repo_root / "scenarios")
+    cache.run_text("a", "kal tak", session_id="s", events=Events())
+    assert heard == ["transcript", "reply", "audio@24000", "audio@24000"]
+    heard.clear()
+    cache.run("a", np.zeros(16_000, dtype=np.float32), 16_000, session_id="s", events=Events())
+    assert heard[:2] == ["transcript", "reply"] and heard[2:] == ["audio@24000"] * 2
+
+
 def test_unknown_config_and_failed_builds_are_not_cached(
     stub_cfg: PipelineConfig, repo_root: Path
 ) -> None:

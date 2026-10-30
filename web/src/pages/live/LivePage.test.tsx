@@ -137,27 +137,53 @@ describe('LivePage', () => {
     expect(within(screen.getByRole('list', { name: 'Turn progress' })).getByText('Thinking…')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
 
-    // the server answers with the full event sequence
+    // the server streams the turn stage by stage: the text first...
+    const walk = () => screen.getByRole('list', { name: 'Turn progress' });
     act(() => {
       ws.receive(JSON.stringify({ type: 'transcript', transcript: { text: 'Hello andi', confidence: 1, audio_ms: 0, lang_tags: ['te-en'] } }));
       ws.receive(JSON.stringify({ type: 'reply', reply: { text: 'Namaste! Ela help cheyagalanu?', emotion: 'cheerful', action: 'continue', citations: [] } }));
+    });
+    expect(screen.getByText('Namaste! Ela help cheyagalanu?')).toBeInTheDocument();
+    expect(screen.getByText('Cheerful')).toBeInTheDocument();
+    expect(screen.getByText('Synthesizing the voice…')).toBeInTheDocument();
+    expect(within(walk()).getByText('Speaking')).toHaveAttribute('aria-current', 'step'); // pending: no frame yet
+    expect(screen.queryByRole('button', { name: 'Play the reply' })).not.toBeInTheDocument();
+    expect(screen.getByText('Waiting for the trace')).toBeInTheDocument();
+
+    // ...then the voice, a sentence at a time: speaking from the first frame
+    act(() => {
       ws.receive(JSON.stringify({ type: 'audio_start', sample_rate: 24000, encoding: 'pcm16', channels: 1 }));
       ws.receive(new Int16Array(2400).buffer);
-      ws.receive(JSON.stringify({ type: 'audio_end', n_samples: 2400, n_frames: 1 }));
+    });
+    expect(within(walk()).getByText('Speaking…')).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('group', { name: 'Reply audio, streaming' })).toHaveTextContent('live');
+    expect(within(screen.getByRole('article', { name: 'Turn 1' })).getByRole('img', { name: 'Speaking' })).toBeInTheDocument();
+
+    // ...and the whole clip plus the trace close the turn
+    act(() => {
+      ws.receive(new Int16Array(2400).buffer);
+      ws.receive(JSON.stringify({ type: 'audio_end', n_samples: 4800, n_frames: 2 }));
       ws.receive(
         JSON.stringify({
           type: 'latency',
-          trace: { trace_id: 'abc123', total_ms: 1234, spans: [{ stage: 'llm', ms: 1234, cold: false, model_version: 'mlx:qwen2.5-3b-sft', attributes: {} }] },
+          trace: {
+            trace_id: 'abc123',
+            total_ms: 1234,
+            spans: [
+              { stage: 'llm', ms: 934, cold: false, model_version: 'mlx:qwen2.5-3b-sft', attributes: {} },
+              { stage: 'tts', ms: 300, cold: false, model_version: 'say:geeta', attributes: { first_audio_ms: 120 } },
+            ],
+          },
         }),
       );
     });
 
-    expect(screen.getByText('Namaste! Ela help cheyagalanu?')).toBeInTheDocument();
-    expect(screen.getByText('Cheerful')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Play the reply' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Reply audio, streaming' })).not.toBeInTheDocument();
     expect(screen.getByText('Tenglish')).toBeInTheDocument();
     expect(screen.getByText(/Turn 1 of 1/)).toBeInTheDocument();
-    expect(within(screen.getByRole('list', { name: 'Stage spans' })).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(screen.getByRole('list', { name: 'Stage spans' })).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByText('first audio at 120 ms')).toBeInTheDocument();
     expect(screen.getByText(/Ready · last turn/)).toBeInTheDocument();
     expect(within(screen.getByRole('article', { name: 'Turn 1' })).getByText('1.2 s')).toBeInTheDocument();
   });

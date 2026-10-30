@@ -13,6 +13,7 @@ import numpy as np
 
 from codemix.config.pipeline import PipelineConfig
 from codemix.config.stages import LLMConfig
+from codemix.services.pipeline.events import PipelineEvents
 from codemix.services.pipeline.pipeline import Pipeline, PipelineResult
 
 BuildFn = Callable[[PipelineConfig, Path], Pipeline]
@@ -93,15 +94,23 @@ class PipelineCache:
         *,
         session_id: str,
         scenario: str | None = None,
+        events: PipelineEvents | None = None,
     ) -> PipelineResult:
+        """One spoken turn; `events` hears the transcript, reply and each sentence as they come."""
         pipeline = self.get(name, scenario)
         with self._run_locks[self._key(name, scenario)]:
-            return pipeline.run(audio, sr, session_id=session_id)
+            return pipeline.run(audio, sr, session_id=session_id, events=events)
 
     def run_text(
-        self, name: str, text: str, *, session_id: str, scenario: str | None = None
+        self,
+        name: str,
+        text: str,
+        *,
+        session_id: str,
+        scenario: str | None = None,
+        events: PipelineEvents | None = None,
     ) -> PipelineResult:
         """A typed caller turn (no VAD / ASR), serialized like `run`."""
         pipeline = self.get(name, scenario)
         with self._run_locks[self._key(name, scenario)]:
-            return pipeline.run_text(text, session_id=session_id)
+            return pipeline.run_text(text, session_id=session_id, events=events)

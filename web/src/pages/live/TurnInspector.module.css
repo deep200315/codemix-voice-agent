@@ -209,6 +209,44 @@
   font-weight: 500;
 }
 
+/* streamed TTS: when the first frame left, against the whole synthesis */
+.firstAudioTick {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 18px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.firstAudio {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.firstAudioMark {
+  display: inline-block;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: translateY(1px);
+}
+
+.firstAudioLabel {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.firstAudioNote {
+  color: var(--text-faint);
+}
+
 .legend {
   font-size: 11px;
   color: var(--text-faint);

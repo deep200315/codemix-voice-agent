@@ -13,7 +13,7 @@ import { formatFixed, formatMs, formatNumber } from '@/lib/format';
 import { shortId } from '@/lib/ids';
 
 import { copyText } from '@/lib/clipboard';
-import { errorTitle, lastSpan, spansOf, type ThreadTurn, type TurnStatus, turnRoute } from './turn';
+import { errorTitle, firstAudioFromTurnStartMs, firstAudioMs, lastSpan, spansOf, type ThreadTurn, type TurnStatus, turnRoute } from './turn';
 import styles from './TurnInspector.module.css';
 import { useChunks } from './useChunks';
 
@@ -40,6 +40,7 @@ const STAGE_BUDGET: Record<string, number | undefined> = STAGE_BUDGET_MS;
 const WAITING: Record<TurnStatus, string> = {
   transcribing: 'the recording is being transcribed',
   thinking: 'the agent is thinking',
+  synthesizing: 'the voice is being synthesized',
   speaking: 'the reply is being spoken',
   done: '',
   error: '',
@@ -141,6 +142,10 @@ function Timeline({ trace }: { trace: Trace }) {
   const counts = new Map<string, number>();
   for (const s of trace.spans) counts.set(s.stage, (counts.get(s.stage) ?? 0) + 1);
   const seen = new Map<string, number>();
+  // Streamed TTS: the span's ms is the whole synthesis; the first frame left at first_audio_ms.
+  const firstAudio = firstAudioMs(trace);
+  const firstAudioFromStart = firstAudioFromTurnStartMs(trace);
+  const lastTts = trace.spans.map((s) => s.stage).lastIndexOf('tts');
 
   return (
     <div className={styles.timeline}>
@@ -170,7 +175,8 @@ function Timeline({ trace }: { trace: Trace }) {
           const nth = (seen.get(s.stage) ?? 0) + 1;
           seen.set(s.stage, nth);
           const repeated = (counts.get(s.stage) ?? 0) > 1;
-          const detail = `${stageLabel(s.stage)} · ${formatMs(s.ms)}${budget !== undefined ? ` · budget ${budget} ms` : ''} · ${s.cold ? 'cold' : 'warm'}${s.model_version ? ` · ${s.model_version}` : ''}`;
+          const firstAudioHere = firstAudio !== null && i === lastTts ? firstAudio : null;
+          const detail = `${stageLabel(s.stage)} · ${formatMs(s.ms)}${budget !== undefined ? ` · budget ${budget} ms` : ''} · ${s.cold ? 'cold' : 'warm'}${s.model_version ? ` · ${s.model_version}` : ''}${firstAudioHere !== null ? ` · first audio at ${formatMs(firstAudioHere)}` : ''}`;
           return (
             <li key={i} className={styles.row} title={detail}>
               <span className={styles.rowLabel}>
@@ -180,6 +186,7 @@ function Timeline({ trace }: { trace: Trace }) {
               <span className={styles.track}>
                 <span className={styles.bar} style={{ width: pct(s.ms / rowScale), background: STAGE_COLOR[s.stage] ?? 'var(--text-faint)' }} />
                 {budget !== undefined && <span className={styles.tick} style={{ left: pct(budget / rowScale) }} />}
+                {firstAudioHere !== null && <span className={styles.firstAudioTick} style={{ left: pct(firstAudioHere / rowScale) }} aria-hidden="true" />}
               </span>
               <span className={cx(styles.ms, 'mono', over && styles.overMs)}>
                 {formatMs(s.ms)}
@@ -190,7 +197,19 @@ function Timeline({ trace }: { trace: Trace }) {
           );
         })}
       </ol>
-      <p className={styles.legend}>Bars share one scale; the tick on a row is that stage's plan budget.</p>
+      {firstAudio !== null && (
+        <p className={styles.firstAudio}>
+          <span className={styles.firstAudioMark} aria-hidden="true" />
+          <span className={styles.firstAudioLabel}>{`first audio at ${formatMs(firstAudio)}`}</span>
+          <span className={styles.firstAudioNote}>
+            {[firstAudioFromStart !== null ? `${formatMs(firstAudioFromStart)} into the turn` : '', 'TTS streamed a sentence at a time; the caller heard this one while the rest was synthesized']
+              .filter(Boolean)
+              .map((part) => `· ${part}`)
+              .join(' ')}
+          </span>
+        </p>
+      )}
+      <p className={styles.legend}>Bars share one scale; the tick on a row is that stage's plan budget{firstAudio !== null ? ', the accent tick on TTS its first audio frame' : ''}.</p>
     </div>
   );
 }

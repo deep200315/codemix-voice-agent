@@ -1,5 +1,5 @@
 import { CircleAlert, RotateCcw, User } from 'lucide-react';
-import { forwardRef, type ReactNode, useEffect, useRef, useState } from 'react';
+import { forwardRef, memo, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { AudioPlayer } from '@/components/AudioPlayer/AudioPlayer';
 import { Button } from '@/components/Button/Button';
@@ -10,7 +10,9 @@ import { formatFixed, formatMs, formatNumber, formatTime } from '@/lib/format';
 
 import styles from './CallThread.module.css';
 import { CitationChip } from './CitationChip';
+import { ReplyStream } from './ReplyStream';
 import { callerAudioMs, callerText, errorTitle, LOW_CONFIDENCE, type ThreadTurn, type TurnStatus } from './turn';
+import type { ReplyPlayback } from './useReplyPlayback';
 
 export interface CallThreadProps {
   /** The call's turns in order; see `ThreadTurn` in ./turn.ts (`turnFromRecord` builds one
@@ -23,8 +25,14 @@ export interface CallThreadProps {
   onSelect?: (id: string) => void;
   /** System name for citation lookups (`/v1/kb?ids=&config=`); the server default when unset. */
   config?: string;
-  /** Auto-play the newest turn's reply as soon as its audio arrives (the live page). */
+  /** Auto-play the newest turn's clip player as soon as its audio is whole. The live page only
+   * sets it when the reply could not be played as it streamed (no `AudioContext`); a turn whose
+   * reply did stream never auto-plays the clip again. */
   autoPlayLatest?: boolean;
+  /** The reply being played as it streams in (the live page's `useReplyPlayback`): its turn
+   * shows the animated bars and the played / received time instead of the clip player until
+   * `audio_end`, and "Tap to play" when the browser's autoplay policy blocked the audio. */
+  playback?: ReplyPlayback | null;
   /** Playback of any reply started or stopped, by turn (the live page's "speaking" status). */
   onPlaybackChange?: (turnId: string, playing: boolean) => void;
   /** Re-send a typed turn that failed; shown as a Retry button on the error row. */
@@ -42,6 +50,7 @@ export interface CallThreadProps {
 const PENDING_LABELS: Record<TurnStatus, string> = {
   transcribing: 'Transcribing…',
   thinking: 'Thinking…',
+  synthesizing: 'Synthesizing…',
   speaking: 'Speaking…',
   done: '',
   error: '',
@@ -61,6 +70,7 @@ export function CallThread({
   onSelect,
   config,
   autoPlayLatest = false,
+  playback = null,
   onPlaybackChange,
   onRetry,
   footer,
@@ -84,10 +94,13 @@ export function CallThread({
     el.scrollIntoView({ block: 'end', behavior: reduce ? 'auto' : 'smooth' });
   }, [pinToNewest, newestId, newestStatus, newestHasAudio]);
 
-  const handlePlayback = (turnId: string, playing: boolean) => {
-    setPlayingId((current) => (playing ? turnId : current === turnId ? null : current));
-    onPlaybackChange?.(turnId, playing);
-  };
+  const handlePlayback = useCallback(
+    (turnId: string, playing: boolean) => {
+      setPlayingId((current) => (playing ? turnId : current === turnId ? null : current));
+      onPlaybackChange?.(turnId, playing);
+    },
+    [onPlaybackChange],
+  );
 
   return (
     <div className={cx(styles.thread, className)} role="log" aria-live="polite" aria-relevant="additions text" aria-label="Call transcript">
@@ -100,6 +113,7 @@ export function CallThread({
           onSelect={onSelect}
           config={config}
           autoPlay={autoPlayLatest && turn.id === newestId}
+          streaming={playback && playback.turnId === turn.id ? playback : null}
           playing={playingId === turn.id}
           onPlayback={handlePlayback}
           onRetry={onRetry}
@@ -117,31 +131,35 @@ interface TurnBlockProps {
   onSelect?: (id: string) => void;
   config?: string;
   autoPlay: boolean;
+  /** This turn's reply is (or was) played as it streamed. */
+  streaming: ReplyPlayback | null;
+  /** The clip player is playing this turn's reply. */
   playing: boolean;
   onPlayback: (turnId: string, playing: boolean) => void;
   onRetry?: (turn: ThreadTurn) => void;
   agentName: string;
 }
 
-const TurnBlock = forwardRef<HTMLElement, TurnBlockProps>(function TurnBlock(
-  { turn, selected, onSelect, config, autoPlay, playing, onPlayback, onRetry, agentName },
-  ref,
-) {
-  const selectable = onSelect !== undefined;
-  const select = () => onSelect?.(turn.id);
-  return (
-    <article
-      ref={ref}
-      className={cx(styles.turn, selectable && styles.selectable, selected && styles.selected)}
-      aria-label={`Turn ${turn.index}`}
-      aria-current={selected ? 'true' : undefined}
-      onClick={selectable ? select : undefined}
-    >
-      <CallerMessage turn={turn} selectable={selectable} selected={selected} onSelect={select} />
-      <AgentMessage turn={turn} config={config} autoPlay={autoPlay} playing={playing} onPlayback={onPlayback} onRetry={onRetry} agentName={agentName} />
-    </article>
-  );
-});
+// Memoised: the streaming turn re-renders a few times a second with its progress; the others
+// keep their props and skip.
+const TurnBlock = memo(
+  forwardRef<HTMLElement, TurnBlockProps>(function TurnBlock({ turn, selected, onSelect, config, autoPlay, streaming, playing, onPlayback, onRetry, agentName }, ref) {
+    const selectable = onSelect !== undefined;
+    const select = () => onSelect?.(turn.id);
+    return (
+      <article
+        ref={ref}
+        className={cx(styles.turn, selectable && styles.selectable, selected && styles.selected)}
+        aria-label={`Turn ${turn.index}`}
+        aria-current={selected ? 'true' : undefined}
+        onClick={selectable ? select : undefined}
+      >
+        <CallerMessage turn={turn} selectable={selectable} selected={selected} onSelect={select} />
+        <AgentMessage turn={turn} config={config} autoPlay={autoPlay} streaming={streaming} playing={playing} onPlayback={onPlayback} onRetry={onRetry} agentName={agentName} />
+      </article>
+    );
+  }),
+);
 
 function CallerMessage({ turn, selectable, selected, onSelect }: { turn: ThreadTurn; selectable: boolean; selected: boolean; onSelect: () => void }) {
   const text = callerText(turn);
@@ -216,6 +234,7 @@ function AgentMessage({
   turn,
   config,
   autoPlay,
+  streaming,
   playing,
   onPlayback,
   onRetry,
@@ -224,6 +243,7 @@ function AgentMessage({
   turn: ThreadTurn;
   config?: string;
   autoPlay: boolean;
+  streaming: ReplyPlayback | null;
   playing: boolean;
   onPlayback: (turnId: string, playing: boolean) => void;
   onRetry?: (turn: ThreadTurn) => void;
@@ -232,6 +252,13 @@ function AgentMessage({
   const { reply, trace } = turn;
   const latency = trace?.total_ms;
   const overBudget = latency !== undefined && latency > TOTAL_BUDGET_MS;
+  const receiving = turn.status === 'speaking';
+  // The player is live from audio_start, but the card speaks only from the first frame: until
+  // then the turn is still `synthesizing` and the row says so.
+  const streamActive = streaming !== null && streaming.state !== 'idle' && turn.status !== 'synthesizing';
+  const blocked = streamActive && streaming.state === 'blocked';
+  // The agent is speaking: frames are coming in or being played, or the clip is replaying.
+  const speaking = !blocked && (playing || (streamActive && streaming.state === 'playing') || receiving);
   return (
     <div className={cx(styles.message, styles.agentMessage)}>
       <div className={styles.head}>
@@ -239,7 +266,7 @@ function AgentMessage({
           {agentName.charAt(0)}
         </span>
         <span className={styles.speaker}>{agentName}</span>
-        {playing && (
+        {speaking && (
           <span className={styles.speakBars} role="img" aria-label="Speaking">
             <i />
             <i />
@@ -278,16 +305,23 @@ function AgentMessage({
           </div>
         )}
         {turn.replyAudio ? (
+          // The clip is whole (audio_end). The stream may still be speaking its tail; pressing
+          // play here takes over from it.
           <AudioPlayer
             src={turn.replyAudio}
-            autoPlay={autoPlay}
+            autoPlay={autoPlay && streaming === null}
             label="Play the reply"
             className={styles.replyPlayer}
-            onPlay={() => onPlayback(turn.id, true)}
+            onPlay={() => {
+              if (streaming && streaming.state !== 'idle') streaming.stop();
+              onPlayback(turn.id, true);
+            }}
             onPause={() => onPlayback(turn.id, false)}
             onEnded={() => onPlayback(turn.id, false)}
           />
-        ) : reply && turn.status === 'speaking' ? (
+        ) : reply && (receiving || streamActive) ? (
+          <ReplyStream playback={streaming} receiving={receiving} className={styles.replyPlayer} />
+        ) : reply && turn.status === 'synthesizing' ? (
           <Pending label="Synthesizing the voice…" small />
         ) : reply && turn.status === 'done' ? (
           <span className={cx(styles.noAudio, 'mono')}>no reply audio</span>

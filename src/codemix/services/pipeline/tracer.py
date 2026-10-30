@@ -17,13 +17,18 @@ from codemix.domain.trace import AttrValue, StageSpan, Trace
 
 
 class SpanHandle:
-    """Mutable attributes for the span being timed."""
+    """Mutable attributes for the span being timed, and the clock it started on."""
 
     def __init__(self) -> None:
+        self.started = time.perf_counter()
         self.attributes: dict[str, AttrValue] = {}
 
     def set(self, key: str, value: AttrValue) -> None:
         self.attributes[key] = value
+
+    def elapsed_ms(self) -> float:
+        """Milliseconds since the span started, for marks inside a stage (the first audio)."""
+        return 1000 * (time.perf_counter() - self.started)
 
 
 class Tracer:
@@ -54,17 +59,15 @@ class TraceRecorder:
     @contextmanager
     def stage(self, name: StageName) -> Iterator[SpanHandle]:
         """Time the enclosed block as one span; it is recorded even if the block raises."""
-        handle = SpanHandle()
         cold = self.tracer.claim_cold(name)
-        t0 = time.perf_counter()
+        handle = SpanHandle()
         try:
             yield handle
         finally:
-            ms = 1000 * (time.perf_counter() - t0)
             self._spans.append(
                 StageSpan(
                     stage=name,
-                    ms=ms,
+                    ms=handle.elapsed_ms(),
                     cold=cold,
                     model_version=self.tracer.versions.get(name),
                     attributes=handle.attributes,

@@ -3,17 +3,21 @@
 The baseline TTS alongside Indic Parler-TTS: each Emotion x Lang sets rate, pitch and volume
 through `say` embedded commands (say_prosody.yaml), sentences are separated by `[[slnc ms]]`,
 and romanized Hindi/Telugu words can be written in native script first (`transliterate`).
+`speak_stream` renders one sentence per `say` call instead, so the first can play early.
 """
 
 import re
+from collections.abc import Iterator
 
 import numpy as np
 
 from codemix.components.tts.chunking import split_sentences
 from codemix.components.tts.say_backend import Runner, SayBackend
 from codemix.components.tts.say_prosody import SayProsody, load_prosody
+from codemix.components.tts.streaming import stream_sentences
 from codemix.config.stages import SayTTSConfig
 from codemix.domain.enums import Emotion, Lang
+from codemix.text.loanwords import spell_loanwords
 from codemix.text.native_script import to_native_script
 
 # "[[" in reply text would start an embedded command; keep a single bracket.
@@ -42,6 +46,8 @@ class SayTTS:
             return ""
         if self.cfg.transliterate:
             sentences = [to_native_script(s, lang) for s in sentences]
+        if self.cfg.loanwords:
+            sentences = [spell_loanwords(s, lang) for s in sentences]
         voice = self.voices[lang]
         ms = self.cfg.sentence_silence_ms
         gap = f" [[slnc {ms}]] " if ms and "slnc" in self.prosody.honoured(voice) else " "
@@ -55,3 +61,7 @@ class SayTTS:
         if not script:
             return np.zeros(0, dtype=np.float32)
         return self.backend.synthesize(script, self.voices[lang])
+
+    def speak_stream(self, text: str, emotion: Emotion, lang: Lang) -> Iterator[np.ndarray]:
+        """One chunk per sentence; the `[[slnc]]` pauses of `speak` fall between the chunks."""
+        return stream_sentences(self, text, emotion, lang)

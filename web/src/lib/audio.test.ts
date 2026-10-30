@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { computeWaveform, decodeWav, encodeWavBytes, floatTo16kPcm16, floatToPcm16, pcm16ToFloat, resample, resampledLength, Resampler } from './audio';
+import { asAudioContext, FakeAudioContext } from '@/test/fakeAudioContext';
+
+import { computeWaveform, decodeWav, encodeWavBytes, floatTo16kPcm16, floatToPcm16, pcm16ToFloat, resample, resampledLength, Resampler, StreamingPlayer } from './audio';
 
 function ascii(bytes: Uint8Array, offset: number, length: number): string {
   return String.fromCharCode(...bytes.subarray(offset, offset + length));
@@ -91,5 +93,197 @@ describe('computeWaveform', () => {
     expect(bars[2]).toBeCloseTo(1);
     expect(bars[3]).toBeCloseTo(1);
     expect(computeWaveform(new Float32Array(0), 3)).toEqual([0, 0, 0]);
+  });
+});
+
+describe('StreamingPlayer', () => {
+  const RATE = 16_000;
+  /** 250 ms of PCM16 at 16 kHz, the server's frame size. */
+  const frame = () => new Int16Array(RATE / 4);
+
+  function makePlayer(ctx: FakeAudioContext, options: { lead?: number } = {}) {
+    const onProgress = vi.fn<(played: number, queued: number) => void>();
+    const onDone = vi.fn();
+    const onStateChange = vi.fn<(state: string) => void>();
+    const player = new StreamingPlayer({ context: asAudioContext(ctx), leadSeconds: options.lead ?? 0.02, onProgress, onDone, onStateChange });
+    return { player, onProgress, onDone, onStateChange };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('schedules frames back to back when they arrive before their slot', () => {
+    const ctx = new FakeAudioContext();
+    ctx.currentTime = 1;
+    const { player, onProgress } = makePlayer(ctx);
+    player.start(RATE);
+    expect(player.state).toBe('playing');
+
+    expect(player.enqueue(frame())).toBe(true);
+    ctx.currentTime = 1.01; // the next two land while the first is still playing
+    expect(player.enqueue(frame())).toBe(true);
+    expect(player.enqueue(frame())).toBe(true);
+
+    const starts = ctx.sources.map((s) => s.startedAt ?? Number.NaN);
+    expect(starts).toHaveLength(3);
+    expect(starts[0]).toBeCloseTo(1.02, 6);
+    expect(starts[1]).toBeCloseTo(1.27, 6);
+    expect(starts[2]).toBeCloseTo(1.52, 6);
+    expect(ctx.sources.every((s) => s.buffer !== null && s.connect.mock.calls.length === 1)).toBe(true);
+    expect(player.queued).toBeCloseTo(0.75);
+    expect(player.gaps).toEqual({ count: 0, seconds: 0 });
+    expect(onProgress).toHaveBeenLastCalledWith(0, 0.75);
+    expect(player.enqueue(new Int16Array(0))).toBe(false);
+  });
+
+  it('starts a frame that arrives after its slot right away: a gap, never a drop or a reorder', () => {
+    const ctx = new FakeAudioContext();
+    ctx.currentTime = 1;
+    const { player } = makePlayer(ctx, { lead: 0 });
+    player.start(RATE);
+    player.enqueue(frame());
+    player.enqueue(frame()); // queue runs out at 1.5
+
+    ctx.currentTime = 2; // synthesis was slower than real time: the next sentence is late
+    player.enqueue(frame());
+    ctx.currentTime = 2.001;
+    player.enqueue(frame());
+
+    expect(ctx.sources.map((s) => s.startedAt)).toEqual([1, 1.25, 2, 2.25]);
+    expect(ctx.sources.some((s) => s.stopped)).toBe(false);
+    expect(player.gaps.count).toBe(1);
+    expect(player.gaps.seconds).toBeCloseTo(0.5);
+    expect(player.queued).toBeCloseTo(1);
+  });
+
+  it('reports played seconds without the gaps, on the progress tick', () => {
+    vi.useFakeTimers();
+    const ctx = new FakeAudioContext();
+    ctx.currentTime = 1;
+    const { player, onProgress } = makePlayer(ctx, { lead: 0 });
+    player.start(RATE);
+    player.enqueue(frame());
+    ctx.currentTime = 2; // late second frame: 0.75 s of silence in between
+    player.enqueue(frame());
+
+    ctx.currentTime = 2.1;
+    vi.advanceTimersByTime(100);
+    const [played, queued] = onProgress.mock.lastCall ?? [];
+    expect(played).toBeCloseTo(0.35); // all of the first frame, 0.1 s of the second
+    expect(queued).toBeCloseTo(0.5);
+    expect(player.played).toBeCloseTo(0.35);
+  });
+
+  it('is done when end() was called and the last frame has played', () => {
+    const ctx = new FakeAudioContext();
+    const { player, onDone, onStateChange } = makePlayer(ctx);
+    player.start(RATE);
+    player.enqueue(frame());
+    player.enqueue(frame());
+    player.end();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(player.enqueue(frame())).toBe(false); // nothing after audio_end
+
+    const [first, second] = ctx.sources;
+    first?.finish();
+    expect(onDone).not.toHaveBeenCalled();
+    ctx.currentTime = 1;
+    second?.finish();
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(player.state).toBe('done');
+    expect(player.played).toBeCloseTo(player.queued);
+    expect(onStateChange.mock.calls.map((c) => c[0])).toEqual(['playing', 'done']);
+  });
+
+  it('is done at once when end() finds nothing left to play', () => {
+    const ctx = new FakeAudioContext();
+    const { player, onDone } = makePlayer(ctx);
+    player.start(RATE);
+    player.enqueue(frame());
+    ctx.sources[0]?.finish(); // the only frame played out before audio_end
+    expect(onDone).not.toHaveBeenCalled();
+    player.end();
+    expect(onDone).toHaveBeenCalledTimes(1);
+
+    const empty = makePlayer(new FakeAudioContext());
+    empty.player.start(RATE);
+    empty.player.end();
+    expect(empty.onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('stop() cancels what is queued without reporting done', () => {
+    vi.useFakeTimers();
+    const ctx = new FakeAudioContext();
+    const { player, onDone, onProgress } = makePlayer(ctx);
+    player.start(RATE);
+    player.enqueue(frame());
+    player.enqueue(frame());
+    player.stop();
+
+    expect(ctx.sources.every((s) => s.stopped && s.disconnect.mock.calls.length === 1)).toBe(true);
+    expect(onDone).not.toHaveBeenCalled();
+    expect(player.state).toBe('idle');
+    expect(player.queued).toBe(0);
+    expect(player.enqueue(frame())).toBe(false);
+    const calls = onProgress.mock.calls.length;
+    vi.advanceTimersByTime(1000);
+    expect(onProgress.mock.calls.length).toBe(calls); // the ticker is gone
+    ctx.sources[0]?.finish(); // a straggling onended is ignored
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('reports blocked when the autoplay policy keeps the context suspended, and resumes on a gesture', async () => {
+    vi.useFakeTimers();
+    const ctx = new FakeAudioContext();
+    ctx.state = 'suspended';
+    ctx.allowResume = false;
+    const { player, onStateChange } = makePlayer(ctx);
+    player.start(RATE);
+    player.enqueue(frame());
+    expect(ctx.resumeCalls).toBe(1);
+    expect(player.state).toBe('playing'); // not yet: the context gets a moment
+
+    vi.advanceTimersByTime(250);
+    expect(player.state).toBe('blocked');
+    expect(player.blocked).toBe(true);
+    expect(ctx.sources[0]?.startedAt).toBeCloseTo(0.02, 6); // queued anyway, from the top
+
+    // the user interacts with the page: the next gesture retries resume()
+    ctx.allowResume = true;
+    document.dispatchEvent(new Event('pointerdown'));
+    expect(ctx.resumeCalls).toBe(2);
+    expect(player.state).toBe('playing');
+    expect(onStateChange.mock.calls.map((c) => c[0])).toEqual(['playing', 'blocked', 'playing']);
+
+    // once running, gestures are no longer watched
+    document.dispatchEvent(new Event('pointerdown'));
+    expect(ctx.resumeCalls).toBe(2);
+  });
+
+  it('resume() from a click releases a blocked stream', async () => {
+    vi.useFakeTimers();
+    const ctx = new FakeAudioContext();
+    ctx.state = 'suspended';
+    ctx.allowResume = false;
+    const { player } = makePlayer(ctx);
+    player.start(RATE);
+    vi.advanceTimersByTime(250);
+    expect(player.state).toBe('blocked');
+
+    ctx.allowResume = true;
+    await player.resume();
+    expect(player.state).toBe('playing');
+  });
+
+  it('does not flash blocked when the context resumes in time', () => {
+    vi.useFakeTimers();
+    const ctx = new FakeAudioContext();
+    ctx.state = 'suspended';
+    const { player, onStateChange } = makePlayer(ctx);
+    player.start(RATE); // resume() is allowed and runs the context at once
+    vi.advanceTimersByTime(500);
+    expect(player.state).toBe('playing');
+    expect(onStateChange.mock.calls.map((c) => c[0])).toEqual(['playing']);
   });
 });

@@ -60,7 +60,7 @@ web/
     lib/                     framework-free code
       api.ts                 every route in API.md + the domain types + ApiError
       socket.ts              VoiceSocket, parseServerEvent, FrameAssembler
-      audio.ts               Recorder, playPcm16, encodeWav, resampling helpers
+      audio.ts               Recorder, StreamingPlayer, playPcm16, encodeWav, resampling helpers
       format.ts              ms, clock, relative time, numbers
       colors.ts              emotion / stage / route colors, labels, budgets
       ids.ts                 newSessionId() (32 hex), shortId()
@@ -74,6 +74,7 @@ web/
       tokens.css             every design token, dark + light
       global.css             reset, type scale (.display*, .mono, .muted), focus, motion
     test/setup.ts            vitest setup
+    test/fakeAudioContext.ts a Web Audio double for the playback tests
 ```
 
 ## Components
@@ -110,13 +111,21 @@ accent.
   `StageName`). Helpers: `spanOf`, `turnLatencyMs`, `attrList`.
 - **`lib/socket.ts`**: `VoiceSocket` (`connect`, `close`, `start({ sessionId, config })`,
   `sendText`, `sendAudioFrame`, `endOfUtterance`, `on` / `off`, `state`, `subscribe`).
-  Events: `transcript`, `reply`, `audio_start`, `audio_frame`, `audio` (assembled
-  `{ sampleRate, pcm16 }`), `audio_end`, `latency`, `error`, `state`, `open`, `close`,
-  `protocol_error`. Reconnects with exponential backoff and re-sends the last `start`. Use the
-  shared instance from `app/voiceSocket.ts` so the sidebar pill reflects it.
+  Events, in the per-turn order the server streams them: `transcript` (right after ASR, before
+  retrieval and the LLM), `reply` (before any synthesis), `audio_start`, one `audio_frame`
+  (`Int16Array`, sample rate) per binary frame as it arrives (the server synthesizes and sends a
+  sentence at a time, so frames come in bursts), `audio` (the assembled `{ sampleRate, pcm16 }`),
+  `audio_end`, `latency` (the TTS span's `first_audio_ms` attribute is the time to the first
+  frame); plus `error`, `state`, `open`, `close`, `protocol_error`. Reconnects with exponential
+  backoff and re-sends the last `start`. Use the shared instance from `app/voiceSocket.ts` so the
+  sidebar pill reflects it.
 - **`lib/audio.ts`**: `Recorder` (`start()`, `stop()` -> the clip, `level`, `onFrame` every
-  250 ms as 16 kHz PCM16), `playPcm16(pcm16, rate)` -> `{ stop, done }`, `encodeWav`,
-  `decodeWav`, `floatTo16kPcm16`, `pcm16ToFloat`, `resample`, `computeWaveform`.
+  250 ms as 16 kHz PCM16); `StreamingPlayer` (`start(sampleRate)`, `enqueue(pcm16)` schedules
+  each frame flush behind the previous one, or at once when it arrived late, so audio is never
+  dropped or reordered; `end()`, `stop()`, `resume()`; `onProgress(played, queued)`, `onDone`,
+  `onStateChange`; `state` is `blocked` while the autoplay policy holds the context, released by
+  the next user gesture); `playPcm16(pcm16, rate)` -> `{ stop, done }` for a whole clip;
+  `encodeWav`, `decodeWav`, `floatTo16kPcm16`, `pcm16ToFloat`, `resample`, `computeWaveform`.
 - **`lib/format.ts`**: `formatMs` (`412 ms`, `1.9 s`), `formatClock`, `formatRelative`,
   `formatDateTime`, `formatPercent`, `formatFixed`, `formatCompact`, `formatSigned`.
 - **`lib/colors.ts`**: `EMOTION_COLORS`, `STAGE_COLORS`, `ROUTE_COLORS`, `STAGE_ORDER`,
@@ -140,5 +149,13 @@ accent.
   colors never carry meaning alone (chips keep their text, timeline bars their label).
 - No new dependencies without listing them in your report; the lockfile is committed.
 - Tests: colocated `*.test.ts(x)`; mock `fetch` with `vi.stubGlobal`, drive `VoiceSocket`
-  through the `WebSocket` option (see `lib/socket.test.ts`).
+  through the `WebSocket` option (see `lib/socket.test.ts`), and play audio through
+  `test/fakeAudioContext.ts` (as the `context` option of `StreamingPlayer`, or stubbed as the
+  global `AudioContext`).
+- The live page's turn state (`pages/live/useLiveCall.ts`) follows the events: `transcribing`
+  -> `thinking` (`transcript`) -> `synthesizing` (`reply`: the text shows, the voice is being
+  made) -> `speaking` (the first `audio_frame`) -> `done` (`latency`). `useReplyPlayback` plays
+  the frames through a `StreamingPlayer` as they arrive; the card shows the animated bars and
+  played / received time until `audio_end`, then the scrubbable `AudioPlayer` with the WAV, and
+  "Tap to play" when the browser blocked autoplay.
 - Before handing off: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.

@@ -33,7 +33,8 @@ export interface ComposerProps {
   busy: boolean;
   /** The turn the status line walks: the one in flight, or the newest while its reply plays. */
   statusTurn: ThreadTurn | null;
-  /** The newest reply is playing. */
+  /** The newest reply is playing (as it streams in, or replayed), so the walk stays on Speaking
+   * after the turn's events are all in. */
   speaking: boolean;
   /** The selected system has not loaded its models yet: the first turn takes longer. */
   warmingUp: boolean;
@@ -72,21 +73,33 @@ const TYPED_STEPS: readonly Step[] = [
   { id: 'speaking', label: 'Speaking' },
 ];
 
-/** Index of the step a turn is on; `steps.length` once everything, playback included, is over. */
-function activeStep(turn: ThreadTurn, speaking: boolean): number {
+interface WalkPosition {
+  /** Index of the step the turn is on; `steps.length` once everything, playback included, is over. */
+  index: number;
+  /** The step at `index` has not begun: the one before it is finished and the turn is waiting on
+   * this one (the reply text is in, the first audio frame is not). */
+  pending: boolean;
+}
+
+/** Where the status line is for a turn. Each step turns active on the event that starts it:
+ * Transcribing on send, Thinking on `transcript`, Speaking on the first audio frame (between
+ * `reply` and that frame the voice is being synthesized, so Speaking shows as pending). */
+function walkPosition(turn: ThreadTurn, speaking: boolean): WalkPosition {
   const steps = turn.kind === 'spoken' ? SPOKEN_STEPS : TYPED_STEPS;
   const at = (id: string) => steps.findIndex((s) => s.id === id);
   switch (turn.status) {
     case 'transcribing':
-      return at('transcribing');
+      return { index: at('transcribing'), pending: false };
     case 'thinking':
-      return at('thinking');
+      return { index: at('thinking'), pending: false };
+    case 'synthesizing':
+      return { index: at('speaking'), pending: true };
     case 'speaking':
-      return at('speaking');
+      return { index: at('speaking'), pending: false };
     case 'done':
-      return speaking ? at('speaking') : steps.length;
+      return { index: speaking ? at('speaking') : steps.length, pending: false };
     case 'error':
-      return -1;
+      return { index: -1, pending: false };
   }
 }
 
@@ -243,7 +256,8 @@ export function Composer({
   } else if (micState === 'recording' || micState === 'stopping') {
     status = <StageWalk steps={SPOKEN_STEPS} active={0} />;
   } else if (statusTurn && (isPending(statusTurn) || (speaking && statusTurn.status === 'done'))) {
-    status = <StageWalk steps={statusTurn.kind === 'spoken' ? SPOKEN_STEPS : TYPED_STEPS} active={activeStep(statusTurn, speaking)} />;
+    const position = walkPosition(statusTurn, speaking);
+    status = <StageWalk steps={statusTurn.kind === 'spoken' ? SPOKEN_STEPS : TYPED_STEPS} active={position.index} pending={position.pending} />;
   } else {
     const ready = lastLatencyMs !== null;
     status = (
@@ -322,14 +336,18 @@ export function Composer({
   );
 }
 
-/** The stages of a turn as a row of steps: done, the active one (pulsing), still to come. */
-function StageWalk({ steps, active }: { steps: readonly Step[]; active: number }) {
+type StepState = 'done' | 'active' | 'pending' | 'todo';
+
+/** The stages of a turn as a row of steps: done, the active one (pulsing), still to come. With
+ * `pending` the step at `active` is next but has not begun (hollow dot, no ellipsis): the ones
+ * before it are finished and the turn is waiting on the event that starts it. */
+function StageWalk({ steps, active, pending = false }: { steps: readonly Step[]; active: number; pending?: boolean }) {
   return (
     <ol className={styles.walk} aria-label="Turn progress">
       {steps.map((step, i) => {
-        const state = i < active ? 'done' : i === active ? 'active' : 'todo';
+        const state: StepState = i < active ? 'done' : i === active ? (pending ? 'pending' : 'active') : 'todo';
         return (
-          <li key={step.id} className={cx(styles.step, styles[`step-${state}`])} aria-current={state === 'active' ? 'step' : undefined}>
+          <li key={step.id} className={cx(styles.step, styles[`step-${state}`])} aria-current={state === 'active' || state === 'pending' ? 'step' : undefined}>
             <span className={styles.stepDot} aria-hidden="true" />
             {step.label}
             {state === 'active' && '…'}

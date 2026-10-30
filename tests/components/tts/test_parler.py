@@ -12,7 +12,8 @@ from codemix.interfaces.tts import TTS
 
 
 def test_improved_uses_the_emotion_style(fake_backend: Any) -> None:
-    tts = ParlerTTS(ParlerTTSConfig(styles_path=DEFAULT_STYLES_PATH), backend=fake_backend)
+    cfg = ParlerTTSConfig(styles_path=DEFAULT_STYLES_PATH, loanwords=False)
+    tts = ParlerTTS(cfg, backend=fake_backend)
     assert isinstance(tts, TTS)
     audio = tts.speak("आपकी EMI कल due है।", Emotion.EMPATHETIC, Lang.HI_EN)
     assert audio.dtype == np.float32 and audio.ndim == 1 and audio.size == 100
@@ -40,10 +41,22 @@ def test_long_text_is_chunked_and_joined_with_silence(fake_backend: Any) -> None
     assert np.all(audio[100:150] == 0) and np.all(audio[:100] == 1)
 
 
+def test_speak_stream_yields_each_sentence_as_it_is_synthesized(fake_backend: Any) -> None:
+    tts = ParlerTTS(ParlerTTSConfig(transliterate=False), backend=fake_backend)
+    text = "Pehla sentence hai. Doosra sentence hai!"
+    chunks = tts.speak_stream(text, Emotion.NEUTRAL, Lang.HI_EN)
+    first = next(chunks)
+    assert [t for t, _ in fake_backend.calls] == ["Pehla sentence hai."]  # the second: not yet
+    assert first.dtype == np.float32 and first.size == 100
+    assert [c.size for c in chunks] == [100]
+    assert [t for t, _ in fake_backend.calls] == ["Pehla sentence hai.", "Doosra sentence hai!"]
+
+
 def test_blank_text_is_silent_without_calling_the_model(fake_backend: Any) -> None:
     tts = ParlerTTS(ParlerTTSConfig(), backend=fake_backend)
     audio = tts.speak("  ", Emotion.NEUTRAL, Lang.HI_EN)
     assert audio.size == 0 and audio.dtype == np.float32
+    assert list(tts.speak_stream("  ", Emotion.NEUTRAL, Lang.HI_EN)) == []
     assert fake_backend.calls == []
 
 
@@ -65,7 +78,7 @@ def test_romanized_telugu_is_spoken_from_telugu_script(fake_backend: Any) -> Non
     tts = ParlerTTS(ParlerTTSConfig(), backend=fake_backend)
     tts.speak("Meeru oka date cheppandi.", Emotion.NEUTRAL, Lang.TE_EN)
     spoken = fake_backend.calls[-1][0]
-    assert "date" in spoken and "మీరు" in spoken and "Meeru" not in spoken  # English stays Latin
+    assert "డేట్" in spoken and "మీరు" in spoken and "Meeru" not in spoken  # date -> డేట్ (lexicon)
     raw = ParlerTTS(ParlerTTSConfig(transliterate=False), backend=fake_backend)
     raw.speak("Meeru oka date cheppandi.", Emotion.NEUTRAL, Lang.TE_EN)
     assert fake_backend.calls[-1][0] == "Meeru oka date cheppandi."
@@ -78,3 +91,13 @@ def test_config_speakers_override_the_style_table(fake_backend: Any) -> None:
     tts.speak("नमस्ते", Emotion.NEUTRAL, Lang.HI_EN)
     (_, te), (_, hi) = fake_backend.calls
     assert te.startswith("Prakash speaks") and hi.startswith("Divya speaks")  # hi-en: table default
+
+
+def test_loanwords_are_spelled_in_the_voice_script(fake_backend: Any) -> None:
+    tts = ParlerTTS(ParlerTTSConfig(), backend=fake_backend)
+    tts.speak("Meeru UPI dwara payment cheyavachu.", Emotion.NEUTRAL, Lang.TE_EN)
+    spoken = fake_backend.calls[-1][0]
+    assert "పేమెంట్" in spoken and "యూపీఐ" in spoken and "మీరు" in spoken
+    raw = ParlerTTS(ParlerTTSConfig(loanwords=False), backend=fake_backend)
+    raw.speak("Meeru UPI dwara payment cheyavachu.", Emotion.NEUTRAL, Lang.TE_EN)
+    assert "payment" in fake_backend.calls[-1][0] and "UPI" in fake_backend.calls[-1][0]

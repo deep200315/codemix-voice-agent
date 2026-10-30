@@ -7,6 +7,7 @@ import { encodeWav } from '@/lib/audio';
 
 import { CallThread } from './CallThread';
 import type { ThreadTurn } from './turn';
+import type { ReplyPlayback } from './useReplyPlayback';
 
 const TRACE: Trace = {
   trace_id: 'abc123def4567890',
@@ -105,6 +106,60 @@ describe('CallThread', () => {
     expect(await within(dialog).findByText('Payments made before the 5th carry no late fee.')).toBeInTheDocument();
     expect(within(dialog).getByText('faq.md')).toBeInTheDocument();
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/v1/kb?config=local_best&ids=faq%231');
+  });
+
+  it('shows the reply text before any audio, the streaming row while the voice arrives, and the clip player once it is whole', async () => {
+    const user = userEvent.setup();
+    const synthesizing: ThreadTurn = { ...typed, id: 't4', index: 4, trace: undefined, status: 'synthesizing' };
+    const { rerender } = render(<CallThread turns={[synthesizing]} />);
+
+    // reply event: the text and its chips, the voice not yet
+    expect(screen.getByText('Namaste! Nenu artham chesukunnanu.')).toBeInTheDocument();
+    expect(screen.getByText('Empathetic')).toBeInTheDocument();
+    expect(screen.getByText('Synthesizing the voice…')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Speaking' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Play the reply' })).not.toBeInTheDocument();
+
+    // audio_start readies the player, but nothing is heard until the first frame
+    const playback: ReplyPlayback = { turnId: 't4', state: 'playing', playedSeconds: 1.2, queuedSeconds: 3.5, supported: true, resume: vi.fn(), stop: vi.fn() };
+    rerender(<CallThread turns={[synthesizing]} playback={{ ...playback, playedSeconds: 0, queuedSeconds: 0 }} />);
+    expect(screen.getByText('Synthesizing the voice…')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Speaking' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Reply audio, streaming' })).not.toBeInTheDocument();
+
+    // first frame: speaking, with the bars and the played / received clock
+    const speaking: ThreadTurn = { ...synthesizing, status: 'speaking' };
+    rerender(<CallThread turns={[speaking]} playback={playback} />);
+    expect(screen.getByRole('img', { name: 'Speaking' })).toBeInTheDocument();
+    const strip = screen.getByRole('group', { name: 'Reply audio, streaming' });
+    expect(within(strip).getByRole('img', { name: 'Playing the reply as it arrives' })).toBeInTheDocument();
+    expect(strip).toHaveTextContent('0:01 / 0:03');
+    expect(strip).toHaveTextContent('live');
+    expect(screen.queryByText('Synthesizing the voice…')).not.toBeInTheDocument();
+
+    // the browser refused to start the audio: one tap resumes it
+    const blocked: ReplyPlayback = { ...playback, state: 'blocked', playedSeconds: 0 };
+    rerender(<CallThread turns={[speaking]} playback={blocked} />);
+    expect(screen.queryByRole('img', { name: 'Speaking' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tap to play' }));
+    expect(blocked.resume).toHaveBeenCalledTimes(1);
+
+    // no AudioContext at all: the row still shows that audio is arriving
+    rerender(<CallThread turns={[speaking]} />);
+    expect(within(screen.getByRole('group', { name: 'Reply audio, streaming' })).getByRole('img', { name: 'Reply audio arriving' })).toBeInTheDocument();
+
+    // audio_end: the scrubbable clip player, not auto-played (the stream is speaking the tail)
+    const done: ThreadTurn = { ...speaking, status: 'done', trace: TRACE, replyAudio: encodeWav(new Int16Array(2400), 24000) };
+    rerender(<CallThread turns={[done]} playback={playback} autoPlayLatest />);
+    expect(screen.getByRole('button', { name: 'Play the reply' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Reply audio, streaming' })).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Speaking' })).toBeInTheDocument();
+    expect(document.querySelector('audio')).not.toHaveAttribute('autoplay');
+
+    // the stream finished: quiet card, the player stays for replay
+    rerender(<CallThread turns={[done]} playback={{ ...playback, state: 'idle', playedSeconds: 3.5 }} />);
+    expect(screen.queryByRole('img', { name: 'Speaking' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play the reply' })).toBeInTheDocument();
   });
 
   it('shows an inline error row with a retry for a failed typed turn', async () => {

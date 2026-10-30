@@ -43,6 +43,18 @@ def test_cold_is_per_tracer() -> None:
         assert span is not None and span.cold
 
 
+def test_elapsed_ms_marks_a_moment_inside_the_stage() -> None:
+    rec = Tracer().trace()
+    with rec.stage(StageName.TTS) as span:
+        time.sleep(0.01)
+        span.set("first_audio_ms", span.elapsed_ms())
+        time.sleep(0.01)
+    tts = rec.build().span(StageName.TTS)
+    assert tts is not None
+    first = tts.attributes["first_audio_ms"]
+    assert isinstance(first, float) and 10.0 <= first < tts.ms
+
+
 def test_span_recorded_when_stage_raises() -> None:
     rec = Tracer().trace()
     with pytest.raises(RuntimeError), rec.stage(StageName.LLM):

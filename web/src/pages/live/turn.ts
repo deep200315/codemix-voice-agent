@@ -18,9 +18,12 @@ import {
 } from '@/lib/api';
 
 /** Where a turn is in the pipeline, as the composer's status line walks it: `transcribing`
- * (spoken turns, until the `transcript` event), `thinking` (until `reply`), `speaking` (until
- * `latency`), then `done`; `error` when the server answered with one or the connection died. */
-export type TurnStatus = 'transcribing' | 'thinking' | 'speaking' | 'done' | 'error';
+ * (spoken turns, until the `transcript` event), `thinking` (until `reply`), `synthesizing` (the
+ * reply text is in and shown; until the first audio frame), `speaking` (from the first frame
+ * until `latency`), then `done`; `error` when the server answered with one or the connection
+ * died. The server streams the reply a sentence at a time, so `speaking` begins seconds before
+ * the audio is complete and playback can outlast `done`. */
+export type TurnStatus = 'transcribing' | 'thinking' | 'synthesizing' | 'speaking' | 'done' | 'error';
 
 export interface TurnError {
   /** PROTOCOL.md error code (`no_audio`, `pipeline_error`...); `null` for client-side failures. */
@@ -91,6 +94,26 @@ export function turnLang(turn: ThreadTurn): Lang | null {
 export function turnRoute(turn: ThreadTurn): Route | null {
   const route = lastSpan(turn.trace, 'route')?.attributes.route;
   return typeof route === 'string' && (ROUTES as readonly string[]).includes(route) ? (route as Route) : null;
+}
+
+/** When the first reply audio left the TTS stage, in ms from that stage's start: the
+ * `first_audio_ms` attribute the server puts on the TTS span when it streams sentence by
+ * sentence (the span's `ms` is the whole synthesis). `null` when the trace does not carry it. */
+export function firstAudioMs(trace: Trace | null | undefined): number | null {
+  const value = lastSpan(trace, 'tts')?.attributes.first_audio_ms;
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? Number.parseFloat(value) : Number.NaN;
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/** Ms from the start of the turn to the first reply audio: everything before the TTS span plus
+ * its `first_audio_ms`. `null` when the trace has no first-audio mark. */
+export function firstAudioFromTurnStartMs(trace: Trace | null | undefined): number | null {
+  const first = firstAudioMs(trace);
+  if (first === null || !trace) return null;
+  const tts = trace.spans.map((s) => s.stage).lastIndexOf('tts');
+  let before = 0;
+  for (const span of trace.spans.slice(0, tts)) before += span.ms;
+  return before + first;
 }
 
 /** Caller audio length in ms: the transcript's `audio_ms` once known, else the recorded length. */

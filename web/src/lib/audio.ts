@@ -2,9 +2,10 @@
  *
  * Capture: `getUserMedia` -> `AudioContext` -> `AudioWorklet` (inline module via a Blob URL;
  * `ScriptProcessorNode` when worklets are unavailable) -> mono float -> 16 kHz -> PCM16 ->
- * `onFrame` every ~250 ms, plus a live RMS level for the meter ring. Playback: an
- * `AudioBuffer` at the reply's sample rate. The pure helpers at the top are what the tests
- * cover; nothing in them touches the DOM. */
+ * `onFrame` every ~250 ms, plus a live RMS level for the meter ring. Playback: `StreamingPlayer`
+ * schedules each reply frame as an `AudioBuffer` at the reply's sample rate as it arrives (the
+ * server synthesizes and sends a sentence at a time); `playPcm16` plays a clip that is already
+ * whole. The pure helpers at the top are what the tests cover; nothing in them touches the DOM. */
 
 export const TARGET_SAMPLE_RATE = 16_000;
 export const DEFAULT_FRAME_MS = 250;
@@ -301,6 +302,282 @@ export function playPcm16(pcm16: Int16Array, sampleRate: number, context: AudioC
     done,
     duration,
   };
+}
+
+// ---- streaming playback ------------------------------------------------------------------------
+
+/** `idle` before `start()` and after `stop()`; `playing` while frames are scheduled (also while
+ * waiting for the next one); `blocked` when the browser's autoplay policy keeps the context
+ * suspended; `done` once `end()` was called and the last frame has played. */
+export type StreamingPlayerState = 'idle' | 'playing' | 'blocked' | 'done';
+
+export interface StreamingPlayerOptions {
+  /** The context to play through (tests, a page-owned context). Otherwise the shared one from
+   * `getAudioContext()`, picked up at `start`. */
+  context?: AudioContext;
+  /** Seconds of lead for a frame that cannot sit flush behind the previous one (the first frame,
+   * or one that arrived after its slot had passed). Scheduling it this far ahead instead of at
+   * exactly "now" lets the next frame be placed back to back with it instead of racing the
+   * render thread (default 20 ms). */
+  leadSeconds?: number;
+  /** How often `onProgress` fires while playing (default 100 ms). */
+  progressIntervalMs?: number;
+  /** A suspended context is reported `blocked` after this long without resuming, so a context
+   * that merely takes a moment does not flash the affordance (default 250 ms). */
+  blockedAfterMs?: number;
+  /** Seconds played and seconds queued (received) so far; also after every `enqueue`. */
+  onProgress?: (playedSeconds: number, totalQueuedSeconds: number) => void;
+  /** The stream was `end()`ed and its last frame has played. Not called after `stop()`. */
+  onDone?: () => void;
+  onStateChange?: (state: StreamingPlayerState) => void;
+}
+
+interface Segment {
+  /** Context time the frame starts at. */
+  at: number;
+  /** Seconds. */
+  duration: number;
+}
+
+const GESTURE_EVENTS = ['pointerdown', 'keydown', 'touchend'] as const;
+
+/** Plays reply audio as it arrives: `start(sampleRate)` on `audio_start`, `enqueue(pcm16)` per
+ * binary frame, `end()` on `audio_end`. Each frame becomes an `AudioBuffer` scheduled at the
+ * running end of the previous one, so frames that are in before their slot play back to back;
+ * a frame that arrives after its slot has passed (synthesis slower than real time) starts right
+ * away, which leaves a gap but never drops or reorders audio. When the autoplay policy keeps the
+ * context suspended the player reports `blocked`, keeps queueing, and resumes on the next user
+ * gesture (or an explicit `resume()` from a click); everything queued then plays from the top. */
+export class StreamingPlayer {
+  private readonly givenContext: AudioContext | undefined;
+  private readonly leadSeconds: number;
+  private readonly progressIntervalMs: number;
+  private readonly blockedAfterMs: number;
+  private readonly onProgress: StreamingPlayerOptions['onProgress'];
+  private readonly onDone: StreamingPlayerOptions['onDone'];
+  private readonly onStateChange: StreamingPlayerOptions['onStateChange'];
+
+  private context: AudioContext | null = null;
+  private sampleRate = 0;
+  private nextStart: number | null = null;
+  private segments: Segment[] = [];
+  private sources = new Set<AudioBufferSourceNode>();
+  private queuedSeconds = 0;
+  private gapCount = 0;
+  private gapSeconds = 0;
+  private ended = false;
+  private _state: StreamingPlayerState = 'idle';
+  private ticker: ReturnType<typeof setInterval> | null = null;
+  private blockedTimer: ReturnType<typeof setTimeout> | null = null;
+  private unwatch: (() => void) | null = null;
+
+  constructor(options: StreamingPlayerOptions = {}) {
+    this.givenContext = options.context;
+    this.leadSeconds = options.leadSeconds ?? 0.02;
+    this.progressIntervalMs = options.progressIntervalMs ?? 100;
+    this.blockedAfterMs = options.blockedAfterMs ?? 250;
+    this.onProgress = options.onProgress;
+    this.onDone = options.onDone;
+    this.onStateChange = options.onStateChange;
+  }
+
+  /** `true` when this browser has an `AudioContext` at all. */
+  static get supported(): boolean {
+    return typeof AudioContext !== 'undefined';
+  }
+
+  get state(): StreamingPlayerState {
+    return this._state;
+  }
+
+  /** The autoplay policy is holding the audio back; `resume()` from a user gesture releases it. */
+  get blocked(): boolean {
+    return this._state === 'blocked';
+  }
+
+  /** Seconds of audio received so far. */
+  get queued(): number {
+    return this.queuedSeconds;
+  }
+
+  /** Seconds of audio played so far (gaps excluded). */
+  get played(): number {
+    if (this._state === 'done') return this.queuedSeconds;
+    const context = this.context;
+    if (!context) return 0;
+    const now = context.currentTime;
+    let played = 0;
+    for (const segment of this.segments) {
+      if (now <= segment.at) break; // segments are in time order
+      played += Math.min(segment.duration, now - segment.at);
+    }
+    return played;
+  }
+
+  /** Silence inserted because frames arrived after their slot: how often, and how much. */
+  get gaps(): { count: number; seconds: number } {
+    return { count: this.gapCount, seconds: this.gapSeconds };
+  }
+
+  /** Begins a new stream at `sampleRate` (the `audio_start` event's), cancelling one still
+   * playing. Creates or reuses the `AudioContext`. */
+  start(sampleRate: number): void {
+    this.stop();
+    const context = this.givenContext ?? getAudioContext();
+    this.context = context;
+    this.sampleRate = sampleRate;
+    this.setState('playing');
+    if (context.state === 'suspended') {
+      this.watchForResume(context); // before resume(), so a context that runs at once is seen
+      void context.resume().catch(() => undefined);
+    }
+    this.ticker = setInterval(() => this.emitProgress(), this.progressIntervalMs);
+  }
+
+  /** Schedules one frame; `false` when there is no stream to add it to (before `start`, after
+   * `end` or `stop`) or the frame is empty. */
+  enqueue(pcm16: Int16Array): boolean {
+    const context = this.context;
+    if (!context || this.ended || pcm16.length === 0) return false;
+    const duration = pcm16.length / this.sampleRate;
+    const buffer = context.createBuffer(1, pcm16.length, this.sampleRate);
+    buffer.copyToChannel(pcm16ToFloat(pcm16), 0);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+
+    const now = context.currentTime;
+    let at: number;
+    if (this.nextStart !== null && this.nextStart > now) {
+      at = this.nextStart; // flush behind the previous frame
+    } else {
+      at = now + this.leadSeconds;
+      if (this.nextStart !== null) {
+        this.gapCount += 1;
+        this.gapSeconds += at - this.nextStart;
+      }
+    }
+    this.segments.push({ at, duration });
+    this.nextStart = at + duration;
+    this.queuedSeconds += duration;
+    this.sources.add(source);
+    source.onended = () => {
+      if (!this.sources.delete(source)) return;
+      source.disconnect();
+      this.maybeDone();
+    };
+    source.start(at);
+    this.emitProgress();
+    return true;
+  }
+
+  /** No more frames are coming (`audio_end`): `onDone` fires once the queue has played out, at
+   * once if it already has. */
+  end(): void {
+    if (!this.context || this.ended) return;
+    this.ended = true;
+    this.maybeDone();
+  }
+
+  /** Cancels playback and drops the queue. `onDone` is not called. */
+  stop(): void {
+    const sources = Array.from(this.sources);
+    this.sources.clear();
+    for (const source of sources) {
+      source.onended = null;
+      try {
+        source.stop();
+      } catch {
+        // never started or already stopped
+      }
+      source.disconnect();
+    }
+    this.clearTimers();
+    this.unwatch?.();
+    this.context = null;
+    this.nextStart = null;
+    this.segments = [];
+    this.queuedSeconds = 0;
+    this.gapCount = 0;
+    this.gapSeconds = 0;
+    this.ended = false;
+    this.setState('idle');
+  }
+
+  /** From a user gesture while `blocked`: resumes the context, and with it everything queued. */
+  resume(): Promise<void> {
+    const context = this.context;
+    if (!context) return Promise.resolve();
+    return context.resume().then(() => {
+      if (this.context === context && this._state === 'blocked') this.setState('playing');
+    });
+  }
+
+  // ---- internals ------------------------------------------------------------------------------
+
+  private maybeDone(): void {
+    if (!this.ended || this.sources.size > 0 || this._state === 'done' || this._state === 'idle') return;
+    this.clearTimers();
+    this.unwatch?.();
+    this.setState('done');
+    this.emitProgress();
+    this.onDone?.();
+  }
+
+  private emitProgress(): void {
+    if (!this.onProgress || !this.context) return;
+    this.onProgress(this.played, this.queuedSeconds);
+  }
+
+  /** Waits for a suspended context: `blocked` after a moment, `playing` again when it runs. Any
+   * pointer or key gesture on the page retries `resume()`, which is what the policy wants. */
+  private watchForResume(context: AudioContext): void {
+    const onStateChange = () => {
+      if (this.context !== context) return;
+      if (context.state === 'running') {
+        this.unwatch?.();
+        if (this._state === 'blocked') this.setState('playing');
+      } else if (context.state === 'closed') {
+        this.stop();
+      }
+    };
+    const onGesture = () => {
+      void context.resume().catch(() => undefined);
+    };
+    context.addEventListener('statechange', onStateChange);
+    const doc = typeof document === 'undefined' ? null : document;
+    for (const name of GESTURE_EVENTS) doc?.addEventListener(name, onGesture, { capture: true, passive: true });
+    this.blockedTimer = setTimeout(() => {
+      this.blockedTimer = null;
+      if (this.context === context && context.state === 'suspended' && this._state === 'playing') this.setState('blocked');
+    }, this.blockedAfterMs);
+    this.unwatch = () => {
+      context.removeEventListener('statechange', onStateChange);
+      for (const name of GESTURE_EVENTS) doc?.removeEventListener(name, onGesture, { capture: true });
+      if (this.blockedTimer !== null) {
+        clearTimeout(this.blockedTimer);
+        this.blockedTimer = null;
+      }
+      this.unwatch = null;
+    };
+  }
+
+  private clearTimers(): void {
+    if (this.ticker !== null) {
+      clearInterval(this.ticker);
+      this.ticker = null;
+    }
+    if (this.blockedTimer !== null) {
+      clearTimeout(this.blockedTimer);
+      this.blockedTimer = null;
+    }
+  }
+
+  private setState(state: StreamingPlayerState): void {
+    if (state === this._state) return;
+    this._state = state;
+    this.onStateChange?.(state);
+  }
 }
 
 /** Decodes a clip (WAV or anything the browser can decode) to mono float samples. Falls back

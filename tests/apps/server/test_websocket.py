@@ -1,3 +1,5 @@
+import time
+import wave
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -12,6 +14,8 @@ from fastapi.testclient import TestClient
 
 from codemix.apps.server.app import create_app
 from codemix.audio.io import pcm16_to_float
+from codemix.components.tts.chunking import split_sentences
+from codemix.domain.enums import StageName
 from codemix.domain.events import (
     AudioEndEvent,
     AudioStartEvent,
@@ -19,11 +23,15 @@ from codemix.domain.events import (
     LatencyEvent,
     ReplyEvent,
     TranscriptEvent,
+    parse_event,
 )
 
 MakeClient = Callable[..., TestClient]
 Send = Callable[..., None]
 Receive = Callable[[Any], list[Any]]
+
+STUB_SR = 24_000
+STUB_SAMPLES_PER_WORD = int(STUB_SR * 0.3)
 
 
 def _split(turn: list[Any]) -> tuple[list[Any], bytes]:
@@ -34,6 +42,16 @@ def _split(turn: list[Any]) -> tuple[list[Any], bytes]:
     assert all(k is bytes for k in kinds[first + 1 : last])
     assert bytes not in kinds[:first] + kinds[last + 1 :]
     return events, b"".join(m for m in turn if isinstance(m, bytes))
+
+
+def _sentence_frames(reply: str, frame_ms: int) -> list[int]:
+    """Frame byte sizes for the stub voice: each sentence cut on its own, 0.3 s per word."""
+    step = 2 * (STUB_SR * frame_ms // 1000)
+    sizes: list[int] = []
+    for sentence in split_sentences(reply):
+        n = 2 * STUB_SAMPLES_PER_WORD * len(sentence.split())
+        sizes += [step] * (n // step) + ([n % step] if n % step else [])
+    return sizes
 
 
 def test_fixture_wav_streams_transcript_reply_audio_latency_in_order(
@@ -55,17 +73,99 @@ def test_fixture_wav_streams_transcript_reply_audio_latency_in_order(
     assert transcript.transcript.text == "sir meri salary late aayi hai"
     assert transcript.transcript.audio_ms == 1000
     assert reply.reply.citations == ("policy-1",)
-    assert start.sample_rate == 24_000 and start.encoding == "pcm16"
+    assert start.sample_rate == STUB_SR and start.encoding == "pcm16"
 
     n_words = len(reply.reply.text.split())
-    assert end.n_samples == len(audio) // 2 == int(24_000 * 0.3 * n_words)
-    assert end.n_frames == sum(isinstance(m, bytes) for m in turn)
-    assert end.n_frames == -(-end.n_samples // 4_800)  # 200 ms frames, last one partial
+    assert end.n_samples == len(audio) // 2 == STUB_SAMPLES_PER_WORD * n_words
+    frames = [len(m) for m in turn if isinstance(m, bytes)]
+    assert end.n_frames == len(frames)
+    # 200 ms frames per sentence: 7 full plus a 100 ms remainder for the first sentence, then
+    # 9 full for the second, so no frame spans the sentence boundary.
+    assert frames == _sentence_frames(reply.reply.text, 200) == [9_600] * 7 + [4_800] + [9_600] * 9
     assert np.all(pcm16_to_float(audio) == 0.0)  # the stub TTS speaks silence
 
     stages = [s.stage for s in latency.trace.spans]
     assert [s.value for s in stages] == ["vad", "asr", "lid", "rag", "route", "llm", "guard", "tts"]
     assert all(s.cold for s in latency.trace.spans)
+    tts = latency.trace.span(StageName.TTS)
+    assert tts is not None and 0.0 <= tts.attributes["first_audio_ms"] <= tts.ms
+
+
+def test_sentences_stream_out_while_later_ones_are_still_being_made(
+    repo_root: Path,
+    tmp_path: Path,
+    fixture_pcm: Callable[[float], bytes],
+    send: Send,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With a slow voice, transcript and reply arrive before any audio and each sentence's frames
+    go out as soon as that sentence is synthesized; the log still holds the whole reply."""
+    from codemix.apps.turn_log import TurnLog
+    from codemix.components.stubs.tts import StubTTS
+
+    reply = "Ji bilkul. Aapka EMI kal due hai. Kya aap pay kar payenge?"  # 2, 5 and 5 words
+    done_at: list[float] = []
+    real_speak = StubTTS.speak
+
+    def slow_speak(self: StubTTS, text: str, emotion: Any, lang: Any) -> np.ndarray:
+        time.sleep(0.2)
+        done_at.append(time.perf_counter())
+        return real_speak(self, text, emotion, lang)
+
+    monkeypatch.setattr(StubTTS, "speak", slow_speak)
+    stub = (repo_root / "configs" / "stub.yaml").read_text(encoding="utf-8")
+    small = f'small: {{kind: stub, reply: {{text: "{reply}", emotion: empathetic}}}}'
+    (tmp_path / "slow.yaml").write_text(stub.replace("small: {kind: stub}", small), "utf-8")
+    log = TurnLog(tmp_path / "traffic")
+    app = create_app(
+        [tmp_path / "slow.yaml"], repo_root / "scenarios", log_dir=log.root, web_dir=None
+    )
+
+    turn: list[Any] = []
+    reply_at = first_frame_at = 0.0
+    with TestClient(app).websocket_connect("/v1/ws") as ws:
+        ws.send_json({"type": "start", "session_id": "call-slow", "config": "slow"})
+        send(ws, fixture_pcm(0.5))
+        while True:
+            message = ws.receive()
+            if message.get("bytes") is not None:
+                first_frame_at = first_frame_at or time.perf_counter()
+                turn.append(message["bytes"])
+                continue
+            event = parse_event(message["text"])
+            turn.append(event)
+            if isinstance(event, ReplyEvent):
+                reply_at = time.perf_counter()
+            if isinstance(event, LatencyEvent | ErrorEvent):
+                break
+
+    events, audio = _split(turn)
+    assert [type(e) for e in events] == [
+        TranscriptEvent,
+        ReplyEvent,
+        AudioStartEvent,
+        AudioEndEvent,
+        LatencyEvent,
+    ]
+    assert events[1].reply.text == reply
+    assert len(done_at) == 3
+    assert reply_at < done_at[0]  # the reply went out before its first sentence was synthesized
+    assert done_at[0] < first_frame_at < done_at[1]  # frames of sentence 1 before sentence 2 exists
+    frames = [len(m) for m in turn if isinstance(m, bytes)]
+    assert frames == _sentence_frames(reply, 250)
+    # The one short frame closes sentence 1 mid-stream (framing the reply as a whole would put
+    # it last): sentences 2 and 3 are six full 250 ms frames each.
+    assert frames == [12_000, 12_000, 4_800] + [12_000] * 12
+    end = events[3]
+    assert end.n_frames == len(frames)
+    assert end.n_samples == len(audio) // 2 == STUB_SAMPLES_PER_WORD * 12
+    tts = events[4].trace.span(StageName.TTS)
+    assert tts is not None and 200.0 <= tts.attributes["first_audio_ms"] < tts.ms
+
+    [rec] = log.log.read()
+    assert rec.reply_audio_ref and rec.trace_id == events[4].trace.trace_id
+    with wave.open(str(log.root / rec.reply_audio_ref), "rb") as w:
+        assert (w.getframerate(), w.getnframes()) == (STUB_SR, end.n_samples)  # the whole reply
 
 
 def test_multi_utterance_session_keeps_dialogue_state(
@@ -192,3 +292,36 @@ def test_pipeline_failures_become_error_events(
     assert isinstance(error, ErrorEvent) and error.code == "pipeline_error"
     assert "no-such-scenario" in error.message
     assert isinstance(turn[-1], LatencyEvent)
+
+
+def test_a_voice_failing_mid_reply_ends_the_turn_with_an_error(
+    make_client: MakeClient,
+    fixture_pcm: Callable[[float], bytes],
+    send: Send,
+    receive: Receive,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Events already sent stay sent; the turn then ends with `error`, no audio_end / latency."""
+    from codemix.components.stubs.tts import StubTTS
+
+    real_speak = StubTTS.speak
+
+    def flaky_speak(self: StubTTS, text: str, emotion: Any, lang: Any) -> np.ndarray:
+        if text.startswith("Aap"):  # the stub reply's second sentence
+            raise RuntimeError("voice gave up")
+        return real_speak(self, text, emotion, lang)
+
+    monkeypatch.setattr(StubTTS, "speak", flaky_speak)
+    with make_client().websocket_connect("/v1/ws") as ws:
+        send(ws, fixture_pcm(0.5))
+        turn = receive(ws)
+        monkeypatch.setattr(StubTTS, "speak", real_speak)
+        send(ws, fixture_pcm(0.5))
+        again = receive(ws)
+
+    kinds = [type(m) for m in turn]
+    assert kinds[:3] == [TranscriptEvent, ReplyEvent, AudioStartEvent]
+    assert kinds[-1] is ErrorEvent and turn[-1].code == "pipeline_error"
+    assert "voice gave up" in turn[-1].message
+    assert all(k is bytes for k in kinds[3:-1]) and len(kinds) > 4  # sentence 1 was streamed
+    assert isinstance(again[-1], LatencyEvent)  # the socket outlives the failed turn

@@ -49,5 +49,10 @@ _LEXICONS: dict[Lang, frozenset[str]] = {
 
 
 def is_romanized_indic(token: str, lang: Lang) -> bool:
-    """True if `token` (any case) is a known romanized word of the Indic side of `lang`."""
+    """True if `token` (any case) is a known romanized word of the Indic side of `lang`.
+
+    All-caps acronyms are never one: "EMI" is not the Telugu "emi" (ఏమి, "what").
+    """
+    if len(token) > 1 and token.isupper():
+        return False
     return token.lower() in _LEXICONS[lang]

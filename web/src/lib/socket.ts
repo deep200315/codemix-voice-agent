@@ -1,17 +1,36 @@
 /** The voice WebSocket (src/codemix/apps/server/PROTOCOL.md) as a small event emitter.
  *
  *   const socket = new VoiceSocket();
- *   socket.on('reply', (reply) => ...);
- *   socket.on('audio', ({ sampleRate, pcm16 }) => playPcm16(pcm16, sampleRate));
+ *   const player = new StreamingPlayer();
+ *   socket.on('reply', (reply) => ...);                       // text first, before any audio
+ *   socket.on('audio_start', ({ sample_rate }) => player.start(sample_rate));
+ *   socket.on('audio_frame', (pcm16) => player.enqueue(pcm16)); // play as the frames arrive
+ *   socket.on('audio', ({ sampleRate, pcm16 }) => encodeWav(pcm16, sampleRate)); // the whole clip
+ *   socket.on('audio_end', () => player.end());
  *   socket.connect();
  *   socket.start({ sessionId: newSessionId(), config: 'local_best' });
  *   socket.sendText('Hello andi');
  *
- * Reconnects with exponential backoff when the server drops the connection and re-sends the
- * last `start` so the call resumes under the same session id. `state` is readable at any time
- * and observable through `subscribe` (`useSyncExternalStore` friendly). Pure pieces
- * (`parseServerEvent`, `FrameAssembler`) are exported for tests and for anyone who wants the
- * protocol without the connection. */
+ * Event order per turn, as the server streams it (each stage is sent as soon as it finishes):
+ *
+ *   1. `transcript`   right after ASR + normalization (typed turns: immediately), before
+ *                     retrieval and the LLM
+ *   2. `reply`        when the dialogue stack (LLM + guard) is done, before any synthesis
+ *   3. `audio_start`  immediately after `reply`, with the sample rate
+ *   4. `audio_frame`  once per binary frame (PCM16, <= 250 ms each). The server synthesizes the
+ *                     reply a sentence at a time and sends each sentence's frames as it completes,
+ *                     so frames come in bursts with possible gaps between sentences; a frame never
+ *                     spans two sentences. Playback should start at the first frame and keep
+ *                     going as frames arrive, never dropping or reordering them.
+ *   5. `audio`        the assembled clip, then `audio_end` with the server's counts
+ *   6. `latency`      the trace; its TTS span's `ms` is the full synthesis time and its
+ *                     `first_audio_ms` attribute the time to the first frame
+ *
+ * or exactly one `error` in place of the rest. Reconnects with exponential backoff when the
+ * server drops the connection and re-sends the last `start` so the call resumes under the same
+ * session id. `state` is readable at any time and observable through `subscribe`
+ * (`useSyncExternalStore` friendly). Pure pieces (`parseServerEvent`, `FrameAssembler`) are
+ * exported for tests and for anyone who wants the protocol without the connection. */
 
 import { type AgentReply, type Trace, type Transcript, wsUrl } from './api';
 
@@ -157,8 +176,9 @@ export function parseServerEvent(raw: string): ServerEvent {
 }
 
 /** Collects the PCM16 frames of one reply: `start(sampleRate)` on `audio_start`, `push` per
- * binary frame, `end()` on `audio_end` returns the concatenated audio. Frames outside a reply
- * are ignored (`push` returns false). */
+ * binary frame (returns the frame as `Int16Array`, which the socket hands to `audio_frame`
+ * listeners), `end()` on `audio_end` returns the concatenated audio. Frames outside a reply
+ * are ignored (`push` returns null). */
 export class FrameAssembler {
   private frames: Int16Array[] = [];
   private sampleRate: number | null = null;
@@ -235,19 +255,26 @@ export function assembleFrames(frames: ReadonlyArray<ArrayBuffer | ArrayBufferVi
 
 export type SocketState = 'connecting' | 'open' | 'reconnecting' | 'closed';
 
-/** Everything a page can listen to. `event` fires for every JSON event before its specific
- * listener; `audio_frame` fires per binary frame (progressive playback) and `audio` once per
- * reply with the assembled clip. `close` fires when the connection drops (before reconnecting)
- * and when `close()` is called. */
+/** Everything a page can listen to, in the per-turn order of the header comment. `event` fires
+ * for every JSON event before its specific listener. `audio_frame` fires per binary frame
+ * between `audio_start` and `audio_end` (frames outside a reply are dropped) with the frame's
+ * samples and the reply's sample rate, for playback as it arrives; `audio` fires once per
+ * reply with the assembled clip, right before `audio_end`. `close` fires when the connection
+ * drops (before reconnecting) and when `close()` is called. */
 export interface VoiceSocketEvents {
   state: (state: SocketState) => void;
   open: () => void;
   close: (info: { code: number; reason: string; willReconnect: boolean }) => void;
   event: (event: ServerEvent) => void;
+  /** ASR + normalization are done; retrieval and the LLM have not run yet. */
   transcript: (transcript: Transcript | null) => void;
+  /** The reply text, before any of it is synthesized. */
   reply: (reply: AgentReply) => void;
+  /** Right after `reply`: the first frame follows as soon as the first sentence is synthesized. */
   audio_start: (event: AudioStartEvent) => void;
+  /** One binary frame (<= 250 ms of PCM16), in order, as it arrives. */
   audio_frame: (pcm16: Int16Array, sampleRate: number) => void;
+  /** The whole reply, assembled from the frames (`encodeWav` it for the thread). */
   audio: (audio: ReplyAudio) => void;
   audio_end: (event: AudioEndEvent) => void;
   latency: (trace: Trace) => void;

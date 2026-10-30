@@ -234,6 +234,10 @@ class ParlerTTSConfig(ConfigModel):
         default_factory=dict,
         description="Voice per language, e.g. {te-en: Prakash}; default: the style table's",
     )
+    loanwords: bool = Field(
+        default=True,
+        description="Spell English loanwords in the voice's script (text/lexicons/loanwords.tsv)",
+    )
 
 
 class SayTTSConfig(ConfigModel):
@@ -247,6 +251,9 @@ class SayTTSConfig(ConfigModel):
     sample_rate: int = Field(default=24_000, gt=0)
     transliterate: bool = Field(
         default=False, description="Write romanized Hindi/Telugu words in native script first"
+    )
+    loanwords: bool = Field(
+        default=False, description="Also spell English loanwords in the voice's script (lexicon)"
     )
     rate_scale: float = Field(default=1.0, gt=0.0, description="Multiplies every style's rate")
     sentence_silence_ms: int = Field(default=250, ge=0)

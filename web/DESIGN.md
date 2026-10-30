@@ -57,17 +57,24 @@ composer (bottom of the thread). Under 1000px the inspector becomes a tab above 
   dot), scenario, language chip (last LID), call id (mono, click to copy), **New call**.
 - **Thread:** caller and agent messages. Caller: "You", text, meta line (`spoken · conf 0.86 ·
   2.1 s` or `typed`), and for spoken turns a compact player of the recorded clip (local
-  blob). Agent: "Priya", text, chips: emotion (dot in its color), action, citations (each a
-  chip; click opens a popover with the chunk text from `/v1/kb?ids=`), reply player
-  (auto-plays, waveform bars, duration), `1.9 s` total latency. Scroll pins to the newest
-  turn; `aria-live="polite"` on the thread.
+  blob). Agent: "Priya", text (shown the moment the `reply` event lands, before any audio),
+  chips: emotion (dot in its color), action, citations (each a chip; click opens a popover with
+  the chunk text from `/v1/kb?ids=`), then the reply audio row: while the voice streams in, a
+  speaking state (three animated bars by the name, a strip of pulsing bars in the row, played /
+  received time, a `live` mark while frames still arrive); at `audio_end` the row becomes the
+  scrubbable player (waveform bars, duration) over the WAV; when the browser's autoplay policy
+  blocks the audio the row offers a small "Tap to play". `1.9 s` total latency. Scroll pins to
+  the newest turn; `aria-live="polite"` on the thread.
 - **Composer:** a large round mic button (click to start, click to stop; `Space` held also
   talks) with a live level meter ring and elapsed time while recording; a text field (Enter
   sends) for typed turns; a send button. While the agent works, a status line walks the
-  stages ("listening… → transcribing → thinking → speaking") from the events as they arrive.
+  stages ("listening… → transcribing → thinking → speaking") on the actual events: Thinking on
+  `transcript`, Speaking on the first audio frame (between `reply` and that frame it shows as
+  the next step, hollow dot, not yet pulsing), Ready once the trace is in and playback is over.
 - **Inspector tabs** for the selected turn (default: newest): **Timeline** (horizontal stage
   bars in stage colors with ms, cold/warm, the plan budget as a tick, total vs 1,480 ms
-  budget), **Retrieval** (chunks with scores, expandable text, the cited ones marked),
+  budget; a streamed TTS span also gets an accent tick and the label "first audio at 4.1 s"
+  from its `first_audio_ms`), **Retrieval** (chunks with scores, expandable text, the cited ones marked),
   **Routing** (route chip + reason, intent, sentiment, guard violations or "clean", schema
   valid / error, cascaded / regenerated, model versions), **Raw** (pretty JSON of the trace).
 - **Empty state:** serif headline "Start a call", the three systems as cards (name,
@@ -77,8 +84,13 @@ composer (bottom of the thread). Under 1000px the inspector becomes a tab above 
 
 Audio: capture with `getUserMedia` → `AudioContext` (an `AudioWorklet`; fall back to
 `ScriptProcessorNode`) → mono float → resample to 16 kHz → PCM16 → binary frames every
-250 ms; `end_of_utterance` on stop. Playback: collect the PCM16 frames between `audio_start`
-and `audio_end`, play through an `AudioBuffer` at `sample_rate`, and keep a WAV blob for the
+250 ms; `end_of_utterance` on stop. Playback: the server synthesizes and sends the reply a
+sentence at a time, so each PCM16 frame between `audio_start` and `audio_end` is played the
+moment it arrives (`StreamingPlayer`: an `AudioBuffer` per frame at `sample_rate`, scheduled
+flush behind the previous one; a frame that arrives after its slot starts at once, so slow
+synthesis means a pause between sentences, never dropped or reordered audio). Playback begins
+at the first frame; if the autoplay policy blocks it the card shows "Tap to play" and the next
+gesture releases the queue. The frames are also collected into a WAV blob for the scrubbable
 player and the thread.
 
 ## Calls (`/calls`, `/calls/:id`)

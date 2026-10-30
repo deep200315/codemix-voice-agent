@@ -153,6 +153,40 @@ describe('VoiceSocket', () => {
     expect(states).toEqual(['connecting', 'open']);
   });
 
+  it('emits the events of a turn in the streaming order: text first, then one audio_frame per binary frame, the clip, audio_end, latency', () => {
+    const socket = makeSocket();
+    const order: string[] = [];
+    const frames: number[][] = [];
+    socket.on('transcript', () => order.push('transcript'));
+    socket.on('reply', () => order.push('reply'));
+    socket.on('audio_start', (event) => order.push(`audio_start@${event.sample_rate}`));
+    socket.on('audio_frame', (pcm16, sampleRate) => {
+      order.push(`audio_frame@${sampleRate}`);
+      frames.push(Array.from(pcm16));
+    });
+    socket.on('audio', (audio) => order.push(`audio:${audio.pcm16.length}`));
+    socket.on('audio_end', (event) => order.push(`audio_end:${event.n_frames}`));
+    socket.on('latency', () => order.push('latency'));
+
+    socket.connect();
+    const ws = FakeWebSocket.instances[0];
+    if (!ws) throw new Error('no socket created');
+    ws.open();
+
+    ws.receive(pcmFrame([99])); // a binary frame outside a reply is dropped
+    ws.receive(JSON.stringify({ type: 'transcript', transcript: { text: 'hi', confidence: 1, audio_ms: 0, lang_tags: [] } }));
+    ws.receive(JSON.stringify({ type: 'reply', reply: { text: 'Namaste. Ela unnaru?', emotion: 'neutral', action: 'continue', citations: [] } }));
+    ws.receive(JSON.stringify({ type: 'audio_start', sample_rate: 24000, encoding: 'pcm16', channels: 1 }));
+    ws.receive(pcmFrame([1, 2])); // sentence 1
+    ws.receive(pcmFrame([3])); // sentence 2, arriving later
+    ws.receive(JSON.stringify({ type: 'audio_end', n_samples: 3, n_frames: 2 }));
+    ws.receive(JSON.stringify({ type: 'latency', trace: { trace_id: 't', spans: [{ stage: 'tts', ms: 3000, cold: false, model_version: 'parler', attributes: { first_audio_ms: 900 } }], total_ms: 3000 } }));
+
+    expect(order).toEqual(['transcript', 'reply', 'audio_start@24000', 'audio_frame@24000', 'audio_frame@24000', 'audio:3', 'audio_end:2', 'latency']);
+    expect(frames).toEqual([[1, 2], [3]]);
+    expect(socket.receivingAudio).toBe(false);
+  });
+
   it('reconnects with backoff and re-sends start', () => {
     vi.useFakeTimers();
     try {

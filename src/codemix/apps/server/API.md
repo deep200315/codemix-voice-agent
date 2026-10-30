@@ -28,12 +28,16 @@ A typed caller turn: the server runs `PipelineCache.run_text` (no VAD / ASR) and
 the same event sequence as `end_of_utterance` (`transcript.audio_ms` is 0, `confidence` 1.0).
 Blank text is a `bad_message` error.
 
-Every turn, spoken or typed, is logged (below). The `latency` event's `trace` carries every
-stage span with its attributes: retrieved `chunk_ids` and `scores` (rag), `route`, `reason`,
-`router`, `intent`, `sentiment` (route), `schema_valid`, `schema_error`, `cascaded`,
-`regenerated` (llm), `violations`, `n_violations` (guard), `lang` (lid), `model_version` per
-span. The client already knows its `session_id` (it sends it in `start`; it must generate one
-so the call can be opened later under `/calls/<session_id>`).
+Events go out as their stages finish: `transcript` before retrieval and the LLM, `reply`
+before any synthesis, then the reply audio one sentence at a time, each sentence's frames as
+soon as it is synthesized (PROTOCOL.md has the timing). Every turn, spoken or typed, is logged
+(below). The `latency` event's `trace` carries every stage span with its attributes: retrieved
+`chunk_ids` and `scores` (rag), `route`, `reason`, `router`, `intent`, `sentiment` (route),
+`schema_valid`, `schema_error`, `cascaded`, `regenerated` (llm), `violations`, `n_violations`
+(guard), `lang` (lid), `audio_s` and `first_audio_ms` (tts: the full synthesis time is the
+span's `ms`, the wait for the first frame is `first_audio_ms`), `model_version` per span. The
+client already knows its `session_id` (it sends it in `start`; it must generate one so the
+call can be opened later under `/calls/<session_id>`).
 
 ## Turn log
 
@@ -94,3 +98,22 @@ file's JSON as is. The frontend knows the shapes; the server does not interpret 
 ## Errors
 
 JSON `{"detail": "..."}` with 404 for unknown calls, configs, clips; 422 from validation.
+
+## TTS server (`codemix tts-serve`)
+
+A separate, stdlib-only server (`apps/tts_server.py`, default `127.0.0.1:8790`) that puts one
+config's TTS stage behind HTTP, for a voice whose dependencies clash with the rest of the stack
+(Indic Parler-TTS in its own venv). A pipeline reaches it with `tts: {kind: remote}`.
+
+| Route | Returns |
+|---|---|
+| `GET /healthz` | `{"ok": true, "sample_rate": 44100, "voice": "ParlerTTS"}` |
+| `POST /v1/speak` with `{"text", "emotion", "lang"}` | `audio/wav` (16-bit PCM at the voice's rate), the whole reply |
+| `POST /v1/speak?stream=1`, same body | `application/octet-stream`, chunked: a JSON header line `{"sample_rate": N}`, then raw PCM16 for sentence 1, 2, ..., one transfer chunk per sentence, flushed as that sentence is synthesized |
+
+`RemoteTTS.speak_stream` (`components/tts/remote.py`) reads the stream one chunk at a time, so
+the pipeline sends the first sentence while the server works on the next; `speak` is the
+concatenation. Errors: 400 for a bad body or text over 2000 characters, 500 (JSON `{"error"}`)
+when the voice fails; with `stream=1` a voice that fails on a later sentence ends the body
+without its terminating chunk, which the client reports as a cut-short stream. Synthesis is
+serialized one sentence at a time, so two concurrent streams interleave.

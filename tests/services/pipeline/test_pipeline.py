@@ -1,15 +1,44 @@
+from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 from codemix.config.loader import load_pipeline_config
 from codemix.config.pipeline import PipelineConfig
-from codemix.domain.enums import Action, Lang, Route, StageName
+from codemix.domain.enums import Action, Emotion, Lang, Route, StageName
+from codemix.domain.reply import AgentReply
+from codemix.domain.transcript import Transcript
 from codemix.services.dialogue.canned import CLARIFY_REPLY
+from codemix.services.pipeline.events import NullEvents, PipelineEvents
 from codemix.services.pipeline.pipeline import Pipeline
 from codemix.services.routing.responder import RoutedResponder
 
 SR = 16_000
+
+
+class RecordingEvents:
+    """Keeps every callback, in order, as (kind, payload)."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, Any]] = []
+
+    def on_transcript(self, transcript: Transcript | None) -> None:
+        self.calls.append(("transcript", transcript))
+
+    def on_reply(self, reply: AgentReply) -> None:
+        self.calls.append(("reply", reply))
+
+    def on_audio(self, chunk: np.ndarray, sample_rate: int) -> None:
+        self.calls.append(("audio", (chunk, sample_rate)))
+
+    @property
+    def kinds(self) -> list[str]:
+        return [kind for kind, _ in self.calls]
+
+    @property
+    def chunks(self) -> list[np.ndarray]:
+        return [payload[0] for kind, payload in self.calls if kind == "audio"]
 
 
 def _pipeline(repo_root: Path) -> Pipeline:
@@ -58,6 +87,47 @@ def test_no_speech_clarifies_without_asr(repo_root: Path) -> None:
     assert [s.stage for s in result.trace.spans] == [StageName.VAD, StageName.TTS]
     assert result.audio.size > 0
     assert pipeline.dialogue.session("call-2").turns == ()
+
+
+def test_events_hear_transcript_then_reply_then_each_sentence(repo_root: Path) -> None:
+    pipeline = _pipeline(repo_root)
+    events = RecordingEvents()
+    assert isinstance(events, PipelineEvents) and isinstance(NullEvents(), PipelineEvents)
+    result = pipeline.run(np.zeros(SR, dtype=np.float32), SR, session_id="ev-1", events=events)
+
+    assert events.kinds == ["transcript", "reply", "audio", "audio"]  # a two-sentence reply
+    assert events.calls[0][1] == result.transcript  # normalized, as in the result
+    assert events.calls[1][1] == result.reply
+    assert {payload[1] for kind, payload in events.calls if kind == "audio"} == {result.sample_rate}
+    assert np.array_equal(np.concatenate(events.chunks), result.audio)
+    assert [c.size for c in events.chunks] == [int(24_000 * 0.3 * n) for n in (5, 6)]
+    tts = result.trace.span(StageName.TTS)
+    assert tts is not None and 0.0 <= float(tts.attributes["first_audio_ms"]) <= tts.ms
+
+    typed = RecordingEvents()
+    pipeline.run_text("kal tak", session_id="ev-1", events=typed)
+    assert typed.kinds[:2] == ["transcript", "reply"] and "audio" in typed.kinds
+    quiet = RecordingEvents()
+    silent = pipeline.run(np.zeros(0, dtype=np.float32), SR, session_id="ev-2", events=quiet)
+    assert quiet.calls[:2] == [("transcript", None), ("reply", CLARIFY_REPLY)]
+    assert np.array_equal(np.concatenate(quiet.chunks), silent.audio)
+
+
+def test_a_voice_without_speak_stream_is_heard_as_one_chunk(repo_root: Path) -> None:
+    class SpeakOnly:
+        sample_rate = 8_000
+
+        def speak(self, text: str, emotion: Emotion, lang: Lang) -> np.ndarray:
+            return np.ones(800, dtype=np.float32)
+
+    base = _pipeline(repo_root)
+    pipeline = Pipeline(replace(base.components, tts=SpeakOnly()), base.scenario)
+    events = RecordingEvents()
+    result = pipeline.run_text("kal tak", session_id="s", events=events)
+    assert events.kinds == ["transcript", "reply", "audio"]
+    assert result.audio.size == 800 and result.sample_rate == 8_000
+    tts = result.trace.span(StageName.TTS)
+    assert tts is not None and "first_audio_ms" in tts.attributes
 
 
 def _config(repo_root: Path, **update: object) -> PipelineConfig:

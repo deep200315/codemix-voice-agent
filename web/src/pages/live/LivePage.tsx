@@ -26,6 +26,7 @@ import { errorTitle, type ThreadTurn, turnLang } from './turn';
 import { TurnInspector } from './TurnInspector';
 import { useConfigs } from './useConfigs';
 import { useLiveCall } from './useLiveCall';
+import { useReplyPlayback } from './useReplyPlayback';
 
 type View = 'thread' | 'inspector';
 
@@ -64,7 +65,9 @@ export function LivePage() {
   const active = findConfig(configs, storedConfig) ?? findConfig(configs, listing?.default);
   const call = useLiveCall(socket, active?.name);
   const { turns, newCall, select, sendText, socketState } = call;
-  const [speaking, setSpeaking] = useState(false);
+  // The reply plays as its frames stream in; the clip player only replays it afterwards.
+  const playback = useReplyPlayback(socket, call.pendingTurn?.id ?? null);
+  const [replaying, setReplaying] = useState(false);
   const [view, setView] = useState<View>('thread');
   const [copied, setCopied] = useState(false);
   const viewPrefix = useId();
@@ -116,11 +119,13 @@ export function LivePage() {
     return () => clearTimeout(timer);
   }, [copied]);
 
+  const stopPlayback = playback.stop;
   const startNewCall = useCallback(() => {
     newCall();
-    setSpeaking(false);
+    stopPlayback();
+    setReplaying(false);
     setView('thread');
-  }, [newCall]);
+  }, [newCall, stopPlayback]);
 
   const changeSystem = useCallback(
     (name: string) => {
@@ -161,7 +166,9 @@ export function LivePage() {
   );
 
   const newestId = newest?.id ?? null;
-  const onPlayback = useCallback((turnId: string, playing: boolean) => setSpeaking(playing && turnId === newestId), [newestId]);
+  const onPlayback = useCallback((turnId: string, playing: boolean) => setReplaying(playing && turnId === newestId), [newestId]);
+  // The status line stays on Speaking while the newest reply streams or replays.
+  const speaking = replaying || (playback.state === 'playing' && playback.turnId !== null && playback.turnId === newestId);
 
   return (
     <div className={styles.page}>
@@ -221,7 +228,8 @@ export function LivePage() {
               selectedId={call.selectedTurn?.id ?? null}
               onSelect={select}
               config={activeName}
-              autoPlayLatest
+              autoPlayLatest={!playback.supported}
+              playback={playback}
               onPlaybackChange={onPlayback}
               onRetry={retryTurn}
               footer={<ThreadNotices notices={call.notices} onDismiss={call.dismissNotice} reconnecting={socketState === 'reconnecting'} />}

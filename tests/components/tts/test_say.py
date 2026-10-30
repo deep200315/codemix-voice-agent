@@ -66,9 +66,21 @@ def test_transliteration_is_opt_in(fake_say: Any) -> None:
 
 
 def test_blank_text_is_silent_without_rendering(fake_say: Any) -> None:
-    audio = SayTTS(SayTTSConfig(), runner=fake_say).speak("  ", Emotion.NEUTRAL, Lang.HI_EN)
+    tts = SayTTS(SayTTSConfig(), runner=fake_say)
+    audio = tts.speak("  ", Emotion.NEUTRAL, Lang.HI_EN)
     assert audio.size == 0 and audio.dtype == np.float32
+    assert list(tts.speak_stream("  ", Emotion.NEUTRAL, Lang.HI_EN)) == []
     assert fake_say.spoken == []
+
+
+def test_speak_stream_renders_one_say_call_per_sentence(fake_say: Any) -> None:
+    tts = SayTTS(SayTTSConfig(sample_rate=16_000), runner=fake_say)
+    chunks = tts.speak_stream(LINE, Emotion.NEUTRAL, Lang.TE_EN)
+    first = next(chunks)
+    assert fake_say.spoken == [("Geeta", "[[rate 175]] Ji, main samajh sakti hoon.")]
+    assert first.size == 16_000 * 5 // 10  # the fake renders 0.1 s per word
+    assert [c.size for c in chunks] == [16_000 * 6 // 10]
+    assert fake_say.spoken[-1] == ("Geeta", "[[rate 175]] Aap kab tak pay kar payenge?")
 
 
 def test_reply_text_cannot_inject_embedded_commands(fake_say: Any) -> None:
