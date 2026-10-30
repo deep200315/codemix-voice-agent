@@ -19,7 +19,7 @@ def test_every_emotion_has_a_style_for_hi_and_te() -> None:
 def test_styles_name_a_language_appropriate_speaker() -> None:
     styles = load_styles()
     assert all(styles.describe(e, Lang.HI_EN).startswith("Divya") for e in Emotion)
-    assert all(styles.describe(e, Lang.TE_EN).startswith("Lalitha") for e in Emotion)
+    assert all(styles.describe(e, Lang.TE_EN).startswith("Kiran") for e in Emotion)
     assert "slow" in styles.describe(Emotion.EMPATHETIC, Lang.HI_EN)
     assert "never loud or angry" in styles.describe(Emotion.FIRM, Lang.HI_EN)
 
@@ -54,7 +54,7 @@ def test_baseline_description_ignores_emotion() -> None:
 
 def test_speaker_is_a_parameter_with_the_table_as_default() -> None:
     styles = load_styles()
-    assert styles.speakers == {Lang.HI_EN: "Divya", Lang.TE_EN: "Lalitha"}
+    assert styles.speakers == {Lang.HI_EN: "Divya", Lang.TE_EN: "Kiran"}
     assert styles.describe(Emotion.FIRM, Lang.TE_EN, "Prakash").startswith("Prakash speaks")
     assert styles.baseline(Lang.TE_EN, "Kiran").startswith("Kiran speaks")
     assert "{speaker}" not in styles.describe(Emotion.FIRM, Lang.TE_EN)
