@@ -29,3 +29,34 @@ Telugu script; the comparison across systems is what matters. 2026-10-30.
 Reproduce: `.venv-tts/bin/codemix render-tts --config configs/{improved,baseline}.yaml`,
 `codemix render-tts --config configs/local_mlx_say.yaml`, then the round-trip script
 (Whisper turbo, `codemix.evals.metrics.wer.cer`).
+
+### Deterministic re-score, and the shipped voice (Kiran + styles + loanword lexicon)
+
+The table above used Whisper's default temperature fallback, which resamples hard clips and
+made two runs of the same set differ by 14 CER points. This re-score decodes greedily
+(temperature 0, no fallback), so it is reproducible; absolute numbers are higher, the ordering
+is what matters. "Spelled" = the reference with English loanwords written in Telugu /
+Devanagari script, as `text/loanwords.py` gives the voice; "best of two" scores each line
+against whichever spelling Whisper chose. NISQA-TTS (naturalness predictor, 1-5) on the same
+clips, from the 2026-10-30 study's harness.
+
+| Voice (Telugu-voice lines, n=40) | CER vs Latin | CER vs spelled | best of two | NISQA-TTS |
+|---|---:|---:|---:|---:|
+| Parler, Lalitha, styles (`improved`) | 47.6% | 43.1% | 39.9% | 3.62 |
+| Parler, Kiran, styles | 35.6% | 34.3% | 30.7% | 4.38 |
+| **Parler, Kiran, styles, loanword lexicon (shipped)** | 35.0% | 31.2% | **27.9%** | 4.31 |
+| macOS Geeta, prosody per emotion | 59.3% | 55.0% | 51.8% | - |
+
+Hindi-voice lines (n=10): Kiran 11.7% / 10.6% / 7.4% (NISQA 4.43); with the lexicon 13.2% /
+10.6% / 7.5% (NISQA 4.52); Lalitha-table default Divya is the Hindi voice in both.
+
+- Kiran over Lalitha: -9 CER points and +0.76 NISQA on the full set, confirming the six-line
+  study.
+- The lexicon on the shipped voice: -2.8 CER points (best of two), naturalness unchanged
+  (-0.07 Telugu, +0.09 Hindi, both within noise). The +0.5 MOS in the study was for Lalitha;
+  Kiran already read Latin loanwords well. It stays on for the intelligibility gain.
+- Greedy decoding exposes the macOS Telugu voice: 59% CER, where fallback decoding had hidden
+  the gap to Parler.
+
+Files: `data/tts_samples/{improved,improved_kiran,improved_kiran_lex,local_mlx_say}/`
+(gitignored), `roundtrip_greedy.json`, `nisqa.jsonl` per set.

@@ -177,21 +177,21 @@ The schema row exposed a bug the synthetic eval never triggered. On off-domain i
 
 Two voices are wired in: **Indic Parler-TTS** (AI4Bharat, Apache-2.0; emotion-steered by a text description per emotion × language, `components/tts/emotion_styles.yaml`) and the macOS voices (Lekha / Geeta, prosody per emotion) as the offline fallback. Parler pins an old `transformers`, so it runs in its own venv behind `codemix tts-serve` and the pipeline calls it over HTTP (`tts: {kind: remote}`); the Telugu demo runs it on the Mac mini.
 
-Which Telugu voice, measured on 50 listening-test lines (Whisper large-v3-turbo round trip) and six fixed lines (NISQA-TTS naturalness predictor), `results/2026-10-30/`:
+Which Telugu voice, measured on the 40 Telugu listening-test lines (Whisper large-v3-turbo round trip, greedy decoding, each line scored against the better of its Latin or native-script spelling of English words; NISQA-TTS naturalness predictor on the same clips), `results/2026-10-30/tts_roundtrip_listening_sets.md`:
 
 | Voice | Naturalness (NISQA, 1–5) | Telugu CER (lower is better) | English sentences |
 |---|---:|---:|---|
-| macOS Geeta | — | 36.6% | fine |
-| Parler, Lalitha (previous default) | 3.5 | 33.1% | fine |
-| **Parler, Kiran (default now)** | **4.4** | 34.8% | fine |
-| Parler, Prakash | 4.7 | 49.4% | garbled (CER 0.6–2.0 on 4 of 4) |
+| macOS Geeta | — | 51.8% | fine |
+| Parler, Lalitha (previous default) | 3.6 | 39.9% | fine |
+| **Parler, Kiran + loanword lexicon (default now)** | **4.3** | **27.9%** | fine |
+| Parler, Prakash | 4.7 | (49% with fallback decoding) | garbled (CER 0.6–2.0 on 4 of 4) |
 | IndicF5, cloned from a human clip | 4.5–4.6 | 8–14% on Telugu-script input | unusable with Latin loanwords |
 
 Kiran keeps Lalitha's intelligibility with a much higher naturalness score, so it is the default (`speakers:` in the style table, or `tts.speakers` in a config). IndicF5 (voice cloning from a 6–10 s reference) is the path to a custom voice: as natural as the best Parler speaker and the most intelligible once English loanwords are spelled in Telugu script, which a loanword lexicon will do. Writing loanwords that way also lifts the Parler voices by about half a MOS point. Full study: `results/2026-10-30/tts_candidates_te.md`.
 
 Parler's cost is latency: about 1.6× real time on the mini, so a 14-second reply takes 23 s to synthesize. The reply is therefore **streamed sentence by sentence**: the transcript is sent as soon as ASR finishes, the reply text as soon as the LLM does, and each sentence's audio as it is synthesized (`PROTOCOL.md`; `codemix tts-serve` streams per sentence on `POST /v1/speak?stream=1`). Measured through the console on the Mac mini, warm: the caller hears the first words **5.4 s** after speaking (LLM 1.8 s, first sentence 3.5 s), where the same turn was 33 s of silence before streaming. The console's inspector marks the first-audio point on the TTS bar.
 
-English loanwords are spelled in the voice's script before synthesis (`text/lexicons/loanwords.tsv`, 2,153 entries built from the agent's own data: `payment` → పేమెంట్, `EMI` → ఈఎంఐ), which the study measured at about +0.5 MOS and half the round-trip CER for the Telugu voice. The spellings follow written conventions and still want a native speaker's review; the uncertain ones are function words and fillers.
+English loanwords are spelled in the voice's script before synthesis (`text/lexicons/loanwords.tsv`, 2,153 entries built from the agent's own data: `payment` → పేమెంట్, `EMI` → ఈఎంఐ), which gains the shipped Kiran voice about three points of intelligibility at no cost in naturalness (it had gained the old Lalitha voice half a MOS point in the study). The spellings follow written conventions and still want a native speaker's review; the uncertain ones are function words and fillers.
 
 ## What didn't work
 
