@@ -189,7 +189,9 @@ Which Telugu voice, measured on 50 listening-test lines (Whisper large-v3-turbo 
 
 Kiran keeps Lalitha's intelligibility with a much higher naturalness score, so it is the default (`speakers:` in the style table, or `tts.speakers` in a config). IndicF5 (voice cloning from a 6–10 s reference) is the path to a custom voice: as natural as the best Parler speaker and the most intelligible once English loanwords are spelled in Telugu script, which a loanword lexicon will do. Writing loanwords that way also lifts the Parler voices by about half a MOS point. Full study: `results/2026-10-30/tts_candidates_te.md`.
 
-Parler's cost is latency: about 1.6× real time on the mini, so a 19-second reply takes 30 s to synthesize. The console shows it per stage. Streaming the first sentence while the rest renders is the next step (plan.md §2.4).
+Parler's cost is latency: about 1.6× real time on the mini, so a 14-second reply takes 23 s to synthesize. The reply is therefore **streamed sentence by sentence**: the transcript is sent as soon as ASR finishes, the reply text as soon as the LLM does, and each sentence's audio as it is synthesized (`PROTOCOL.md`; `codemix tts-serve` streams per sentence on `POST /v1/speak?stream=1`). Measured through the console on the Mac mini, warm: the caller hears the first words **5.4 s** after speaking (LLM 1.8 s, first sentence 3.5 s), where the same turn was 33 s of silence before streaming. The console's inspector marks the first-audio point on the TTS bar.
+
+English loanwords are spelled in the voice's script before synthesis (`text/lexicons/loanwords.tsv`, 2,153 entries built from the agent's own data: `payment` → పేమెంట్, `EMI` → ఈఎంఐ), which the study measured at about +0.5 MOS and half the round-trip CER for the Telugu voice. The spellings follow written conventions and still want a native speaker's review; the uncertain ones are function words and fillers.
 
 ## What didn't work
 
