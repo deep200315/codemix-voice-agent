@@ -87,3 +87,11 @@ set' (OpenSLR SLR66), Copyright 2018, 2019 Google, Inc., https://www.openslr.org
 under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changes: re-saved as
 16-bit PCM, trimmed by the model's own edge-silence trimming." The clip and any edit of it stay
 CC BY-SA 4.0.
+
+## Deployed (13:20 IST)
+
+Both voices run on the mini and the console offers them per call: `local_demo_te_parler`
+(Anju, port 8790) and `local_demo_te_f5` (the IndicF5 clone, port 8791). On the replayed call
+295b the clone's replies round-tripped at 6-8 % CER against 14.6 % for Anju, at roughly twice
+the time to first audio (8-10 s vs 4-5 s after the reply text). Anju stays the default until a
+Telugu listener has compared them.

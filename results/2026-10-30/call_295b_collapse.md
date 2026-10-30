@@ -132,3 +132,32 @@ Latin word now in Telugu script, round-trip at 15-18 % CER; the same voice on th
 Offline, on the fixed code, the seven reproduction inputs were run again (28 samples): no
 native-script reply and no degenerate reply in any sample, with or without `repetition_penalty
 1.1`; the penalty is left off (`results/2026-10-30/raw/call_295b_fix_replies*.jsonl`).
+
+## The same bug in Hindi, and its fix, on 314 recorded turns
+
+The fix applies to Hinglish too: Whisper with `language=hi` writes Devanagari. A shadow replay of
+the 314-turn MUCS traffic log (`codemix shadow --traffic data/traffic/mucs_local_mlx.jsonl
+--candidate configs/local_best.yaml`, run on the mini after the fix; `shadow_romanized_local_best.md`,
+raw report under `raw/`) shows what the Hindi path had been doing:
+
+| | logged replies (26 Oct stack, native-script input) | shadow replies (local_best, romanized input) |
+|---|---:|---:|
+| Reply mostly in native script | 93 % | 0 % |
+| Flagged by the degenerate check | 92 % | 0 % |
+| Schema syntax in the spoken text | 17.2 % | 0 % |
+| Cites a KB chunk | 32.8 % | 81.5 % |
+| Pure English to a code-mixed caller | 5.1 % | 2.9 % |
+
+The 26 October language-match figures (79-91 %) had been rewarding Devanagari replies to
+Devanagari transcripts; most of those replies were the Hindi equivalent of the Telugu salad.
+The metric now scores the caller side as the model reads it (commit 2c6f464), so the old and
+new percentages are not comparable; the script and degenerate rates above are. (The MUCS
+callers read slides aloud, so reply *content* is off-domain either way.)
+
+## The IndicF5 voice on the live stack (commit e53cfbf, mini after a reboot, 13:20 IST)
+
+Same replay, config `local_demo_te_f5`: coherent Tenglish replies, spoken by the IndicF5 clone
+and read back by Whisper at **7.5 %** (turn 1, 8.0 s) and **6.3 %** (turn 2, 12.5 s) CER against
+the spoken form, against 14.6 % for Anju on the same turn. The price is latency: the first
+sentence of audio came 7.7 s and 10.4 s after the reply text (Parler: about 3.5-5 s), with every
+model cold after the reboot.
