@@ -1,3 +1,4 @@
+import sys
 import threading
 from collections.abc import Callable
 from types import SimpleNamespace
@@ -156,3 +157,41 @@ def test_with_prefix_cache_shares_model_and_anchor(
     off = runner.with_prefix_cache(False)
     assert off.model is model and off.tokenizer is fake_tokenizer and not off.prefix_cache
     assert off.anchor == runner.anchor and runner.with_prefix_cache(True, anchor=()).anchor == ()
+
+
+def test_no_logits_processors_unless_a_repetition_penalty_is_set(
+    make_runner: MakeRunner, fake_mlx_lm: Any, fake_sample_utils: Any, turns: list[list[Message]]
+) -> None:
+    make_runner().generate(turns[0], 96, 0.3)
+    make_runner(repetition_penalty=1.15, repetition_context_size=32).generate(turns[0], 96, 0.3)
+    default, penalised = fake_mlx_lm.calls
+    assert default["sampler"] == penalised["sampler"] == ("sampler", 0.3)
+    assert "logits_processors" not in default
+    assert penalised["logits_processors"] == [("repetition_penalty", 1.15, 32)]
+
+
+def test_penalty_is_ignored_where_mlx_lm_cannot_apply_it(
+    make_runner: MakeRunner,
+    fake_mlx_lm: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    turns: list[list[Message]],
+) -> None:
+    runner = make_runner(anchor=(), repetition_penalty=1.2)
+    runner.generate(turns[0], 96, 0.3)  # fake_cache_ops hides sample_utils: the old `temp` API
+    sampler_only = SimpleNamespace(make_sampler=lambda temp: ("sampler", temp))
+    monkeypatch.setitem(sys.modules, "mlx_lm.sample_utils", sampler_only)
+    runner.generate(turns[0], 96, 0.3)
+    old, no_processors = fake_mlx_lm.calls
+    assert old["temp"] == 0.3 and no_processors["sampler"] == ("sampler", 0.3)
+    assert "logits_processors" not in old and "logits_processors" not in no_processors
+
+
+def test_with_prefix_cache_keeps_the_repetition_penalty(
+    make_runner: MakeRunner, fake_mlx_lm: Any, fake_sample_utils: Any, turns: list[list[Message]]
+) -> None:
+    runner = make_runner(repetition_penalty=1.1, repetition_context_size=32)
+    for other in (runner.with_prefix_cache(False), runner.with_prefix_cache(True, anchor=())):
+        assert (other.repetition_penalty, other.repetition_context_size) == (1.1, 32)
+        other.generate(turns[0], 96, 0.0)
+    processors = [c["logits_processors"] for c in fake_mlx_lm.calls]
+    assert processors == [[("repetition_penalty", 1.1, 32)]] * 2

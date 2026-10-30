@@ -85,3 +85,22 @@ def test_responder_seam_replaces_rag_and_llm(
     assert reply.text == "Routed." and reply.emotion is Emotion.EMPATHETIC  # still post-processed
     assert seen[0].signals.intent == "already_paid" and seen[0].state.turn_index == 1
     assert llm.calls == [] and retriever.queries == []
+
+
+def test_native_script_transcripts_reach_the_model_and_the_history_romanized(
+    make_llm: MakeLLM, make_manager: MakeManager
+) -> None:
+    llm = make_llm()
+    dm = make_manager(llm)
+    dm.step("te", "హాయండి నా పేరు తనుష, నాకు పేమెంట్ pending లో ఉంది")
+    dm.step("hi", "मैंने पहले ही भर दिया है")
+    dm.step("en", "salary late aayi hai, 18th ko pay karunga")
+    seen = [calls[0][-1].text for calls in llm.calls]
+    assert seen == [
+        "haayandi naa peru tanusha, naaku payment pending lo undi",
+        "mainne pahle hi bhar diya hai",
+        "salary late aayi hai, 18th ko pay karunga",  # Latin input is left alone
+    ]
+    assert dm.session("te").turns[0].text == seen[0]
+    # The already-paid rule still fires on the Devanagari transcript it was written for.
+    assert dm.step("hi2", "मैंने पहले ही भर दिया है").emotion is not None

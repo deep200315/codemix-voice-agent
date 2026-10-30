@@ -164,6 +164,14 @@ class MlxLLMConfig(ConfigModel):
             "pass size, so the two-chunk prefill changes some greedy outputs"
         ),
     )
+    repetition_penalty: float = Field(
+        default=1.0,
+        ge=1.0,
+        description=(
+            "mlx-lm repetition penalty on the last repetition_context_size tokens; 1.0 = off"
+        ),
+    )
+    repetition_context_size: int = Field(default=20, ge=1)
 
 
 LLMConfig = Annotated[
@@ -229,6 +237,13 @@ class ParlerTTSConfig(ConfigModel):
     seed: int | None = Field(default=0, description="None = nondeterministic sampling")
     transliterate: bool = Field(
         default=True, description="Write romanized Hindi/Telugu words in native script first"
+    )
+    spell_remaining: bool = Field(
+        default=True,
+        description=(
+            "After the lexicons, read every Latin word left (not acronyms or numbers) as "
+            "romanized Indic too: the small lexicon misses words like 'kattesthe'"
+        ),
     )
     speakers: dict[Lang, str] = Field(
         default_factory=dict,

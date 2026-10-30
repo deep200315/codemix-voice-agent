@@ -166,6 +166,18 @@ class FakeMlxLM:
             yield SimpleNamespace(text=ch, token=ord(ch))
 
 
+class FakeSampleUtils:
+    """`mlx_lm.sample_utils` of mlx-lm >= 0.20: the real keyword names, as tuples to compare."""
+
+    def make_sampler(self, *, temp: float = 0.0) -> tuple[str, float]:
+        return ("sampler", temp)
+
+    def make_logits_processors(
+        self, *, repetition_penalty: float | None = None, repetition_context_size: int | None = 20
+    ) -> list[tuple[str, float | None, int | None]]:
+        return [("repetition_penalty", repetition_penalty, repetition_context_size)]
+
+
 @pytest.fixture
 def fake_mlx_lm() -> FakeMlxLM:
     return FakeMlxLM()
@@ -190,3 +202,13 @@ def fake_cache_ops(monkeypatch: pytest.MonkeyPatch) -> FakeCacheOps:
     monkeypatch.setitem(sys.modules, "mlx.core", mx)
     monkeypatch.setitem(sys.modules, "mlx_lm.sample_utils", None)
     return ops
+
+
+@pytest.fixture
+def fake_sample_utils(
+    fake_cache_ops: FakeCacheOps, monkeypatch: pytest.MonkeyPatch
+) -> FakeSampleUtils:
+    """The sampler API of mlx-lm >= 0.20, in place of the `None` that `fake_cache_ops` sets."""
+    utils = FakeSampleUtils()
+    monkeypatch.setitem(sys.modules, "mlx_lm.sample_utils", utils)
+    return utils

@@ -22,7 +22,7 @@ from codemix.components.tts.styles import EmotionStyles, load_styles
 from codemix.config.stages import ParlerTTSConfig
 from codemix.domain.enums import Emotion, Lang
 from codemix.text.loanwords import spell_loanwords
-from codemix.text.native_script import to_native_script
+from codemix.text.native_script import spell_remaining, to_native_script
 
 
 class ParlerTTS:
@@ -52,6 +52,8 @@ class ParlerTTS:
             text = to_native_script(text, lang)
         if self.cfg.loanwords:
             text = spell_loanwords(text, lang)
+        if self.cfg.transliterate and self.cfg.loanwords and self.cfg.spell_remaining:
+            text = spell_remaining(text, lang)  # what neither lexicon knew is Indic too
         description = self.description(emotion, lang)
         for chunk in sentence_chunks(text, self.cfg.max_chars_per_chunk):
             wav = self._backend.generate(chunk, description)

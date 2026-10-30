@@ -13,7 +13,12 @@ export type Emotion = 'neutral' | 'empathetic' | 'cheerful' | 'firm' | 'apologet
 export type Action = 'continue' | 'escalate_human' | 'schedule_callback' | 'end_call';
 export type Route = 'small' | 'large' | 'human' | 'clarify';
 export type StageName = 'vad' | 'lid' | 'asr' | 'rag' | 'route' | 'llm' | 'guard' | 'tts';
-export type ViolationKind = 'threat' | 'legal_claim' | 'pii_echo' | 'off_policy_promise';
+export type ViolationKind =
+  | 'threat'
+  | 'legal_claim'
+  | 'pii_echo'
+  | 'off_policy_promise'
+  | 'degenerate';
 
 export const LANGS: readonly Lang[] = ['hi-en', 'te-en'];
 export const EMOTIONS: readonly Emotion[] = ['neutral', 'empathetic', 'cheerful', 'firm', 'apologetic'];

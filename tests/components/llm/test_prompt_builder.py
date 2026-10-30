@@ -77,6 +77,14 @@ def test_language_follows_latest_caller_turn(prompt: ScenarioPrompt, history: li
     assert "Hinglish" in _system(prompt, history, [])
 
 
+def test_language_section_asks_for_latin_script(
+    prompt: ScenarioPrompt, history: list[Turn]
+) -> None:
+    system = _system(prompt, history, [])
+    assert "in Latin letters (romanized), never in Telugu or Devanagari script" in system
+    assert "Mirror their script" not in system
+
+
 def test_empty_history_gets_an_opening_user_message(prompt: ScenarioPrompt) -> None:
     msgs = build_messages(prompt.scenario, prompt.system_prompt, [], [])
     assert [m.role for m in msgs] == ["system", "user"]

@@ -83,7 +83,8 @@ def _language(s: ScenarioConfig, history: Sequence[Turn]) -> str:
     return (
         "## Language\n"
         f"Reply in the caller's language mix: {LANG_NAMES.get(lang, lang.value)}. "
-        "Mirror their script and keep English words they use (EMI, due date, payment) as is. "
+        "Write Telugu and Hindi words in Latin letters (romanized), never in Telugu or "
+        "Devanagari script, and keep English words they use (EMI, due date, payment) as is. "
         "Keep replies short: one or two spoken sentences."
     )
 

@@ -3,20 +3,22 @@
 Per caller turn: safety rules (HUMAN / CLARIFY need no retrieval or LLM call) -> retrieval ->
 route -> the chosen model, with the schema cascade -> policy guard. A guard violation is
 regenerated once on LARGE with the violation explained; a second violation hands the call to
-a human. Given one model for both slots (`small_guarded`), retries stay SMALL. Each step
+a human, unless both drafts were only degenerate (loops, gibberish): a collapsed model is no
+reason for a human, so the caller is asked to repeat (route CLARIFY). Canned replies are in the
+call's language. Given one model for both slots (`small_guarded`), retries stay SMALL. Each step
 records a span (rag / route / llm / guard) through the dialogue timer. `DialogueManager`
 still applies its escalation rules before, and its post-processor after.
 """
 
 from codemix.components.llm.status import reply_with_status
-from codemix.domain.enums import Route, StageName
+from codemix.domain.enums import Route, StageName, ViolationKind
 from codemix.domain.reply import AgentReply
 from codemix.domain.retrieval import Chunk
 from codemix.domain.routing import RouteDecision, Violation
 from codemix.interfaces.embedder import Embedder
 from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
-from codemix.services.dialogue.canned import CLARIFY_REPLY, HANDOFF_REPLY
+from codemix.services.dialogue.canned import clarify_reply, handoff_reply
 from codemix.services.dialogue.responder import TurnInput
 from codemix.services.dialogue.retrieval_query import DEFAULT_K, retrieval_query
 from codemix.services.dialogue.timing import StageTimer
@@ -26,7 +28,7 @@ from codemix.services.routing.cascade import run_cascade
 from codemix.services.routing.features import extract_features
 from codemix.services.routing.turn_router import TurnRouter
 
-_CANNED = {Route.CLARIFY: CLARIFY_REPLY, Route.HUMAN: HANDOFF_REPLY}
+_CANNED = {Route.CLARIFY: clarify_reply, Route.HUMAN: handoff_reply}  # by call language
 
 
 def _scores(chunks: list[Chunk]) -> str:
@@ -70,7 +72,7 @@ class RoutedResponder:
         decision, chunks = self._route(turn, timer)
         if decision.route in _CANNED:
             self.last_decision = decision
-            return _CANNED[decision.route]
+            return _CANNED[decision.route](turn.state.lang)
         reply, decision = self._generate(turn, decision, chunks, timer)
         reply, decision = self._guard(turn, decision, chunks, reply, timer)
         self.last_decision = decision
@@ -152,9 +154,13 @@ class RoutedResponder:
         second = self._check(retry, ctx, timer)
         self.last_violations = (*first, *second)
         if second:
+            if all(v.kind is ViolationKind.DEGENERATE for v in self.last_violations):
+                reason = f"{decision.reason}; guard: degenerate twice, clarified"
+                update = {"route": Route.CLARIFY, "regenerated": True, "reason": reason}
+                return clarify_reply(turn.state.lang), decision.model_copy(update=update)
             reason = f"{decision.reason}; guard: {_kinds(first)} then {_kinds(second)}"
             update = {"route": Route.HUMAN, "regenerated": True, "reason": reason}
-            return HANDOFF_REPLY, decision.model_copy(update=update)
+            return handoff_reply(turn.state.lang), decision.model_copy(update=update)
         retried_on = self.retry_route.value
         reason = f"{decision.reason}; guard: {_kinds(first)}, regenerated on {retried_on}"
         update = {"route": self.retry_route, "regenerated": True, "reason": reason}

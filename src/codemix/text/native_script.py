@@ -1,7 +1,9 @@
 """Romanized Hinglish / Tenglish words -> Devanagari / Telugu script, for Indic TTS voices.
 
-Only words in the romanized lexicon (`codemix.text.romanized`) are converted, so English words,
-names and acronyms stay in Latin: the code-mixed form Indic voices and Parler prompts expect.
+`to_native_script` converts only words in the romanized lexicon (`codemix.text.romanized`), so
+English words, names and acronyms stay in Latin: the code-mixed form Indic voices and Parler
+prompts expect. `spell_remaining` is the complement for after the loanword lexicon has spelled
+the English: whatever is still Latin is read as Indic.
 All-caps acronyms are never converted even when the lexicon has a homograph: "EMI" is not the
 Telugu "emi" (ఏమి, "what"), which the Telugu voice used to say.
 Casual spellings are read as ITRANS after a few rules plus a short exception list.
@@ -130,3 +132,22 @@ def _convert(token: str, lang: Lang) -> str:
 def to_native_script(text: str, lang: Lang) -> str:
     """Write the romanized Indic words of `text` in native script; keep everything else."""
     return "".join(_convert(part, lang) for part in _WHITESPACE.split(text))
+
+
+def _convert_remaining(token: str, lang: Lang) -> str:
+    match = _TOKEN.match(token)
+    if match is None or _is_acronym(match.group(2)):
+        return token
+    lead, word, trail = match.groups()
+    return f"{lead}{word_to_native(word, lang)}{trail}"
+
+
+def spell_remaining(text: str, lang: Lang) -> str:
+    """Read every Latin word still left as romanized Indic and write it in native script.
+
+    Runs after `to_native_script` and the loanword lexicon have taken the words they know,
+    so what remains is Tenglish/Hinglish the small lexicon misses ("kattesthe", "meeda") or
+    a name; read as English by an Indic voice those come out as letter salad. Acronyms and
+    tokens with digits ("EMI", "18th") stay as they are.
+    """
+    return "".join(_convert_remaining(part, lang) for part in _WHITESPACE.split(text))

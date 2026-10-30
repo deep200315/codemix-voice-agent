@@ -1,7 +1,12 @@
 import pytest
 
 from codemix.domain.enums import Lang
-from codemix.text.native_script import romanized_tokens, to_native_script, word_to_native
+from codemix.text.native_script import (
+    romanized_tokens,
+    spell_remaining,
+    to_native_script,
+    word_to_native,
+)
 
 HINGLISH = "Ji, main samajh sakti hoon. Aap EMI kab tak pay kar payenge?"
 
@@ -105,3 +110,11 @@ def test_acronyms_stay_latin_even_with_a_lexicon_homograph(lang: Lang) -> None:
     out = to_native_script("EMI 2 months pending, UPI se pay karo, ga", lang)
     assert out.startswith("EMI 2 months pending, UPI ")
     assert "ఏమి" not in out and "ईएमआई" not in out
+
+
+def test_spell_remaining_reads_every_leftover_latin_word_as_indic() -> None:
+    # After the lexicons: Tenglish the small lexicon misses, and a name, are Indic too.
+    out = spell_remaining("ki kattesthe aa meeda vishayam 18th EMI Tanush, sare?", Lang.TE_EN)
+    assert out == "కి కత్తేస్తే ఆ మీద విశయం 18th EMI తనుశ, సరే?"
+    assert spell_remaining("aap kal paas aaiye 18th EMI", Lang.HI_EN) == "आप कल पास आइये 18th EMI"
+    assert spell_remaining("ఇప్పుడు 500 EMI", Lang.TE_EN) == "ఇప్పుడు 500 EMI"  # nothing left to do

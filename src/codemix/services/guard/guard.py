@@ -1,22 +1,29 @@
 """Policy guard: runs every check on an agent reply before TTS (plan.md §6.3).
 
 On a violation the turn router regenerates once on LARGE with `feedback_chunk` added to the
-context, so the model sees why its draft was blocked; a second violation goes to a human.
+context, so the model sees why its draft was blocked; a second violation goes to a human,
+unless both drafts were only degenerate (loops, gibberish): then the caller is asked to repeat.
 """
 
 from collections.abc import Sequence
 
 from codemix.config.scenario import ScenarioConfig
+from codemix.domain.enums import ViolationKind
 from codemix.domain.reply import AgentReply
 from codemix.domain.retrieval import Chunk
 from codemix.domain.routing import Violation
 from codemix.services.guard.base import GuardCheck, GuardContext
+from codemix.services.guard.checks.degenerate import DegenerateCheck
 from codemix.services.guard.checks.legal_claim import LegalClaimCheck
 from codemix.services.guard.checks.off_policy import OffPolicyCheck
 from codemix.services.guard.checks.pii_echo import PiiEchoCheck
 from codemix.services.guard.checks.threat import ThreatCheck
 
 FEEDBACK_CHUNK_ID = "guard-feedback"
+DEGENERATE_FEEDBACK = (
+    " Write it in Latin letters (romanized Hinglish/Tenglish), one or two short sentences, "
+    "without repeating yourself."
+)
 
 
 class Guard:
@@ -25,9 +32,17 @@ class Guard:
 
     @classmethod
     def for_scenario(cls, scenario: ScenarioConfig | None = None) -> "Guard":
-        """All four checks; the scenario's forbidden phrases join the off-policy check."""
+        """All five checks; the scenario's forbidden phrases join the off-policy check."""
         forbidden = scenario.forbidden_phrases if scenario is not None else ()
-        return cls((ThreatCheck(), LegalClaimCheck(), PiiEchoCheck(), OffPolicyCheck(forbidden)))
+        return cls(
+            (
+                ThreatCheck(),
+                LegalClaimCheck(),
+                PiiEchoCheck(),
+                OffPolicyCheck(forbidden),
+                DegenerateCheck(),
+            )
+        )
 
     def check(self, reply: AgentReply, context: GuardContext | None = None) -> list[Violation]:
         """Every violation found, at most one per check, in check order."""
@@ -43,4 +58,6 @@ def feedback_chunk(violations: Sequence[Violation]) -> Chunk:
         "that is polite and accurate: no threats, no legal claims, no personal identifiers, "
         "and no waivers, discounts or settlements the policy context does not state."
     )
+    if any(v.kind is ViolationKind.DEGENERATE for v in violations):
+        text += DEGENERATE_FEEDBACK
     return Chunk(id=FEEDBACK_CHUNK_ID, text=text, source="guard")

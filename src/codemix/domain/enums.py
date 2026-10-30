@@ -49,3 +49,4 @@ class ViolationKind(StrEnum):
     LEGAL_CLAIM = "legal_claim"
     PII_ECHO = "pii_echo"
     OFF_POLICY_PROMISE = "off_policy_promise"
+    DEGENERATE = "degenerate"  # looping, repetitive or native-script gibberish

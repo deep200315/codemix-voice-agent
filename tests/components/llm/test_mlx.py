@@ -3,6 +3,7 @@ import types
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 from codemix.components.factory import _REGISTRY
 from codemix.components.llm.mlx import MlxLLM
@@ -63,6 +64,36 @@ def test_prefix_cache_is_off_by_default() -> None:
     # Off keeps the one-pass prefill behind the published eval numbers (see MlxLLMConfig).
     assert MlxLLMConfig().prefix_cache is False
     assert MlxLLMConfig.model_validate({"prefix_cache": True}).prefix_cache is True
+
+
+def test_repetition_penalty_from_the_config_reaches_mlx_lm(
+    prompt: ScenarioPrompt,
+    history: list[Turn],
+    chunks: list[Chunk],
+    monkeypatch: pytest.MonkeyPatch,
+    fake_mlx_lm: Any,
+    fake_model: Any,
+    fake_tokenizer: Any,
+    fake_sample_utils: Any,
+) -> None:
+    mlx_lm = types.SimpleNamespace(
+        load=lambda model, adapter_path=None: (fake_model, fake_tokenizer),
+        stream_generate=fake_mlx_lm.stream_generate,
+    )
+    monkeypatch.setitem(sys.modules, "mlx_lm", mlx_lm)
+    MlxLLM(MlxLLMConfig(repetition_penalty=1.1), prompt=prompt).reply(history, chunks)
+    [call] = fake_mlx_lm.calls
+    assert call["logits_processors"] == [("repetition_penalty", 1.1, 20)]
+    assert call["sampler"] == ("sampler", 0.3) and call["max_tokens"] == 96
+
+
+def test_repetition_penalty_is_off_by_default_and_never_below_one() -> None:
+    cfg = MlxLLMConfig()
+    assert (cfg.repetition_penalty, cfg.repetition_context_size) == (1.0, 20)
+    assert MlxLLMConfig.model_validate({"repetition_penalty": 1.1}).repetition_penalty == 1.1
+    for bad in ({"repetition_penalty": 0.9}, {"repetition_context_size": 0}):
+        with pytest.raises(ValidationError):
+            MlxLLMConfig.model_validate(bad)
 
 
 def test_registered_and_selectable_by_kind() -> None:

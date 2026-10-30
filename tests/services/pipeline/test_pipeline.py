@@ -9,7 +9,7 @@ from codemix.config.pipeline import PipelineConfig
 from codemix.domain.enums import Action, Emotion, Lang, Route, StageName
 from codemix.domain.reply import AgentReply
 from codemix.domain.transcript import Transcript
-from codemix.services.dialogue.canned import CLARIFY_REPLY
+from codemix.services.dialogue.canned import CLARIFY_REPLY, clarify_reply
 from codemix.services.pipeline.events import NullEvents, PipelineEvents
 from codemix.services.pipeline.pipeline import Pipeline
 from codemix.services.routing.responder import RoutedResponder
@@ -77,6 +77,24 @@ def test_stub_pipeline_end_to_end(repo_root: Path) -> None:
     again = pipeline.run(np.zeros(SR, dtype=np.float32), SR, session_id="call-1")
     assert not any(s.cold for s in again.trace.spans)
     assert pipeline.dialogue.session("call-1").turn_index == 4
+
+
+def test_native_script_turns_are_romanized_for_the_model_but_logged_as_heard(
+    repo_root: Path,
+) -> None:
+    pipeline = _pipeline(repo_root)
+    heard = "హాయండి నా పేరు తనుష, నాకు పేమెంట్ pending లో ఉంది"
+    result = pipeline.run_text(heard, session_id="call-te")
+    assert result.transcript is not None and result.transcript.text == heard
+    lid = result.trace.span(StageName.LID)
+    assert lid is not None and lid.attributes["romanized"] is True
+    assert (
+        pipeline.dialogue.session("call-te").turns[0].text
+        == "haayandi naa peru tanusha, naaku payment pending lo undi"
+    )
+    latin = pipeline.run_text("salary late aayi hai", session_id="call-hi")
+    lid = latin.trace.span(StageName.LID)
+    assert lid is not None and lid.attributes["romanized"] is False
 
 
 def test_no_speech_clarifies_without_asr(repo_root: Path) -> None:
@@ -171,6 +189,16 @@ def test_language_router_switches_the_call_language(repo_root: Path) -> None:
     assert state.lang is Lang.TE_EN
     assert state.turns[-2].lang is Lang.TE_EN  # the caller turn is recorded in Telugu-English
     assert pipeline.dialogue.session("other").lang is Lang.HI_EN
+
+
+def test_a_telugu_call_with_no_speech_is_asked_to_repeat_in_tenglish(repo_root: Path) -> None:
+    routing = {"kind": "always_small", "language": {"default": "te-en"}}
+    pipeline = Pipeline.from_config(_config(repo_root, routing=routing), repo_root / "scenarios")
+    pipeline.run_text("namaskaram andi", session_id="call-te")  # the call is now Telugu
+    result = pipeline.run(np.zeros(0, dtype=np.float32), SR, session_id="call-te")
+    assert result.transcript is None
+    assert result.reply == clarify_reply(Lang.TE_EN) != CLARIFY_REPLY
+    assert "andi" in result.reply.text
 
 
 def test_an_explicit_language_default_starts_new_calls(repo_root: Path) -> None:

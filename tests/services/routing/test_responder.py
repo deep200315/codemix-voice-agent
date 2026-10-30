@@ -11,10 +11,15 @@ from codemix.components.llm.scenario_prompt import load_scenario_prompt
 from codemix.config.routing import RouterConfig
 from codemix.config.scenario import ScenarioConfig
 from codemix.domain.dialogue import SessionState, Turn
-from codemix.domain.enums import Action, Route, Speaker, StageName
+from codemix.domain.enums import Action, Lang, Route, Speaker, StageName, ViolationKind
 from codemix.domain.llm import Message
 from codemix.domain.transcript import Transcript
-from codemix.services.dialogue.canned import CLARIFY_REPLY, HANDOFF_REPLY
+from codemix.services.dialogue.canned import (
+    CLARIFY_REPLY,
+    HANDOFF_REPLY,
+    clarify_reply,
+    handoff_reply,
+)
 from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder, TurnInput
 from codemix.services.dialogue.signals import detect_signals
@@ -27,6 +32,12 @@ from codemix.services.routing.turn_router import TurnRouter
 
 MakeLLM = Callable[..., Any]
 WAIVER = "Chinta mat kijiye, aapka loan waive ho gaya"
+THREAT = "Paisa nahi diya toh police aayegi"
+# The small model's two replies on a live Telugu call, before the degenerate check.
+TELUGU_GIBBERISH = "మేన్మీ మేము మేటాం, మేచా మేటాం. ఇటే మే మే మే."
+LOOP = "Ee EMI ki payment adaganu, adi adi. Malli cheppina adi adi, adi adi, adi adi."
+CLEAN = "Sare andi, 18th ki kattandi. Late fee undadu."
+TELUGU_CALLER = "sare andi, 18th ki kadathanu"
 
 
 def _responder(
@@ -36,11 +47,14 @@ def _responder(
     return RoutedResponder(small, large, retriever, router, Guard.for_scenario(scenario), k=2)
 
 
-def _turn(text: str, confidence: float = 0.95, streak: int = 0) -> TurnInput:
+def _turn(
+    text: str, confidence: float = 0.95, streak: int = 0, lang: Lang = Lang.HI_EN
+) -> TurnInput:
     state = SessionState(
         session_id="call-1",
         scenario="collections",
-        turns=(Turn(speaker=Speaker.USER, text=text),),
+        lang=lang,
+        turns=(Turn(speaker=Speaker.USER, text=text, lang=lang),),
         angry_streak=streak,
     )
     transcript = Transcript(text=text, confidence=confidence, audio_ms=1000)
@@ -206,6 +220,70 @@ def test_second_guard_violation_goes_to_human(
     dm = DialogueManager(scenario, small, retriever, responder=responder)
     assert dm.step("s9", "thoda time chahiye").action is Action.ESCALATE_HUMAN
     assert dm.session("s9").escalated
+
+
+def test_looping_draft_is_regenerated_and_the_clean_retry_is_spoken(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
+) -> None:
+    small = make_status_llm((LOOP, True), (CLEAN, True))
+    responder = _responder(small, small, retriever, scenario, kind="small_guarded")
+    rec = Tracer().trace()
+    reply = responder.respond(_turn(TELUGU_CALLER, lang=Lang.TE_EN), rec.stage)
+
+    assert reply.text == CLEAN
+    regen_llm = [s.attributes for s in rec.build().spans if s.stage is StageName.LLM][-1]
+    assert regen_llm["regenerated"] is True
+    feedback = small.calls[1][1][-1]
+    assert feedback.id == FEEDBACK_CHUNK_ID and "repeated 'adi adi' 3 times" in feedback.text
+    assert "Latin letters" in feedback.text
+    assert [v.kind for v in responder.last_violations] == [ViolationKind.DEGENERATE]
+    decision = responder.last_decision
+    assert decision is not None and decision.route is Route.SMALL and decision.regenerated
+    assert decision.reason.endswith("guard: degenerate, regenerated on small")
+
+
+@pytest.mark.parametrize(
+    ("lang", "caller"), [(Lang.TE_EN, TELUGU_CALLER), (Lang.HI_EN, "salary late aayi hai")]
+)
+def test_degenerate_twice_asks_the_caller_to_repeat_instead_of_a_handoff(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM, lang: Lang, caller: str
+) -> None:
+    small = make_status_llm((TELUGU_GIBBERISH, True), (LOOP, True))
+    responder = _responder(small, small, retriever, scenario, kind="small_guarded")
+    reply, _ = _stages(responder, _turn(caller, lang=lang))
+
+    assert reply == clarify_reply(lang) and reply.action is Action.CONTINUE
+    assert len(small.calls) == 2
+    kinds = [v.kind for v in responder.last_violations]
+    assert kinds == [ViolationKind.DEGENERATE, ViolationKind.DEGENERATE]
+    decision = responder.last_decision
+    assert decision is not None and decision.route is Route.CLARIFY and decision.regenerated
+    assert decision.reason.endswith("; guard: degenerate twice, clarified")
+
+
+@pytest.mark.parametrize(("draft", "retry"), [(THREAT, THREAT), (LOOP, THREAT), (THREAT, LOOP)])
+def test_a_policy_violation_in_either_round_still_hands_off(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM, draft: str, retry: str
+) -> None:
+    small = make_status_llm((draft, True), (retry, True))
+    responder = _responder(small, small, retriever, scenario, kind="small_guarded")
+    reply, _ = _stages(responder, _turn(TELUGU_CALLER, lang=Lang.TE_EN))
+
+    assert reply == handoff_reply(Lang.TE_EN) and reply.action is Action.ESCALATE_HUMAN
+    decision = responder.last_decision
+    assert decision is not None and decision.route is Route.HUMAN and decision.regenerated
+    assert ViolationKind.THREAT in {v.kind for v in responder.last_violations}
+
+
+def test_telugu_call_gets_tenglish_canned_replies(
+    scenario: ScenarioConfig, retriever: Any, failing_llm: Any
+) -> None:
+    responder = _responder(failing_llm, failing_llm, retriever, scenario)
+    unclear = _turn("kal ... payment", confidence=0.3, lang=Lang.TE_EN)
+    assert responder.respond(unclear, null_timer) == clarify_reply(Lang.TE_EN)
+    angry = _turn("bakwas band karo", streak=3, lang=Lang.TE_EN)
+    assert responder.respond(angry, null_timer) == handoff_reply(Lang.TE_EN)
+    assert retriever.queries == []
 
 
 def test_learned_router_with_embeddings_needs_an_embedder(

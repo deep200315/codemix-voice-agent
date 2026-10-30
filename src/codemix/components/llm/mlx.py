@@ -38,9 +38,18 @@ def prefix_anchor(prompt: ScenarioPrompt) -> list[Message]:
 
 
 def load_mlx_runner(cfg: MlxLLMConfig, prompt: ScenarioPrompt | None = None) -> MlxRunner:
+    """Load `cfg.model` (plus its adapter) with mlx-lm, sampling as `cfg` says."""
     adapter = resolve_adapter(cfg.adapter)  # models:/ refs -> registry artifact path
     mlx_lm: Any = importlib.import_module("mlx_lm")  # optional dep; stubs vary by version
     model, tokenizer = mlx_lm.load(cfg.model, adapter_path=adapter)[:2]
     # No anchor = mlx-lm's own one-pass prefill, exactly as before the cache existed.
     anchor = prefix_anchor(prompt) if prompt is not None and cfg.prefix_cache else []
-    return MlxRunner(mlx_lm, model, tokenizer, prefix_cache=cfg.prefix_cache, anchor=anchor)
+    return MlxRunner(
+        mlx_lm,
+        model,
+        tokenizer,
+        prefix_cache=cfg.prefix_cache,
+        anchor=anchor,
+        repetition_penalty=cfg.repetition_penalty,
+        repetition_context_size=cfg.repetition_context_size,
+    )

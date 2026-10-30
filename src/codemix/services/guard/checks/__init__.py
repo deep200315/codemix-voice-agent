@@ -1,1 +1,1 @@
-"""Individual guard checks: threat, legal claim, PII echo, off-policy (Task 13)."""
+"""Individual guard checks: threat, legal claim, PII echo, off-policy, degenerate (Task 13)."""

@@ -45,6 +45,8 @@ class MlxRunner:
         *,
         prefix_cache: bool = True,
         anchor: Sequence[Message] = (),
+        repetition_penalty: float = 1.0,
+        repetition_context_size: int = 20,
         clock: Clock = time.perf_counter,
     ) -> None:
         self.mlx_lm = mlx_lm
@@ -52,6 +54,8 @@ class MlxRunner:
         self.tokenizer = tokenizer
         self.prefix_cache = prefix_cache
         self.anchor = tuple(anchor)
+        self.repetition_penalty = repetition_penalty
+        self.repetition_context_size = repetition_context_size
         self._clock = clock
         self._prefix: PrefixKV | None = None
         self._init_lock = threading.Lock()
@@ -69,6 +73,8 @@ class MlxRunner:
             self.tokenizer,
             prefix_cache=on,
             anchor=self.anchor if anchor is None else anchor,
+            repetition_penalty=self.repetition_penalty,
+            repetition_context_size=self.repetition_context_size,
             clock=self._clock,
         )
 
@@ -89,7 +95,9 @@ class MlxRunner:
         prefix = self._prefix_kv()
         split = prefix.split(prompt) if prefix else 0
         layers, reused = prefix.take(tuple(prompt[:split])) if prefix and split else (None, 0)
-        kwargs = _sampling_kwargs(temperature)
+        kwargs = _sampling_kwargs(
+            temperature, self.repetition_penalty, self.repetition_context_size
+        )
         if layers is not None:
             kwargs["prompt_cache"] = layers
         pieces: list[str] = []
@@ -123,10 +131,25 @@ class MlxRunner:
         return self._prefix
 
 
-def _sampling_kwargs(temperature: float) -> dict[str, Any]:
-    """mlx-lm >= 0.20 takes a `sampler`; older releases take `temp` directly."""
+def _sampling_kwargs(
+    temperature: float, repetition_penalty: float, repetition_context_size: int
+) -> dict[str, Any]:
+    """mlx-lm >= 0.20 takes a `sampler`; older releases take `temp` directly.
+
+    A repetition penalty above 1.0 is added as mlx-lm `logits_processors` where the release
+    has them; on the old `temp` API it is ignored.
+    """
     try:
         from mlx_lm.sample_utils import make_sampler
     except ImportError:
         return {"temp": temperature}
-    return {"sampler": make_sampler(temp=temperature)}
+    kwargs: dict[str, Any] = {"sampler": make_sampler(temp=temperature)}
+    if repetition_penalty > 1.0:
+        try:
+            from mlx_lm.sample_utils import make_logits_processors
+        except ImportError:
+            return kwargs
+        kwargs["logits_processors"] = make_logits_processors(
+            repetition_penalty=repetition_penalty, repetition_context_size=repetition_context_size
+        )
+    return kwargs

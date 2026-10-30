@@ -9,7 +9,7 @@ from codemix.domain.reply import AgentReply
 from codemix.domain.transcript import Transcript
 from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
-from codemix.services.dialogue.canned import HANDOFF_REPLY
+from codemix.services.dialogue.canned import handoff_reply
 from codemix.services.dialogue.escalation import (
     escalation_reason,
     next_angry_streak,
@@ -20,6 +20,7 @@ from codemix.services.dialogue.retrieval_query import DEFAULT_K
 from codemix.services.dialogue.signals import TurnSignals, detect_signals
 from codemix.services.dialogue.state_store import InMemorySessionStore, SessionStore
 from codemix.services.dialogue.timing import StageTimer, null_timer
+from codemix.text.romanize import romanize
 
 
 @dataclass(frozen=True)
@@ -34,6 +35,8 @@ class DialogueManager:
 
     Rules run before the responder: a turn that must go to a human gets a canned handoff
     reply with no retrieval or LLM call. Pass `responder=` to swap in the turn router.
+    Caller turns enter the history romanized (`text.romanize`): the transcript as heard
+    stays on the `Transcript` for logs and the console.
     """
 
     def __init__(
@@ -75,8 +78,13 @@ class DialogueManager:
             transcript = Transcript(text=transcript, confidence=1.0, audio_ms=0)
         signals = detect_signals(transcript.text)
         state = self.session(session_id)
+        # The model and its history work in romanized Latin, as the SFT data is written; a
+        # Telugu-script transcript (Whisper's output for speech) made it answer in gibberish.
         user_turn = Turn(
-            speaker=Speaker.USER, text=transcript.text, lang=state.lang, sentiment=signals.sentiment
+            speaker=Speaker.USER,
+            text=romanize(transcript.text),
+            lang=state.lang,
+            sentiment=signals.sentiment,
         )
         state = state.with_turn(user_turn).model_copy(
             update={"angry_streak": next_angry_streak(state.angry_streak, signals)}
@@ -84,7 +92,7 @@ class DialogueManager:
 
         reason = escalation_reason(state, signals, self.scenario.escalation)
         if reason is not None:
-            reply = HANDOFF_REPLY
+            reply = handoff_reply(state.lang)
         else:
             raw = self.responder.respond(TurnInput(state, transcript, signals), timer)
             reply = postprocess_reply(raw, signals, self.scenario)

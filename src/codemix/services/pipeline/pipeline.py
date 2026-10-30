@@ -27,7 +27,7 @@ from codemix.domain.reply import AgentReply
 from codemix.domain.speech import SpeechSegment
 from codemix.domain.trace import Trace
 from codemix.domain.transcript import Transcript
-from codemix.services.dialogue.canned import CLARIFY_REPLY
+from codemix.services.dialogue.canned import clarify_reply
 from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder
 from codemix.services.dialogue.retrieval_query import DEFAULT_K
@@ -38,6 +38,7 @@ from codemix.services.pipeline.versions import stage_versions
 from codemix.services.routing.language_router import LanguageRouter
 from codemix.services.routing.wiring import build_routed_responder
 from codemix.text.normalize import normalize
+from codemix.text.romanize import has_native_script
 
 
 @dataclass(frozen=True)
@@ -159,12 +160,14 @@ class Pipeline:
             events = NullEvents()
         if transcript is None:
             events.on_transcript(None)
-            reply = CLARIFY_REPLY
+            reply = clarify_reply(self.dialogue.session(session_id).lang)
         else:
             transcript = transcript.model_copy(update={"text": normalize(transcript.text)})
             events.on_transcript(transcript)
             with rec.stage(StageName.LID) as span:
                 span.set("lang", self._update_language(session_id, transcript).value)
+                # The dialogue manager romanizes native-script turns before the model sees them.
+                span.set("romanized", has_native_script(transcript.text))
             reply = self.dialogue.step(session_id, transcript, timer=rec.stage)
         events.on_reply(reply)
 
