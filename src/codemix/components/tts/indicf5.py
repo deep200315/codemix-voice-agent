@@ -9,7 +9,8 @@ Parler first (`frontend.spoken_form`), then is synthesized one sentence at a tim
 Measured on the Mac mini (results/2026-10-30/tts_female_screen.md: 20 lines of the Telugu
 listening set, 16 Tenglish and 4 English; one seed, nfe 32, cfg 2.0): the clone of OpenSLR SLR66
 speaker 06008 (Telugu, female, CC BY-SA 4.0) had a Whisper round-trip CER of 15.7 % and a
-NISQA-TTS score of 4.68, better on both than every Indic Parler speaker screened, at RTF 2.2:
+NISQA-TTS score of 4.68: the most intelligible voice screened, and second in naturalness only
+to Parler's Kavitha (4.78, far less intelligible), at RTF 2.2:
 slower than real time (a 4 s sentence takes about 9 s), so it is served behind
 `codemix tts-serve` and streamed sentence by sentence. NISQA is a predictor; a listening pass
 by a Telugu speaker is still the deciding test.

@@ -22,6 +22,8 @@ import contextlib
 import hashlib
 import io
 import secrets
+import tempfile
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
@@ -34,6 +36,7 @@ from codemix.config.stages import F5Reference, IndicF5TTSConfig
 
 F5_MODEL = "F5TTS_Base"
 CLEAN_CKPT_NAME = "indicf5_cfm_clean.safetensors"
+MAX_REFERENCE_S = 12.0  # f5-tts clips longer references and the transcript stops matching
 REF_CACHE_DIR = "refs_pcm16"
 _EMA_COUNTERS = ("initted", "step")
 
@@ -66,10 +69,19 @@ def clean_checkpoint(src: Path, dst: Path) -> int:
         if name is not None:
             tensors[name] = tensor
     dst.parent.mkdir(parents=True, exist_ok=True)
-    partial = dst.with_name(f"{dst.name}.partial")
+    partial = _partial(dst)
     save_file(tensors, partial)
     partial.replace(dst)  # an interrupted write never leaves a truncated checkpoint behind
     return len(tensors)
+
+
+def _partial(dst: Path) -> Path:
+    """A temp file beside `dst`, unique per writer (two processes may clean at once)."""
+    fd, name = tempfile.mkstemp(dir=dst.parent, prefix=f"{dst.name}.", suffix=".partial")
+    import os
+
+    os.close(fd)
+    return Path(name)
 
 
 def pcm16_reference(audio: Path, cache_dir: Path) -> Path:
@@ -80,8 +92,11 @@ def pcm16_reference(audio: Path, cache_dir: Path) -> Path:
     out = cache_dir / f"{audio.stem}-{hashlib.sha256(data).hexdigest()[:12]}.wav"
     if not out.is_file():
         wav, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
+        seconds = wav.shape[0] / sr
+        if seconds > MAX_REFERENCE_S:  # f5-tts would cut the audio but keep the whole transcript
+            raise ValueError(f"{audio}: {seconds:.1f} s; a reference clip must be under 12 s")
         cache_dir.mkdir(parents=True, exist_ok=True)
-        partial = out.with_name(f"{out.name}.partial")
+        partial = _partial(out)
         sf.write(str(partial), wav.mean(axis=1), sr, subtype="PCM_16", format="WAV")
         partial.replace(out)
     return out
@@ -118,7 +133,10 @@ def load_f5tts(cfg: IndicF5TTSConfig) -> Any:
     if not clean.is_file():
         clean_checkpoint(cfg.ckpt, clean)
     device = pick_device(cfg.device, torch)
-    return F5TTS(model=F5_MODEL, ckpt_file=str(clean), vocab_file=str(cfg.vocab), device=device)
+    extra = {"vocoder_local_path": str(cfg.vocoder)} if cfg.vocoder is not None else {}
+    return F5TTS(
+        model=F5_MODEL, ckpt_file=str(clean), vocab_file=str(cfg.vocab), device=device, **extra
+    )
 
 
 class HFIndicF5Backend:
@@ -130,12 +148,18 @@ class HFIndicF5Backend:
         self._ref_dir = clean_ckpt_path(cfg).parent / REF_CACHE_DIR
         self._refs: dict[Path, Path] = {}
         self._model = load_f5tts(cfg)
+        for ref in cfg.references.values():  # fail at startup, not on the first caller
+            self._pcm16(ref.audio)
+        if cfg.warm_up:  # MPS compiles its kernels on the first call: pay that before serving
+            self.generate("నమస్కారం.", next(iter(cfg.references.values())))
 
     def generate(self, text: str, reference: F5Reference) -> np.ndarray:
         """`text` in the voice of `reference`: mono float32 at `sample_rate`."""
         seed = self.cfg.seed if self.cfg.seed is not None else secrets.randbelow(2**31)
         # f5-tts prints every text it is given; the TTS server keeps replies out of its logs.
-        with contextlib.redirect_stdout(io.StringIO()):
+        # The redirect swaps the process-wide stdout and f5-tts seeds global RNGs, so one call
+        # at a time per process.
+        with _INFER_LOCK, contextlib.redirect_stdout(io.StringIO()):
             wav, sr, _ = self._model.infer(
                 ref_file=str(self._pcm16(reference.audio)),
                 ref_text=reference.text,
@@ -153,6 +177,9 @@ class HFIndicF5Backend:
         if audio not in self._refs:
             self._refs[audio] = pcm16_reference(audio, self._ref_dir)
         return self._refs[audio]
+
+
+_INFER_LOCK = threading.Lock()
 
 
 def _quiet(*_: object) -> None:

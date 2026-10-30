@@ -1,13 +1,13 @@
 # The IndicF5 voice on its own, for `codemix tts-serve` (every other stage is a stub): a
 # zero-shot clone of a licensed Telugu female voice, OpenSLR SLR66 speaker 06008. On the 20-line
-# screen it beat every Indic Parler speaker on intelligibility and naturalness (CER 15.7 %,
-# NISQA-TTS 4.68) at RTF 2.2 on the Mac mini (results/2026-10-30/tts_female_screen.md).
+# screen it was the most intelligible voice (CER 15.7 %) and second in naturalness only to Parler's
+# Kavitha (NISQA-TTS 4.68 vs 4.78), at RTF 2.2 on the Mac mini (results/2026-10-30/tts_female_screen.md).
 # f5-tts runs in its own venv (the [tts-f5] extra; .venv-f5 on the mini) and reads the weights
 # from models/indicf5/ (model.safetensors and vocab.txt from ai4bharat/IndicF5, refs/ the clip);
 # the CFM-only indicf5_cfm_clean.safetensors is written next to model.safetensors on first load.
 # Paths are relative to the working directory (the repo root), as everywhere in configs/.
 #   .venv-f5/bin/codemix tts-serve --config configs/voice_indicf5_te.yaml --port 8791
-#   codemix demo --baseline configs/local_demo_te_parler.yaml --improved configs/local_demo_te_f5.yaml
+#   codemix serve --config configs/local_demo_te_parler.yaml --config configs/local_demo_te_f5.yaml   # pick a voice per call
 # Reference voice tef_06008_00983786389.wav from "Crowdsourced high-quality Telugu multi-speaker
 # speech data set" (OpenSLR SLR66), Copyright 2018, 2019 Google, Inc., https://www.openslr.org/66/,
 # CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); changes: re-saved as 16-bit PCM.

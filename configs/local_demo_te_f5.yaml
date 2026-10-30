@@ -3,7 +3,7 @@
 # configs/voice_indicf5_te.yaml). f5-tts runs in its own venv behind `codemix tts-serve` on port
 # 8791 (Parler keeps 8790) and this pipeline calls it over HTTP:
 #   .venv-f5/bin/codemix tts-serve --config configs/voice_indicf5_te.yaml --port 8791
-#   codemix demo --baseline configs/local_demo_te_parler.yaml --improved configs/local_demo_te_f5.yaml
+#   codemix serve --config configs/local_demo_te_parler.yaml --config configs/local_demo_te_f5.yaml   # pick a voice per call
 name: local_demo_te_f5
 description: "The Telugu demo spoken by the IndicF5 clone of a licensed Telugu female voice, served by codemix tts-serve on port 8791."
 scenario: collections

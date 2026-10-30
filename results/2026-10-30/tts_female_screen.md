@@ -74,7 +74,8 @@ same way; raw in `raw/tts_indicf5_slr66_*.jsonl`.
 | tef_03910_00913749269 (03910) | 26.4% | 35.4% | 28.5% | 4.83 | 231 | 2.02 |
 | tef_03689_01754896634 (03689) | 30.2% | 39.2% | 31.2% | 4.67 | 190 | 2.30 |
 
-Speaker 06008 beats every Parler voice in the table above on both axes (Anju: 20.5 % / 4.45),
+Speaker 06008 is the most intelligible voice in either table (Anju: 20.5 %) and, at 4.68,
+second in naturalness only to Kavitha (4.78, far less intelligible),
 with a native Telugu accent, at about 1.4x Parler's synthesis time (RTF 2.2 vs 1.6: a 4 s
 sentence takes 9 s instead of 6.5 s on the mini). It is the strongest candidate for the
 "natural voice of our own" the user asked for, pending a listening pass; it is being wired in

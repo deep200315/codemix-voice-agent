@@ -53,6 +53,7 @@ def _cfg(tmp_path: Path, **overrides: Any) -> IndicF5TTSConfig:
         "vocab": tmp_path / "indicf5" / "vocab.txt",
         "references": {Lang.TE_EN: ref},
         "device": "cpu",
+        "warm_up": False,  # the tests below count model calls; the warm-up has its own test
     }
     return IndicF5TTSConfig(**(fields | overrides))
 
@@ -157,7 +158,6 @@ def test_reference_is_converted_once_and_explicit_clean_ckpt_moves_the_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     cfg = _cfg(tmp_path, clean_ckpt=tmp_path / "elsewhere" / "cfm.safetensors")
-    backend, model = _backend(monkeypatch, cfg)
     converted: list[Path] = []
     real = f5_backend.pcm16_reference
 
@@ -166,8 +166,9 @@ def test_reference_is_converted_once_and_explicit_clean_ckpt_moves_the_cache(
         return real(audio, cache_dir)
 
     monkeypatch.setattr(f5_backend, "pcm16_reference", counted)
+    backend, model = _backend(monkeypatch, cfg)  # converts at startup...
     for _ in range(3):
-        backend.generate("ఒకటి.", cfg.references[Lang.TE_EN])
+        backend.generate("ఒకటి.", cfg.references[Lang.TE_EN])  # ...and never again
     assert converted == [cfg.references[Lang.TE_EN].audio]
     assert {Path(c["ref_file"]).parent for c in model.calls} == {
         tmp_path / "elsewhere" / REF_CACHE_DIR
@@ -253,3 +254,26 @@ def test_without_the_extra_building_the_backend_names_it(
         monkeypatch.setitem(sys.modules, module, None)
     with pytest.raises(ImportError, match=r"pip install -e '\.\[tts-f5\]'"):
         HFIndicF5Backend(_cfg(tmp_path))
+
+
+def test_startup_converts_every_reference_and_warms_the_model_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cfg = _cfg(tmp_path, warm_up=True)
+    _, model = _backend(monkeypatch, cfg)
+    assert len(model.calls) == 1 and model.calls[0]["gen_text"] == "నమస్కారం."  # warm-up line
+    assert (tmp_path / "indicf5" / REF_CACHE_DIR).is_dir()  # converted at startup, not first use
+    missing = _cfg(tmp_path, warm_up=False).model_copy(
+        update={"references": {Lang.TE_EN: F5Reference(audio=tmp_path / "nope.wav", text="x")}}
+    )
+    with pytest.raises(FileNotFoundError):
+        _backend(monkeypatch, missing)  # a wrong clip path fails the server start, not a caller
+
+
+def test_a_reference_over_twelve_seconds_is_refused(tmp_path: Path) -> None:
+    import soundfile as sf
+
+    long_clip = tmp_path / "long.wav"
+    sf.write(str(long_clip), np.zeros(13 * 16_000, dtype=np.float32), 16_000)
+    with pytest.raises(ValueError, match="under 12 s"):
+        pcm16_reference(long_clip, tmp_path / "cache")

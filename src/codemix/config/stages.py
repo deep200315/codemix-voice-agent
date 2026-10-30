@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import Field, StringConstraints, field_validator, model_validator
 
 from codemix.config.base import ConfigModel
 from codemix.domain.enums import Emotion, Lang
@@ -279,6 +279,13 @@ class IndicF5TTSConfig(ConfigModel):
             "ckpt. Written from ckpt on the first load if missing"
         ),
     )
+    vocoder: Path | None = Field(
+        default=None,
+        description=(
+            "A local Vocos directory (config.yaml + pytorch_model.bin); None = f5-tts fetches "
+            "charactr/vocos-mel-24khz from the Hub cache"
+        ),
+    )
     references: dict[Lang, F5Reference] = Field(description="The voice to clone, per language")
     default_lang: Lang | None = Field(
         default=None, description="Whose reference a language without one gets; None = the first"
@@ -287,15 +294,34 @@ class IndicF5TTSConfig(ConfigModel):
     nfe_step: int = Field(default=32, ge=4, description="Flow-matching steps per sentence")
     cfg_strength: float = Field(default=2.0, ge=0.0, description="Classifier-free guidance")
     speed: float = Field(default=1.0, gt=0.0)
-    seed: int | None = Field(default=0, ge=0, description="None = a fresh seed per call")
+    seed: int | None = Field(
+        default=0, ge=0, lt=2**64, description="None = a fresh seed per call (torch's range)"
+    )
     sample_rate: int = Field(
         default=24_000, gt=0, description="IndicF5 renders 24 kHz; another rate is resampled"
     )
-    max_chars_per_chunk: int = Field(default=200, ge=20)
+    max_chars_per_chunk: int = Field(
+        default=160,
+        ge=20,
+        description=(
+            "f5-tts re-splits by UTF-8 bytes against a budget set by the reference clip (about "
+            "480 bytes for an 8 s clip); 160 Telugu characters stay under it"
+        ),
+    )
     chunk_silence_ms: int = Field(default=150, ge=0)
+    warm_up: bool = Field(
+        default=True, description="Synthesize one short line at load, so the first caller does not"
+    )
     transliterate: bool = Field(default=True, description=_TRANSLITERATE_DOC)
     loanwords: bool = Field(default=True, description=_LOANWORDS_DOC)
     spell_remaining: bool = Field(default=True, description=_SPELL_REMAINING_DOC)
+
+    @field_validator("clean_ckpt")
+    @classmethod
+    def _safetensors_only(cls, path: Path | None) -> Path | None:
+        if path is not None and path.suffix != ".safetensors":
+            raise ValueError("clean_ckpt must end in .safetensors (f5-tts picks its loader by it)")
+        return path
 
     @model_validator(mode="after")
     def _references_cover_the_default(self) -> "IndicF5TTSConfig":

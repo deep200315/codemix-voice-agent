@@ -55,11 +55,17 @@ def test_indicf5_builds_from_the_voice_config_with_its_loader_faked(
     """What `codemix tts-serve --config configs/voice_indicf5_te.yaml` builds, f5-tts faked."""
     loaded: list[IndicF5TTSConfig] = []
 
+    class FakeModel:
+        def infer(self, **_: object) -> tuple[object, int, None]:
+            return [0.0] * 2_400, 24_000, None
+
     def fake_loader(cfg: IndicF5TTSConfig) -> object:
         loaded.append(cfg)
-        return object()
+        return FakeModel()
 
     monkeypatch.setattr(f5_backend, "load_f5tts", fake_loader)
+    # The clip and weights live on the Mac mini; the startup conversion is faked here.
+    monkeypatch.setattr(f5_backend, "pcm16_reference", lambda audio, cache_dir: audio)
     cfg = load_pipeline_config(repo_root / "configs" / "voice_indicf5_te.yaml")
     tts = build_tts(cfg.tts)
     assert isinstance(tts, TTS) and type(tts).__name__ == "IndicF5TTS"
