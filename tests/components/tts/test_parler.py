@@ -79,7 +79,7 @@ def test_romanized_telugu_is_spoken_from_telugu_script(fake_backend: Any) -> Non
     tts.speak("Meeru oka date cheppandi.", Emotion.NEUTRAL, Lang.TE_EN)
     spoken = fake_backend.calls[-1][0]
     assert "డేట్" in spoken and "మీరు" in spoken and "Meeru" not in spoken  # date -> డేట్ (lexicon)
-    raw = ParlerTTS(ParlerTTSConfig(transliterate=False), backend=fake_backend)
+    raw = ParlerTTS(ParlerTTSConfig(transliterate=False, loanwords=False), backend=fake_backend)
     raw.speak("Meeru oka date cheppandi.", Emotion.NEUTRAL, Lang.TE_EN)
     assert fake_backend.calls[-1][0] == "Meeru oka date cheppandi."
 
