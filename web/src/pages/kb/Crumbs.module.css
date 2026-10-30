@@ -1,0 +1,25 @@
+.crumbs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.crumb {
+  overflow-wrap: anywhere;
+}
+
+.crumb:last-child {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.sep {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  color: var(--text-faint);
+}

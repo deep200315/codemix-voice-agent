@@ -14,3 +14,8 @@ results/live/
 results/*/raw/
 results/traces*.jsonl
 /logs/
+
+# web console (web/README.md)
+web/node_modules/
+web/dist/
+web/.vite/

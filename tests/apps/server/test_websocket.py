@@ -88,25 +88,31 @@ def test_multi_utterance_session_keeps_dialogue_state(
     assert dialogue.session("call-7").turn_index == 4
 
 
-def test_served_turns_go_to_the_traffic_log(
+def test_served_turns_go_to_the_turn_log_with_both_clips(
     make_client: MakeClient,
     fixture_pcm: Callable[[float], bytes],
     send: Send,
     receive: Receive,
     tmp_path: Path,
 ) -> None:
-    from codemix.services.pipeline.traffic_log import TrafficLog
+    from codemix.apps.turn_log import TurnLog
 
-    log = TrafficLog(tmp_path / "traffic.jsonl")
-    with make_client(traffic_log=log.path).websocket_connect("/v1/ws") as ws:
+    log = TurnLog(tmp_path / "server")
+    with make_client(log_dir=log.root).websocket_connect("/v1/ws") as ws:
         ws.send_json({"type": "start", "session_id": "call-9", "config": "stub"})
         for seconds in (0.5, 1.0):
             send(ws, fixture_pcm(seconds))
             turn = receive(ws)
-    records = log.read()
+    assert log.log.path == tmp_path / "server" / "turns.jsonl"
+    records = log.log.read()
     assert [(r.session_id, r.config_name) for r in records] == [("call-9", "stub")] * 2
     assert [r.cold for r in records] == [True, False]
     assert isinstance(turn[-1], LatencyEvent) and records[-1].trace_id == turn[-1].trace.trace_id
+    for rec in records:  # the caller's utterance and the spoken reply, by reference
+        assert rec.audio_ref == f"audio/call-9/{rec.trace_id}-caller.wav"
+        assert rec.reply_audio_ref == f"audio/call-9/{rec.trace_id}-agent.wav"
+        assert (log.root / rec.audio_ref).is_file() and (log.root / rec.reply_audio_ref).is_file()
+        assert rec.trace is not None and rec.trace.trace_id == rec.trace_id
 
 
 def test_end_of_utterance_without_audio_errors_and_socket_stays_open(
@@ -173,7 +179,7 @@ def test_pipeline_failures_become_error_events(
     (tmp_path / "stub.yaml").write_text(stub, encoding="utf-8")
     broken = stub.replace("scenario: collections", "scenario: no-such-scenario")
     (tmp_path / "broken.yaml").write_text(broken, encoding="utf-8")
-    app = create_app(tmp_path / "stub.yaml", repo_root / "scenarios")
+    app = create_app([tmp_path / "stub.yaml"], repo_root / "scenarios", web_dir=None)
 
     with TestClient(app).websocket_connect("/v1/ws") as ws:
         ws.send_json({"type": "start", "config": "broken"})

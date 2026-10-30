@@ -1,0 +1,93 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--control-h);
+  height: var(--control-h);
+  border-radius: var(--radius-button);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  transition:
+    background-color var(--motion),
+    border-color var(--motion),
+    color var(--motion);
+}
+
+.button :global(svg) {
+  width: 18px;
+  height: 18px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.sm :global(svg) {
+  width: 15px;
+  height: 15px;
+}
+
+.lg {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.lg :global(svg) {
+  width: 20px;
+  height: 20px;
+}
+
+.round {
+  border-radius: 999px;
+}
+
+.ghost:hover:not(:disabled),
+.ghost.active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.secondary:hover:not(:disabled),
+.secondary.active {
+  background: var(--surface-2);
+  border-color: var(--text-faint);
+}
+
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+.danger:hover:not(:disabled),
+.danger.active {
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.active {
+  color: var(--text);
+}

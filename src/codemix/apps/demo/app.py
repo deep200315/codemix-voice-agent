@@ -6,9 +6,9 @@ from pathlib import Path
 
 import gradio as gr
 
-from codemix.apps.demo.log import DemoLog
 from codemix.apps.demo.turn import LATENCY_HEADERS, GradioAudio, run_demo_turn
 from codemix.apps.pipeline_cache import PipelineCache
+from codemix.apps.turn_log import TurnLog
 from codemix.config.loader import load_pipeline_config
 
 INTRO = """# Code-mixed voice agent
@@ -26,7 +26,7 @@ def _new_session() -> str:
 
 
 def build_blocks(
-    pipelines: PipelineCache, scenarios: list[str], log: DemoLog | None = None
+    pipelines: PipelineCache, scenarios: list[str], log: TurnLog | None = None
 ) -> gr.Blocks:
     labels = pipelines.names
     default_scenario = pipelines.configs[labels[0]].scenario
@@ -89,10 +89,10 @@ def build_demo(
     """`configs` maps a UI label (e.g. baseline / improved) to a pipeline YAML.
 
     YAMLs are validated now; models load on the first turn that uses them. With `log_dir`,
-    every turn is logged in full there (`apps/demo/log.py`).
+    every turn is logged in full there (`apps/turn_log.py`).
     """
     if not configs:
         raise ValueError("build_demo needs at least one config")
     loaded = {label: load_pipeline_config(path) for label, path in configs.items()}
-    log = DemoLog(log_dir) if log_dir is not None else None
+    log = TurnLog(log_dir) if log_dir is not None else None
     return build_blocks(PipelineCache(loaded, scenarios_dir), list_scenarios(scenarios_dir), log)

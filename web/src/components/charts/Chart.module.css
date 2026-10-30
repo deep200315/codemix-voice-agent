@@ -1,0 +1,248 @@
+/* Shared chrome of the inline SVG charts: frame, axes, bars, legend and tooltip. Colors are
+   tokens only, so the same chart renders in both themes. */
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.plot {
+  width: 100%;
+  min-width: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  font-family: var(--font-body);
+}
+
+/* axes */
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.baseline {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.tick {
+  fill: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  fill: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.labelStrong {
+  fill: var(--text);
+}
+
+.value {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.valueSmall {
+  font-size: 11px;
+}
+
+.valueFaint {
+  fill: var(--text-faint);
+}
+
+.inlineLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* reference lines (budgets, targets, 100%) */
+.reference {
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.referenceLabel {
+  fill: var(--text-faint);
+  font-size: 11px;
+}
+
+.marker {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* rows: the whole band is the hover / focus target */
+.row {
+  outline: none;
+  cursor: default;
+}
+
+.rowBg {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  transition: fill var(--motion);
+}
+
+.row:hover .rowBg {
+  fill: var(--surface-2);
+}
+
+.row:focus-visible .rowBg {
+  stroke: var(--accent);
+}
+
+.bar {
+  transition: filter var(--motion);
+}
+
+.row:hover .bar,
+.row:focus-visible .bar {
+  filter: brightness(1.15);
+}
+
+.segment {
+  transition: filter var(--motion);
+}
+
+.segment:hover,
+.segment:focus-visible {
+  filter: brightness(1.15);
+  outline: none;
+}
+
+/* legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legendValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.caption {
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+}
+
+/* tooltip: values lead, labels follow */
+.tooltip {
+  position: absolute;
+  z-index: var(--z-popover);
+  min-width: 140px;
+  max-width: 260px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--text-sm);
+  color: var(--text);
+  pointer-events: none;
+}
+
+.tooltipTitle {
+  margin-bottom: 4px;
+  font-weight: 500;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tooltipKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.tooltipKeyLine {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.tooltipValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.tooltipNote {
+  margin-top: 4px;
+  color: var(--text-faint);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-faint);
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowBg,
+  .bar,
+  .segment {
+    transition: none;
+  }
+}

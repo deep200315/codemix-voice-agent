@@ -1,0 +1,122 @@
+{
+ "scenario": "collections",
+ "retriever": "faiss:bge_m3:BAAI/bge-m3",
+ "queries": "scenarios/collections/eval/rag_queries.jsonl",
+ "k": 4,
+ "created_at": "2026-10-23T13:23:09.159017Z",
+ "overall": {
+  "n_queries": 100,
+  "recall_at_k": 0.915,
+  "hit_rate_at_k": 0.93,
+  "mrr": 0.8383333333333333
+ },
+ "slices": {
+  "devanagari": {
+   "n_queries": 24,
+   "recall_at_k": 0.9375,
+   "hit_rate_at_k": 0.9583333333333334,
+   "mrr": 0.9097222222222222
+  },
+  "english": {
+   "n_queries": 19,
+   "recall_at_k": 0.8947368421052632,
+   "hit_rate_at_k": 0.8947368421052632,
+   "mrr": 0.7719298245614036
+  },
+  "hinglish": {
+   "n_queries": 43,
+   "recall_at_k": 0.9069767441860465,
+   "hit_rate_at_k": 0.9302325581395349,
+   "mrr": 0.8255813953488372
+  },
+  "tenglish": {
+   "n_queries": 14,
+   "recall_at_k": 0.9285714285714286,
+   "hit_rate_at_k": 0.9285714285714286,
+   "mrr": 0.8452380952380951
+  }
+ },
+ "results": [
+  {
+   "id": "q001",
+   "mix": "hinglish",
+   "gold": [
+    "extension_policy#2"
+   ],
+   "retrieved": [
+    "extension_policy#2",
+    "extension_policy#0",
+    "extension_policy#1",
+    "extension_policy#3"
+   ],
+   "scores": [
+    0.5866709351539612,
+    0.5543000102043152,
+    0.55179363489151,
+    0.547992467880249
+   ],
+   "rank": 1
+  },
+  {
+   "id": "q002",
+   "mix": "hinglish",
+   "gold": [
+    "extension_policy#0",
+    "hardship_support#1"
+   ],
+   "retrieved": [
+    "extension_policy#0",
+    "late_fees#0",
+    "late_fees#1",
+    "extension_policy#4"
+   ],
+   "scores": [
+    0.5899245738983154,
+    0.5598795413970947,
+    0.5425745844841003,
+    0.5355395674705505
+   ],
+   "rank": 1
+  },
+  {
+   "id": "q003",
+   "mix": "hinglish",
+   "gold": [
+    "extension_policy#1"
+   ],
+   "retrieved": [
+    "extension_policy#0",
+    "extension_policy#1",
+    "extension_policy#3",
+    "extension_policy#2"
+   ],
+   "scores": [
+    0.6608389616012573,
+    0.6525568962097168,
+    0.6251500248908997,
+    0.620611310005188
+   ],
+   "rank": 2
+  },
+  {
+   "id": "q004",
+   "mix": "hinglish",
+   "gold": [
+    "extension_policy#3"
+   ],
+   "retrieved": [
+    "extension_policy#3",
+    "extension_policy#1",
+    "extension_policy#0",
+    "privacy_security#2"
+   ],
+   "scores": [
+    0.5339807868003845,
+    0.4755139946937561,
+    0.4728202819824219,
+    0.45611608028411865
+   ],
+   "rank": 1
+  }
+ ]
+}

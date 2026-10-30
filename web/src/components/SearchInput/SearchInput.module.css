@@ -1,0 +1,136 @@
+.field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--input-h);
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface-2);
+  color: var(--text);
+  transition:
+    border-color var(--motion),
+    box-shadow var(--motion);
+}
+
+.sm {
+  height: var(--control-h);
+  border-radius: var(--radius-button);
+}
+
+.control:hover {
+  border-color: var(--text-faint);
+}
+
+.control:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--text-faint);
+}
+
+.icon :global(svg) {
+  width: 16px;
+  height: 16px;
+}
+
+.spinning {
+  color: var(--accent);
+}
+
+.spinning :global(svg) {
+  animation: global(spin) 800ms linear infinite;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-md);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.sm .input {
+  font-size: 13px;
+}
+
+/* the control draws the focus ring; the global :focus-visible outline would double it */
+.control .input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-faint);
+}
+
+/* the browser's own clear button: ours replaces it */
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--text-faint);
+  transition:
+    background-color var(--motion),
+    color var(--motion);
+}
+
+.clear:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.clear :global(svg) {
+  width: 14px;
+  height: 14px;
+}
+
+.kbd {
+  flex: 0 0 auto;
+}
+
+.control:focus-within .kbd {
+  display: none;
+}
+
+.hint {
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+}

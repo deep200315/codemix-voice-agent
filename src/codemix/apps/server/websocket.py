@@ -1,11 +1,13 @@
 """WebSocket handler: buffer caller audio, run the pipeline off the event loop, stream the reply.
 
-Wire format and event order: PROTOCOL.md next to this file.
+Wire format and event order: PROTOCOL.md next to this file. Every turn, spoken or typed, goes
+to the server's `TurnLog` (API.md "Turn log") when it has one.
 """
 
 import logging
 from dataclasses import dataclass
 
+import numpy as np
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
@@ -13,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from codemix.apps.pipeline_cache import PipelineCache
 from codemix.apps.server.errors import ErrorCode, ProtocolError
 from codemix.apps.server.session import DEFAULT_MAX_UTTERANCE_S, Session
+from codemix.apps.turn_log import TurnLog
 from codemix.audio.io import float_to_pcm16
 from codemix.domain.base import DomainModel
 from codemix.domain.events import (
@@ -22,6 +25,7 @@ from codemix.domain.events import (
     LatencyEvent,
     ReplyEvent,
     StartMessage,
+    TextMessage,
     TranscriptEvent,
     parse_client_message,
 )
@@ -70,15 +74,51 @@ def _start(session: Session, msg: StartMessage, pipelines: PipelineCache) -> Non
     session.restart(session_id=msg.session_id, config=msg.config)
 
 
+def run_turn(
+    pipelines: PipelineCache,
+    session: Session,
+    utterance: np.ndarray | str,
+    turn_log: TurnLog | None = None,
+) -> PipelineResult:
+    """One caller turn, spoken (16 kHz audio) or typed (text), run and logged.
+
+    A log entry that fails is reported, not raised: a full disk must not break the call.
+    """
+    if isinstance(utterance, str):
+        result = pipelines.run_text(session.config, utterance, session_id=session.session_id)
+    else:
+        result = pipelines.run(
+            session.config, utterance, session.sample_rate, session_id=session.session_id
+        )
+    if turn_log is not None:
+        try:
+            turn_log.record(
+                result,
+                config_name=session.config,
+                session_id=session.session_id,
+                caller_audio=None if isinstance(utterance, str) else utterance,
+            )
+        except Exception:
+            log.exception(
+                "turn %s not logged (session %s)", result.trace.trace_id, session.session_id
+            )
+    return result
+
+
 async def _on_text(
-    ws: WebSocket, text: str, session: Session, pipelines: PipelineCache, settings: StreamSettings
+    ws: WebSocket,
+    text: str,
+    session: Session,
+    pipelines: PipelineCache,
+    settings: StreamSettings,
+    turn_log: TurnLog | None,
 ) -> None:
     try:
         msg = parse_client_message(text)
         if isinstance(msg, StartMessage):
             _start(session, msg, pipelines)
             return
-        audio = session.take_utterance()
+        utterance = msg.text if isinstance(msg, TextMessage) else session.take_utterance()
     except ValidationError as e:
         await _error(ws, ErrorCode.BAD_MESSAGE, f"invalid control message: {e.errors()[0]['msg']}")
         return
@@ -86,9 +126,7 @@ async def _on_text(
         await _error(ws, e.code, str(e))
         return
     try:
-        result = await run_in_threadpool(
-            pipelines.run, session.config, audio, session.sample_rate, session_id=session.session_id
-        )
+        result = await run_in_threadpool(run_turn, pipelines, session, utterance, turn_log)
     except Exception as e:  # the socket outlives a failed turn
         log.exception("pipeline %r failed (session %s)", session.config, session.session_id)
         await _error(ws, ErrorCode.PIPELINE_ERROR, f"{type(e).__name__}: {e}")
@@ -97,7 +135,10 @@ async def _on_text(
 
 
 async def serve_connection(
-    ws: WebSocket, pipelines: PipelineCache, settings: StreamSettings
+    ws: WebSocket,
+    pipelines: PipelineCache,
+    settings: StreamSettings,
+    turn_log: TurnLog | None = None,
 ) -> None:
     await ws.accept()
     session = Session(config=settings.default_config, max_utterance_s=settings.max_utterance_s)
@@ -109,6 +150,6 @@ async def serve_connection(
             if message.get("bytes") is not None:
                 session.add_audio(message["bytes"])
             elif message.get("text") is not None:
-                await _on_text(ws, message["text"], session, pipelines, settings)
+                await _on_text(ws, message["text"], session, pipelines, settings, turn_log)
     except WebSocketDisconnect:
         return

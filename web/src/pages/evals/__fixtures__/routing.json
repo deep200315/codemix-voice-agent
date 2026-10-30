@@ -1,0 +1,69 @@
+{
+ "labels": "data/router/router_labels.jsonl",
+ "created_at": "2026-10-26T08:50:54.509388Z",
+ "split": "holdout 30% of calls",
+ "n_rows": 116,
+ "delta": 0.5,
+ "max_large_ratio": 0.3,
+ "large_cost": 5.0,
+ "target_quality": 0.95,
+ "target_large_ratio": 0.3,
+ "policies": [
+  {
+   "policy": "always_small",
+   "n_turns": 116,
+   "n_llm_turns": 116,
+   "n_large": 0,
+   "n_human": 0,
+   "n_clarify": 0,
+   "large_ratio": 0.0,
+   "quality": 2.771551724137931,
+   "quality_vs_large": 1.2607843137254904,
+   "relative_cost": 0.2,
+   "on_frontier": true,
+   "meets_target": true
+  },
+  {
+   "policy": "always_large",
+   "n_turns": 116,
+   "n_llm_turns": 116,
+   "n_large": 116,
+   "n_human": 0,
+   "n_clarify": 0,
+   "large_ratio": 1.0,
+   "quality": 2.1982758620689653,
+   "quality_vs_large": 1.0,
+   "relative_cost": 1.0,
+   "on_frontier": false,
+   "meets_target": false
+  },
+  {
+   "policy": "rules",
+   "n_turns": 116,
+   "n_llm_turns": 116,
+   "n_large": 35,
+   "n_human": 0,
+   "n_clarify": 0,
+   "large_ratio": 0.3017241379310345,
+   "quality": 2.586206896551724,
+   "quality_vs_large": 1.1764705882352942,
+   "relative_cost": 0.4413793103448276,
+   "on_frontier": false,
+   "meets_target": false
+  },
+  {
+   "policy": "learned",
+   "n_turns": 116,
+   "n_llm_turns": 116,
+   "n_large": 31,
+   "n_human": 0,
+   "n_clarify": 0,
+   "large_ratio": 0.2672413793103448,
+   "quality": 2.6767241379310347,
+   "quality_vs_large": 1.2176470588235295,
+   "relative_cost": 0.41379310344827586,
+   "on_frontier": false,
+   "meets_target": true
+  }
+ ]
+}

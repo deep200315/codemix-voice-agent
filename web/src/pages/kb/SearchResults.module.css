@@ -1,0 +1,120 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* a row: rank, score, content */
+.result {
+  display: grid;
+  grid-template-columns: 36px 120px minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 8px;
+  align-items: start;
+  padding: 16px 20px 18px;
+}
+
+.list > .result + .result {
+  border-top: 1px solid var(--border);
+}
+
+.rank {
+  padding-top: 4px;
+  color: var(--text-faint);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.top .rank {
+  color: var(--text);
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--motion-slow);
+}
+
+.scoreValue {
+  color: var(--text-muted);
+}
+
+.top .scoreValue {
+  color: var(--text);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+/* above the skeleton rows, so it is seen without scrolling */
+.slow {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* previous results while the next query loads */
+.stale {
+  opacity: 0.6;
+  transition: opacity var(--motion);
+}
+
+@media (max-width: 719px) {
+  .result {
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 12px;
+    padding: 14px 16px 16px;
+  }
+
+  .rank {
+    grid-row: 1 / span 2;
+    padding-top: 2px;
+  }
+
+  .score {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    max-width: 240px;
+    padding-top: 0;
+  }
+
+  .track {
+    flex: 1 1 auto;
+  }
+
+  .content {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

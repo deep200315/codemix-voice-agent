@@ -1,0 +1,102 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.sm {
+  padding: 12px 14px;
+  gap: 4px;
+}
+
+.lg {
+  padding: 20px 22px;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.aside {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+}
+
+.value {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.unit {
+  margin-left: 6px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+
+.tone-accent {
+  color: var(--accent);
+}
+
+.tone-ok {
+  color: var(--ok);
+}
+
+.tone-warn {
+  color: var(--warn);
+}
+
+.tone-danger {
+  color: var(--danger);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--text-sm);
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta-ok {
+  color: var(--ok);
+}
+
+.delta-danger {
+  color: var(--danger);
+}
+
+.delta-neutral {
+  color: var(--text-muted);
+}
+
+.deltaLabel {
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.hint {
+  color: var(--text-faint);
+}

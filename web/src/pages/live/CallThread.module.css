@@ -1,0 +1,303 @@
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* one turn: the caller's message, then the agent's card; a rail on the left marks selection */
+.turn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px 16px;
+  border-radius: var(--radius-card);
+}
+
+.turn::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color var(--motion);
+}
+
+.selectable {
+  cursor: pointer;
+}
+
+.selectable:hover::before {
+  background: var(--border-strong);
+}
+
+.selected::before,
+.selectable.selected:hover::before {
+  background: var(--accent);
+}
+
+/* message: avatar column + content column; the head row spans both */
+.message {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 6px;
+}
+
+.head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.body {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  border-radius: 999px;
+}
+
+.callerAvatar {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.callerAvatar :global(svg) {
+  width: 14px;
+  height: 14px;
+}
+
+.agentAvatar {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 17px;
+  line-height: 1;
+  padding-bottom: 1px;
+}
+
+.speaker {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.time,
+.index {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.text {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.quiet {
+  color: var(--text-muted);
+}
+
+.meta {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.callerPlayer {
+  max-width: 320px;
+}
+
+.replyPlayer {
+  margin-top: 2px;
+}
+
+.noAudio {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* the agent's message sits on a card */
+.agentMessage {
+  padding: 12px 14px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  transition: border-color var(--motion);
+}
+
+.selected .agentMessage {
+  border-color: var(--border-strong);
+}
+
+.latency {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* in-flight states */
+.pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.pendingSmall {
+  min-height: 20px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: global(pulse) 1.2s ease-in-out infinite;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.speakBars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+  margin-left: 2px;
+}
+
+.speakBars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: center;
+  animation: global(speak-bars) 0.9s ease-in-out infinite;
+}
+
+.speakBars i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.speakBars i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* an error in place of the reply */
+.errorRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--danger-dim);
+  color: var(--text);
+}
+
+.errorIcon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--danger);
+}
+
+.errorBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.errorTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.errorText {
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 719px) {
+  .turn {
+    padding: 8px 8px 12px;
+    gap: 10px;
+  }
+
+  .message {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .avatar {
+    width: 24px;
+    height: 24px;
+    margin-right: 2px;
+  }
+
+  .agentAvatar {
+    font-size: 15px;
+  }
+
+  .text {
+    font-size: 14px;
+  }
+
+  .agentMessage {
+    padding: 10px 12px 12px;
+  }
+}

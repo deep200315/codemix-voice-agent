@@ -4,6 +4,7 @@
 # with the safety routes and the guard kept on (`small_guarded`), BGE-M3 retrieval and the
 # macOS voices. Offline on Apple Silicon; the HF Whisper decoder runs on MPS.
 name: local_best
+description: "The best measured local stack: Whisper-small LoRA with the loop guard, the fine-tuned 3B with the safety routes and guard, BGE-M3 retrieval, macOS voices."
 scenario: collections
 vad: {kind: stub}
 asr:

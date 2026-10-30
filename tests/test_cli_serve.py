@@ -26,7 +26,19 @@ def test_serve_builds_the_app_and_hands_it_to_uvicorn(
     assert result.exit_code == 0, result.output
     [(api, kw)] = calls
     assert kw == {"host": "127.0.0.1", "port": 9001}
-    assert api.state.pipelines.names[0] == "stub"
+    assert api.state.pipelines.names[0] == "stub" and "baseline" in api.state.pipelines
+    assert api.state.turn_log.root == get_settings().traffic_dir  # CODEMIX_TRAFFIC_DIR
+    assert f"logging turns to {get_settings().traffic_dir}" in result.output
+
+    # Several --config: only those, in order, the first being the default; --log-dir wins.
+    improved = str(repo_root / "configs" / "improved.yaml")
+    log_dir = str(get_settings().traffic_dir / "elsewhere")
+    args = ["serve", "--config", improved, "--config", config, "--log-dir", log_dir]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    api = calls[-1][0]
+    assert api.state.pipelines.names == ["improved", "stub"]
+    assert api.state.turn_log.root == Path(log_dir)
 
 
 def test_serve_rejects_a_broken_config(tmp_path: Path) -> None:

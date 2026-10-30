@@ -2,6 +2,7 @@
 # baseline, so switching systems changes only the dialogue model.
 #   codemix demo --baseline configs/local_demo_te_base.yaml --improved configs/local_demo_te.yaml
 name: local_demo_te_base
+description: "The Telugu demo's baseline: the same Whisper and voice, the off-the-shelf 3B with no adapter, router or guard."
 scenario: collections
 vad: {kind: stub}
 asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: te, loop_guard: true}

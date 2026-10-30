@@ -49,6 +49,26 @@ def test_default_config_must_load_but_broken_siblings_are_skipped(
     (tmp_path / "stub.yaml").write_text(
         (repo_root / "configs" / "stub.yaml").read_text(encoding="utf-8"), encoding="utf-8"
     )
-    assert list(discover_configs(tmp_path / "stub.yaml")) == ["stub"]
+    assert list(discover_configs([tmp_path / "stub.yaml"])) == ["stub"]
     with pytest.raises(ConfigError):
-        create_app(tmp_path / "broken.yaml")
+        create_app([tmp_path / "broken.yaml"])
+
+
+def test_several_configs_expose_only_those_in_the_order_given(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    configs = repo_root / "configs"
+    chosen = [configs / "improved.yaml", configs / "stub.yaml"]
+    assert list(discover_configs(chosen)) == ["improved", "stub"]  # no siblings
+    app = create_app(chosen, repo_root / "scenarios", web_dir=None)
+    listing = ConfigListing.model_validate(TestClient(app).get("/v1/configs").json())
+    assert listing.default == "improved"
+    assert [c.name for c in listing.configs] == ["improved", "stub"]
+
+    (tmp_path / "stub.yaml").write_text(
+        (configs / "stub.yaml").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    with pytest.raises(ConfigError, match="already named 'stub'"):
+        discover_configs([configs / "stub.yaml", tmp_path / "stub.yaml"])
+    with pytest.raises(ValueError, match="at least one config"):
+        create_app([])

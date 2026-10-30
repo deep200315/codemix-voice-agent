@@ -1,0 +1,51 @@
+{
+ "created_at": "2026-10-26T10:02:30.895722Z",
+ "reference": "data/drift/reference_synth_train.json",
+ "window": "data/synth/test.jsonl",
+ "n_turns": 379,
+ "stats": [
+  {
+   "feature": "indic_share",
+   "statistic": "psi",
+   "value": 0.027665684599869095,
+   "p_value": null,
+   "n_reference": 2150,
+   "n_window": 379
+  },
+  {
+   "feature": "utterance_length",
+   "statistic": "psi",
+   "value": 0.02301681149746468,
+   "p_value": null,
+   "n_reference": 2150,
+   "n_window": 379
+  },
+  {
+   "feature": "lang",
+   "statistic": "psi",
+   "value": 0.008043388305854268,
+   "p_value": null,
+   "n_reference": 2150,
+   "n_window": 379
+  },
+  {
+   "feature": "intent",
+   "statistic": "psi",
+   "value": 0.019663932035291605,
+   "p_value": null,
+   "n_reference": 2150,
+   "n_window": 379
+  },
+  {
+   "feature": "embedding",
+   "statistic": "mmd",
+   "value": 0.0001097995087400161,
+   "p_value": 0.3333333333333333,
+   "n_reference": 256,
+   "n_window": 256
+  }
+ ],
+ "alerts": [],
+ "skipped": {},
+ "alerting": false
+}

@@ -1,6 +1,7 @@
 # Off-the-shelf models running locally on Apple Silicon (no fine-tuned adapters yet).
 # Qwen2.5-3B 4-bit via mlx-lm + BGE-M3 retrieval; TTS stays a stub until Parler access is granted.
 name: local_mlx
+description: "Off-the-shelf Qwen2.5-3B (4-bit, MLX) with Whisper-small and BGE-M3 retrieval; no adapters, silent stub voice."
 scenario: collections
 vad: {kind: stub}
 asr: {kind: mlx_whisper, model: mlx-community/whisper-small-mlx, language: hi}

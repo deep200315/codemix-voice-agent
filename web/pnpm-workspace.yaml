@@ -1,0 +1,4 @@
+# pnpm settings for the console (not a multi-package workspace). esbuild's postinstall only
+# verifies its platform binary; approving it keeps `pnpm install` from exiting non-zero.
+allowBuilds:
+  esbuild: true

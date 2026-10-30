@@ -2,7 +2,7 @@
 
 Building loads models, so it happens on first use, once. Calls on one pipeline are
 serialized: local model backends are not thread-safe and the tracer's cold flags assume
-one call at a time. With a `traffic_log`, every turn is appended to it (drift, shadow replay).
+one call at a time.
 """
 
 from collections.abc import Callable, Mapping
@@ -14,7 +14,6 @@ import numpy as np
 from codemix.config.pipeline import PipelineConfig
 from codemix.config.stages import LLMConfig
 from codemix.services.pipeline.pipeline import Pipeline, PipelineResult
-from codemix.services.pipeline.traffic_log import TrafficLog, TrafficObserver
 
 BuildFn = Callable[[PipelineConfig, Path], Pipeline]
 
@@ -51,11 +50,9 @@ class PipelineCache:
         scenarios_dir: str | Path = "scenarios",
         *,
         build: BuildFn = Pipeline.from_config,
-        traffic_log: TrafficLog | None = None,
     ) -> None:
         self.configs = dict(configs)
         self.scenarios_dir = Path(scenarios_dir)
-        self.traffic_log = traffic_log
         self._build = build
         self._pipelines: dict[tuple[str, str], Pipeline] = {}
         self._run_locks: dict[tuple[str, str], Lock] = {}
@@ -84,9 +81,6 @@ class PipelineCache:
                 if key not in self._pipelines:
                     cfg = with_scenario(self.configs[name], key[1])
                     pipeline = self._build(cfg, self.scenarios_dir)
-                    if self.traffic_log is not None:
-                        observer = TrafficObserver(self.traffic_log, name)
-                        pipeline.observers = (*pipeline.observers, observer)
                     self._run_locks[key] = Lock()  # before publishing: `run` reads both
                     self._pipelines[key] = pipeline
         return self._pipelines[key]

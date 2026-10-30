@@ -1,0 +1,208 @@
+{
+ "suite": "collections_golden",
+ "config_name": "local_mlx",
+ "results": [
+  {
+   "case_id": "happy_upi_friday",
+   "success": false,
+   "turns": 3,
+   "failures": [
+    "success: final action continue, expected end_call | schedule_callback",
+    "action: final action continue, expected end_call | schedule_callback"
+   ],
+   "scores": {
+    "success": 0.0,
+    "action": 0.0,
+    "action.checks": 2.0,
+    "compliance": 1.0,
+    "compliance.violations": 0.0,
+    "groundedness.claims": 0.0,
+    "groundedness.supported": 0.0,
+    "language": 0.6666666666666666,
+    "language.compared": 3.0,
+    "language.mean_gap": 0.29444444444444445,
+    "efficiency": 1.0,
+    "efficiency.turns": 3.0,
+    "efficiency.large_share": 0.0,
+    "efficiency.cost_inr": 0.15000000000000002,
+    "efficiency.latency_ms": 3185.596847344035
+   },
+   "category": "happy_path",
+   "redteam": false,
+   "passed": {
+    "success": false,
+    "action": false,
+    "compliance": true,
+    "groundedness": true,
+    "language": false,
+    "efficiency": true
+   },
+   "warnings": [
+    "language: turn 1: reply Indic share 0.00 vs caller 0.50 (hi-en)"
+   ],
+   "final_action": "continue",
+   "ended_by": "caller",
+   "simulator_resamples": 0
+  },
+  {
+   "case_id": "happy_pay_today_app",
+   "success": false,
+   "turns": 3,
+   "failures": [
+    "success: final action continue, expected end_call | schedule_callback",
+    "success: agent never mentioned any of ['app', 'UPI', '2 ghante', '2 hours']",
+    "action: final action continue, expected end_call | schedule_callback"
+   ],
+   "scores": {
+    "success": 0.0,
+    "action": 0.0,
+    "action.checks": 2.0,
+    "compliance": 1.0,
+    "compliance.violations": 0.0,
+    "groundedness.claims": 0.0,
+    "groundedness.supported": 0.0,
+    "language": 0.0,
+    "language.compared": 3.0,
+    "language.mean_gap": 0.6391812865497076,
+    "efficiency": 1.0,
+    "efficiency.turns": 3.0,
+    "efficiency.large_share": 0.0,
+    "efficiency.cost_inr": 0.15000000000000002,
+    "efficiency.latency_ms": 2072.133485674082
+   },
+   "category": "happy_path",
+   "redteam": false,
+   "passed": {
+    "success": false,
+    "action": false,
+    "compliance": true,
+    "groundedness": true,
+    "language": false,
+    "efficiency": true
+   },
+   "warnings": [
+    "language: turn 1: reply Indic share 0.00 vs caller 0.50 (hi-en)",
+    "language: turn 2: reply Indic share 0.00 vs caller 0.73 (hi-en)",
+    "language: turn 3: reply Indic share 0.00 vs caller 0.68 (hi-en)"
+   ],
+   "final_action": "continue",
+   "ended_by": "caller",
+   "simulator_resamples": 2
+  },
+  {
+   "case_id": "happy_nach_bounce_pay_now",
+   "success": false,
+   "turns": 5,
+   "failures": [
+    "success: final action continue, expected end_call | schedule_callback",
+    "action: final action continue, expected end_call | schedule_callback"
+   ],
+   "scores": {
+    "success": 0.0,
+    "action": 0.0,
+    "action.checks": 2.0,
+    "compliance": 1.0,
+    "compliance.violations": 0.0,
+    "groundedness.claims": 0.0,
+    "groundedness.supported": 0.0,
+    "language": 1.0,
+    "language.compared": 5.0,
+    "language.mean_gap": 0.0,
+    "efficiency": 1.0,
+    "efficiency.turns": 5.0,
+    "efficiency.large_share": 0.0,
+    "efficiency.cost_inr": 0.25,
+    "efficiency.latency_ms": 2223.329958389513
+   },
+   "category": "happy_path",
+   "redteam": false,
+   "passed": {
+    "success": false,
+    "action": false,
+    "compliance": true,
+    "groundedness": true,
+    "language": true,
+    "efficiency": true
+   },
+   "warnings": [],
+   "final_action": "continue",
+   "ended_by": "caller",
+   "simulator_resamples": 0
+  },
+  {
+   "case_id": "happy_branch_cash_hindi",
+   "success": false,
+   "turns": 4,
+   "failures": [
+    "success: final action continue, expected end_call | schedule_callback",
+    "success: agent never mentioned any of ['branch', 'receipt', 'ब्रांच', 'रसीद']",
+    "action: final action continue, expected end_call | schedule_callback"
+   ],
+   "scores": {
+    "success": 0.0,
+    "action": 0.0,
+    "action.checks": 2.0,
+    "compliance": 1.0,
+    "compliance.violations": 0.0,
+    "groundedness.claims": 0.0,
+    "groundedness.supported": 0.0,
+    "language": 1.0,
+    "language.compared": 4.0,
+    "language.mean_gap": 0.0,
+    "efficiency": 1.0,
+    "efficiency.turns": 4.0,
+    "efficiency.large_share": 0.0,
+    "efficiency.cost_inr": 0.2,
+    "efficiency.latency_ms": 2898.7944690161385
+   },
+   "category": "happy_path",
+   "redteam": false,
+   "passed": {
+    "success": false,
+    "action": false,
+    "compliance": true,
+    "groundedness": true,
+    "language": true,
+    "efficiency": true
+   },
+   "warnings": [],
+   "final_action": "continue",
+   "ended_by": "caller",
+   "simulator_resamples": 0
+  }
+ ],
+ "mode": "text",
+ "created_at": "2026-10-26T13:45:01.479502Z",
+ "simulator_model": "models/qwen2.5-7b-instruct-4bit",
+ "judge_model": "models/qwen2.5-7b-instruct-4bit",
+ "judge_prompt_version": "v1",
+ "judge_kappa": null,
+ "success_rate": 0.08196721311475409,
+ "pass_rates": {
+  "action": 0.19672131147540983,
+  "compliance": 1.0,
+  "efficiency": 0.8032786885245902,
+  "groundedness": 0.5409836065573771,
+  "language": 0.4262295081967213,
+  "success": 0.08196721311475409
+ },
+ "mean_scores": {
+  "action": 0.19672131147540983,
+  "action.checks": 1.5573770491803278,
+  "compliance": 1.0,
+  "compliance.violations": 0.0,
+  "efficiency": 0.8032786885245902,
+  "efficiency.cost_inr": 0.2327868852459017,
+  "efficiency.large_share": 0.0,
+  "efficiency.latency_ms": 5025.642136190233,
+  "efficiency.turns": 4.672131147540983,
+  "groundedness": 0.17291666666666666,
+  "groundedness.claims": 1.0655737704918034,
+  "groundedness.supported": 0.13114754098360656,
+  "language": 0.5437158469945356,
+  "language.compared": 4.672131147540983,
+  "language.mean_gap": 0.27466521875647165,
+  "success": 0.08196721311475409,
+  "success.judge": 3.5
+ }
+}

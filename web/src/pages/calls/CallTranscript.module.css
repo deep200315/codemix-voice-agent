@@ -1,0 +1,55 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* thread (reading width) beside the inspector, which stays in view while the page scrolls */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+  gap: 24px;
+  align-items: start;
+}
+
+.thread {
+  min-width: 0;
+  max-width: var(--thread-max-w);
+}
+
+.inspector {
+  position: sticky;
+  top: var(--page-padding);
+  min-width: 0;
+}
+
+/* bounded, so the inspector's active panel scrolls inside its frame rather than the aside */
+.inspectorFrame {
+  max-height: calc(100vh - 2 * var(--page-padding));
+  max-height: calc(100dvh - 2 * var(--page-padding));
+}
+
+.tabTurn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+@media (max-width: 999px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thread {
+    max-width: none;
+  }
+
+  .inspector {
+    position: static;
+  }
+
+  .inspectorFrame {
+    max-height: none;
+  }
+}

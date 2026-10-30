@@ -1,0 +1,121 @@
+/* The page fills the viewport: the thread scrolls, the composer stays at the bottom, the
+   inspector fills the right column. Under 1000px the inspector shares the thread's slot and a
+   pill switch above the composer picks which one shows. */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 2 * var(--page-padding));
+  min-height: 480px;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'thread inspector'
+    'composer inspector';
+  column-gap: 24px;
+  row-gap: 12px;
+}
+
+.scroll {
+  grid-area: thread;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 4px 8px;
+}
+
+.column {
+  width: 100%;
+  max-width: var(--thread-max-w);
+  margin: 0 auto;
+}
+
+.viewTabs {
+  display: none;
+  grid-area: tabs;
+}
+
+.composerWrap {
+  grid-area: composer;
+  min-width: 0;
+}
+
+.composer {
+  width: 100%;
+  max-width: var(--thread-max-w);
+  margin: 0 auto;
+}
+
+.inspector {
+  grid-area: inspector;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.inspectorPanel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+@media (max-width: 1199px) {
+  .body {
+    --inspector-w: 340px;
+
+    column-gap: 16px;
+  }
+}
+
+@media (max-width: 999px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'main'
+      'tabs'
+      'composer';
+    row-gap: 10px;
+  }
+
+  .scroll,
+  .inspector {
+    grid-area: main;
+  }
+
+  .inspector {
+    display: none;
+  }
+
+  .viewTabs {
+    display: block;
+  }
+
+  .body[data-view='inspector'] .scroll {
+    display: none;
+  }
+
+  .body[data-view='inspector'] .inspector {
+    display: flex;
+  }
+
+  .column,
+  .composer {
+    max-width: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .page {
+    height: calc(100dvh - var(--topbar-h) - 32px);
+    min-height: 420px;
+  }
+
+  .scroll {
+    padding: 0 0 8px;
+  }
+}

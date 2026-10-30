@@ -1,0 +1,513 @@
+/* frame: a card whose active panel scrolls inside it when the host bounds its height */
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 10px;
+}
+
+.heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-size: var(--text-md);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tabs {
+  flex: 0 0 auto;
+  padding: 0 8px;
+}
+
+.panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+/* ---- timeline ---------------------------------------------------------------------- */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.totals {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.total {
+  color: var(--text);
+}
+
+.totalUnit {
+  margin-left: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+
+.over {
+  color: var(--warn);
+}
+
+.totalMeta {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* the turn as one stacked bar, with the total budget as a tick */
+.stack {
+  position: relative;
+  display: flex;
+  height: 10px;
+  margin: 4px 0 18px;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+.stackSeg {
+  height: 100%;
+  min-width: 1px;
+}
+
+.stackSeg:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.stackSeg:last-child {
+  border-radius: 0 5px 5px 0;
+}
+
+.budgetTick {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--text);
+  opacity: 0.8;
+}
+
+.tickLabel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 3px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* one row per span */
+.rows {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 56px 44px;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.rowLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.again {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.track {
+  position: relative;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--surface-2);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 3px;
+  transition: width var(--motion-slow);
+}
+
+.tick {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 16px;
+  background: var(--text-faint);
+}
+
+.ms {
+  font-size: 12px;
+  text-align: right;
+  color: var(--text);
+}
+
+.overMs {
+  color: var(--warn);
+}
+
+.flag {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.cold {
+  color: var(--info);
+  font-weight: 500;
+}
+
+.legend {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* ---- retrieval --------------------------------------------------------------------- */
+
+.retrieval {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.chunks {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+}
+
+.chunk {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color var(--motion);
+}
+
+.chunkCited {
+  border-color: var(--border-strong);
+}
+
+.chunkHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 24px;
+  color: inherit;
+  text-align: left;
+}
+
+.rank {
+  width: 16px;
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.chunkId {
+  font-size: 12px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.chevron {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+  transition: transform var(--motion);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.scoreTrack {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.scoreBar {
+  display: block;
+  height: 100%;
+  background: var(--stage-rag);
+  transition: width var(--motion-slow);
+}
+
+.chunkText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.chunkTextOpen {
+  display: block;
+  -webkit-line-clamp: unset;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.chunkSource {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.extraTitle {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--warn);
+}
+
+.loadError {
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.retryLink {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.retryLink:hover {
+  text-decoration: underline;
+}
+
+/* ---- routing ----------------------------------------------------------------------- */
+
+.kv {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kvRow {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.kvRow dt {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.kvRow dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.kvNote {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.reason {
+  color: var(--text-muted);
+}
+
+.sentiment {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sentimentTrack {
+  position: relative;
+  width: 72px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+
+.sentimentTrack::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 1px;
+  height: 10px;
+  background: var(--border-strong);
+}
+
+.sentimentMarker {
+  position: absolute;
+  top: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--text);
+  transform: translateX(-50%);
+}
+
+.guardPass {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.passLabel {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.schemaError {
+  font-size: 12px;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.versions {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+}
+
+.versions li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.versionStage {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.versionValue {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- raw --------------------------------------------------------------------------- */
+
+.raw {
+  position: relative;
+}
+
+.copy {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.json {
+  padding: 4px 36px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: pre;
+  overflow: auto;
+}
+
+@media (max-width: 719px) {
+  .panel {
+    padding: 12px;
+  }
+
+  .row {
+    grid-template-columns: 48px minmax(0, 1fr) 52px 40px;
+    column-gap: 8px;
+  }
+
+  .kvRow {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+}

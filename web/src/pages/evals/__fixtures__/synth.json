@@ -1,0 +1,80 @@
+{
+ "train": {
+  "rows": 2150,
+  "dialogues": 815,
+  "templates": 815,
+  "by_lang": {
+   "hi-en": 1078,
+   "te-en": 1072
+  },
+  "by_situation": {
+   "already_paid": 219,
+   "angry_caller": 209,
+   "asks_foreclosure": 209,
+   "dispute": 207,
+   "job_loss": 225,
+   "medical_emergency": 216,
+   "partial_payment": 218,
+   "salary_delay": 227,
+   "wants_extension": 216,
+   "wrong_number": 204
+  },
+  "by_emotion": {
+   "apologetic": 480,
+   "cheerful": 242,
+   "empathetic": 724,
+   "firm": 12,
+   "neutral": 692
+  },
+  "by_action": {
+   "continue": 1354,
+   "end_call": 255,
+   "escalate_human": 18,
+   "schedule_callback": 523
+  },
+  "cited_share": 0.913953488372093,
+  "mean_history_turns": 3.786046511627907
+ },
+ "test": {
+  "rows": 379,
+  "dialogues": 144,
+  "templates": 144,
+  "by_lang": {
+   "hi-en": 207,
+   "te-en": 172
+  },
+  "by_situation": {
+   "already_paid": 28,
+   "angry_caller": 41,
+   "asks_foreclosure": 48,
+   "dispute": 48,
+   "job_loss": 38,
+   "medical_emergency": 37,
+   "partial_payment": 35,
+   "salary_delay": 29,
+   "wants_extension": 33,
+   "wrong_number": 42
+  },
+  "by_emotion": {
+   "apologetic": 89,
+   "cheerful": 31,
+   "empathetic": 134,
+   "firm": 3,
+   "neutral": 122
+  },
+  "by_action": {
+   "continue": 242,
+   "end_call": 45,
+   "escalate_human": 5,
+   "schedule_callback": 87
+  },
+  "cited_share": 0.9182058047493403,
+  "mean_history_turns": 3.7994722955145117
+ },
+ "rejected": 6,
+ "shared_templates": 0,
+ "files": {
+  "train.jsonl": "32c596111ef62dcd3bd30e8423ebf6c520616f035ddd89d5bc845f5872ca4e0b",
+  "test.jsonl": "18a2e8c9a2e3e6c957f1b463279fd30ad46f0e6a85f0f57bc28c7f53da790f3e"
+ }
+}

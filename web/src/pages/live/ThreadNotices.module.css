@@ -1,0 +1,71 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 8px;
+}
+
+.notice {
+  --notice-color: var(--text-muted);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--notice-color);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.danger {
+  --notice-color: var(--danger);
+}
+
+.warn {
+  --notice-color: var(--warn);
+}
+
+.info {
+  --notice-color: var(--info);
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--notice-color);
+}
+
+.icon :global(svg) {
+  width: 16px;
+  height: 16px;
+}
+
+.spin :global(svg) {
+  animation: global(spin) 900ms linear infinite;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.detail {
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}

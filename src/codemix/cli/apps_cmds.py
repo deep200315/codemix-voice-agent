@@ -10,37 +10,43 @@ from codemix.config.settings import get_settings
 
 _HOST_OPT = typer.Option("127.0.0.1", help="Bind address (keep local; use an SSH tunnel)")
 _SCENARIOS_OPT = typer.Option(None, help="Default: CODEMIX_SCENARIOS_DIR")
-_TRAFFIC_HELP = "Served-turn log (drift, shadow); default CODEMIX_TRAFFIC_LOG"
+_CONFIG_HELP = (
+    "Pipeline YAML; repeat to serve several (the first is the default). "
+    "Given once, the valid YAMLs beside it are selectable too"
+)
+_LOG_DIR_HELP = "Turn log + audio clips (what /v1/calls reads); default CODEMIX_TRAFFIC_DIR"
 
 
 def serve(
-    config: Annotated[
-        Path | None, typer.Option(help="Default config; others beside it are selectable")
-    ] = None,
+    config: Annotated[list[Path] | None, typer.Option(help=_CONFIG_HELP)] = None,
     host: str = _HOST_OPT,
     port: int = 8000,
     scenarios_dir: Path | None = _SCENARIOS_OPT,
     max_utterance_s: float = typer.Option(30.0, min=1.0, help="Longer utterances are rejected"),
-    traffic_log: Annotated[Path | None, typer.Option(help=_TRAFFIC_HELP)] = None,
+    log_dir: Annotated[Path | None, typer.Option(help=_LOG_DIR_HELP)] = None,
 ) -> None:
-    """Serve the voice WebSocket (/v1/ws), /healthz and /v1/configs with uvicorn."""
+    """Serve the console API (/v1, API.md), the voice WebSocket (/v1/ws) and the web console."""
     import uvicorn
 
     from codemix.apps.server.app import create_app
 
     settings = get_settings()
+    where = log_dir or settings.traffic_dir
     try:
         api = create_app(
-            config or settings.config_path,
+            config or [settings.config_path],
             scenarios_dir or settings.scenarios_dir,
             max_utterance_s=max_utterance_s,
-            traffic_log=traffic_log or settings.traffic_log,
+            log_dir=where,
+            results_dir=settings.results_dir,
         )
     except ConfigError as e:
         typer.echo(str(e), err=True)
         raise typer.Exit(1) from e
-    typer.echo(f"ws://{host}:{port}/v1/ws  (see src/codemix/apps/server/PROTOCOL.md)", err=True)
-    typer.echo(f"logging turns to {traffic_log or settings.traffic_log}", err=True)
+    typer.echo(
+        f"console http://{host}:{port}/  ws://{host}:{port}/v1/ws  (apps/server/API.md)", err=True
+    )
+    typer.echo(f"logging turns to {where}", err=True)
     uvicorn.run(api, host=host, port=port)
 
 

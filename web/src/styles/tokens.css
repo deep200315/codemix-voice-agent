@@ -1,0 +1,173 @@
+/* Design tokens (web/DESIGN.md "Look"). Dark is the product; light follows the OS or an
+   explicit [data-theme]. Components use only these variables, never raw colors. */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #0a0a0b;
+  --surface: #131316;
+  --surface-2: #1a1a1f;
+  --border: #26262c;
+  --border-strong: #34343b;
+
+  /* text */
+  --text: #f2f2f0;
+  --text-muted: #a1a1aa;
+  --text-faint: #6b6b75;
+
+  /* the one accent */
+  --accent: #e4ff4d;
+  --accent-ink: #0a0a0b;
+  --accent-dim: rgba(228, 255, 77, 0.14);
+
+  /* states */
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+  --ok-dim: rgba(74, 222, 128, 0.14);
+  --warn-dim: rgba(251, 191, 36, 0.14);
+  --danger-dim: rgba(248, 113, 113, 0.14);
+  --info-dim: rgba(96, 165, 250, 0.14);
+
+  /* emotions (dot + chip tint) */
+  --emotion-neutral: #9ca3af;
+  --emotion-empathetic: #2dd4bf;
+  --emotion-cheerful: #e4ff4d;
+  --emotion-firm: #f59e0b;
+  --emotion-apologetic: #a78bfa;
+
+  /* pipeline stages (latency timeline) */
+  --stage-vad: #6b7280;
+  --stage-asr: #60a5fa;
+  --stage-lid: #a78bfa;
+  --stage-rag: #2dd4bf;
+  --stage-route: #f59e0b;
+  --stage-llm: #e4ff4d;
+  --stage-guard: #f87171;
+  --stage-tts: #f472b6;
+
+  /* routes */
+  --route-small: var(--text-muted);
+  --route-large: var(--info);
+  --route-human: var(--danger);
+  --route-clarify: var(--warn);
+
+  /* type */
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-body: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --leading: 1.5;
+
+  /* shape */
+  --radius-card: 14px;
+  --radius-button: 10px;
+  --radius-input: 10px;
+  --radius-chip: 999px;
+  --radius-sm: 6px;
+  --control-h: 36px; /* buttons */
+  --input-h: 40px; /* inputs, selects */
+
+  /* spacing: 8px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --page-padding: 24px;
+
+  /* layout */
+  --sidebar-w: 232px;
+  --rail-w: 64px;
+  --topbar-h: 56px;
+  --thread-max-w: 760px;
+  --inspector-w: 380px;
+
+  /* elevation: none on dark except the one popover shadow */
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+
+  /* motion */
+  --motion: 150ms ease;
+  --motion-slow: 300ms ease;
+
+  /* focus */
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  --z-sticky: 10;
+  --z-popover: 40;
+  --z-toast: 50;
+}
+
+/* Light theme. The lime accent has no contrast on white, so light mode uses an olive accent
+   for rings, text and primary fills (ink flips to white); everything else maps 1:1. */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f1f1ef;
+  --border: #e4e4e0;
+  --border-strong: #cfcfc9;
+
+  --text: #141416;
+  --text-muted: #5c5c66;
+  --text-faint: #8a8a94;
+
+  --accent: #6b8a00;
+  --accent-ink: #ffffff;
+  --accent-dim: rgba(107, 138, 0, 0.12);
+
+  --ok: #15803d;
+  --warn: #b45309;
+  --danger: #dc2626;
+  --info: #2563eb;
+  --ok-dim: rgba(21, 128, 61, 0.1);
+  --warn-dim: rgba(180, 83, 9, 0.1);
+  --danger-dim: rgba(220, 38, 38, 0.1);
+  --info-dim: rgba(37, 99, 235, 0.1);
+
+  --emotion-cheerful: #a3b800;
+  --stage-llm: #a3b800;
+
+  --shadow-popover: 0 12px 32px rgba(20, 20, 22, 0.14), 0 0 0 1px rgba(20, 20, 22, 0.04);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --surface-2: #f1f1ef;
+    --border: #e4e4e0;
+    --border-strong: #cfcfc9;
+
+    --text: #141416;
+    --text-muted: #5c5c66;
+    --text-faint: #8a8a94;
+
+    --accent: #6b8a00;
+    --accent-ink: #ffffff;
+    --accent-dim: rgba(107, 138, 0, 0.12);
+
+    --ok: #15803d;
+    --warn: #b45309;
+    --danger: #dc2626;
+    --info: #2563eb;
+    --ok-dim: rgba(21, 128, 61, 0.1);
+    --warn-dim: rgba(180, 83, 9, 0.1);
+    --danger-dim: rgba(220, 38, 38, 0.1);
+    --info-dim: rgba(37, 99, 235, 0.1);
+
+    --emotion-cheerful: #a3b800;
+    --stage-llm: #a3b800;
+
+    --shadow-popover: 0 12px 32px rgba(20, 20, 22, 0.14), 0 0 0 1px rgba(20, 20, 22, 0.04);
+  }
+}

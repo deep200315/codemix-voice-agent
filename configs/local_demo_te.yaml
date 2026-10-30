@@ -10,6 +10,7 @@
 #   codemix fetch $B/weights.safetensors models/whisper-large-v3-turbo/weights.safetensors
 #   codemix demo --baseline configs/local_demo_te_base.yaml --improved configs/local_demo_te.yaml
 name: local_demo_te
+description: "Fine-tuned 3B with the safety routes and guard, Whisper large-v3-turbo for Telugu, the macOS Geeta voice."
 scenario: collections
 vad: {kind: stub}
 asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: te, loop_guard: true}

@@ -7,8 +7,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from codemix.apps.demo.log import DemoLog
 from codemix.apps.pipeline_cache import PipelineCache
+from codemix.apps.turn_log import TurnLog
 from codemix.audio.io import TARGET_SR, float_to_pcm16, resample
 from codemix.domain.reply import AgentReply
 from codemix.domain.trace import Trace
@@ -104,7 +104,7 @@ def run_demo_turn(
     audio: GradioAudio | None,
     session_id: str,
     text: str = "",
-    log: DemoLog | None = None,
+    log: TurnLog | None = None,
 ) -> DemoTurn:
     """Never raises: failures (missing extras, bad audio, model errors) become the status.
 

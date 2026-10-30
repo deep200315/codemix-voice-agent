@@ -1,5 +1,6 @@
 # Dependency-free stages for unit tests and the CI smoke run.
 name: stub
+description: "Dependency-free stub stages (canned transcript and reply, a silent voice) for tests and CI."
 scenario: collections
 vad:
   kind: stub

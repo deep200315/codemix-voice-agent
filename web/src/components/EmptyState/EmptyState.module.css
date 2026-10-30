@@ -1,0 +1,66 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 24px;
+  gap: 8px;
+}
+
+.sm {
+  padding: 28px 16px;
+  gap: 6px;
+}
+
+.lg {
+  padding: 72px 24px;
+  gap: 12px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.icon :global(svg) {
+  width: 22px;
+  height: 22px;
+}
+
+.title {
+  color: var(--text);
+}
+
+.body {
+  max-width: 440px;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.extra {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.danger .icon {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+.danger .title {
+  color: var(--danger);
+}

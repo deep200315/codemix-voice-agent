@@ -2,6 +2,7 @@
 # Same base model, prompt and retriever, so `codemix eval-dialogue` on this config vs
 # configs/local_mlx.yaml is the baseline-vs-fine-tuned comparison.
 name: local_mlx_sft
+description: "local_mlx with the QLoRA fine-tuned 3B, the improved side of the baseline-vs-fine-tuned comparison."
 scenario: collections
 vad: {kind: stub}
 asr: {kind: mlx_whisper, model: mlx-community/whisper-small-mlx, language: hi}

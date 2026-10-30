@@ -1,0 +1,260 @@
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* mic */
+.micWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  width: 64px;
+}
+
+.mic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  transition:
+    background-color var(--motion),
+    border-color var(--motion),
+    color var(--motion),
+    transform var(--motion);
+}
+
+.mic:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--text-faint);
+}
+
+.mic:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.mic:disabled {
+  opacity: 0.45;
+}
+
+.mic :global(svg) {
+  width: 22px;
+  height: 22px;
+}
+
+.starting {
+  border-color: var(--accent);
+}
+
+.recording,
+.recording:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  animation: global(pulse-ring) 1.6s ease-out infinite;
+}
+
+/* the level ring: --level in [0, 1] is painted by the recorder's level callback */
+.ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow: 0 0 0 0 var(--accent-dim);
+  transition: box-shadow 90ms linear;
+}
+
+.recording .ring {
+  box-shadow: 0 0 0 calc(var(--level, 0) * 18px) var(--accent-dim);
+}
+
+.elapsed {
+  min-height: 16px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.elapsedWarn {
+  color: var(--warn);
+}
+
+/* text field + send */
+.form {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--input-h);
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-input);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--text-md);
+  transition:
+    border-color var(--motion),
+    box-shadow var(--motion);
+}
+
+.input::placeholder {
+  color: var(--text-faint);
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--text-faint);
+}
+
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.send {
+  --control-h: var(--input-h);
+}
+
+/* status line */
+.status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-height: 20px;
+  padding-left: 80px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.plain {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.plain :global(kbd) {
+  margin: 0 1px;
+}
+
+.faint {
+  color: var(--text-faint);
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 999px;
+  background: var(--text-faint);
+}
+
+.statusWarn {
+  background: var(--warn);
+}
+
+.statusPulse {
+  animation: global(pulse) 1.2s ease-in-out infinite;
+}
+
+.walk {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 0;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-faint);
+  transition: color var(--motion);
+}
+
+.step + .step::before {
+  content: '→';
+  margin-right: 6px;
+  color: var(--text-faint);
+  opacity: 0.6;
+}
+
+.stepDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: background-color var(--motion);
+}
+
+.step-done {
+  color: var(--text-muted);
+}
+
+.step-done .stepDot {
+  background: var(--text-muted);
+}
+
+.step-active {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.step-active .stepDot {
+  background: var(--accent);
+  animation: global(pulse) 1.2s ease-in-out infinite;
+}
+
+@media (max-width: 719px) {
+  .row {
+    gap: 10px;
+  }
+
+  .micWrap {
+    width: 52px;
+  }
+
+  .mic {
+    width: 48px;
+    height: 48px;
+  }
+
+  .mic :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  .status {
+    padding-left: 0;
+  }
+}

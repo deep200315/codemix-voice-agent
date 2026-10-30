@@ -1,0 +1,84 @@
+{
+ "command": [
+  "/Users/deeptanushkapaka/codemix-voice-agent/.venv/bin/python3.11",
+  "-m"
+ ],
+ "log_path": "models/llm_lora_mlx/collections/train.log",
+ "returncode": 0,
+ "wall_s": 3226.848627959,
+ "trainable": "0.431% (13.304M/3085.939M)",
+ "train": [
+  {
+   "iteration": 10,
+   "loss": 2.844,
+   "tokens_per_s": 43.0,
+   "seconds": null
+  },
+  {
+   "iteration": 20,
+   "loss": 2.545,
+   "tokens_per_s": 43.0,
+   "seconds": null
+  },
+  {
+   "iteration": 30,
+   "loss": 2.207,
+   "tokens_per_s": 43.0,
+   "seconds": null
+  },
+  {
+   "iteration": 40,
+   "loss": 2.088,
+   "tokens_per_s": 47.0,
+   "seconds": null
+  },
+  {
+   "iteration": 50,
+   "loss": 1.894,
+   "tokens_per_s": 44.0,
+   "seconds": null
+  }
+ ],
+ "val": [
+  {
+   "iteration": 1,
+   "loss": 3.247,
+   "tokens_per_s": null,
+   "seconds": 170.35
+  },
+  {
+   "iteration": 100,
+   "loss": 1.527,
+   "tokens_per_s": null,
+   "seconds": 170.71
+  },
+  {
+   "iteration": 200,
+   "loss": 1.327,
+   "tokens_per_s": null,
+   "seconds": 172.72
+  },
+  {
+   "iteration": 300,
+   "loss": 1.201,
+   "tokens_per_s": null,
+   "seconds": 172.05
+  }
+ ],
+ "test_loss": 1.068,
+ "test_ppl": 2.911,
+ "checkpoints": [
+  "0000100_adapters.safetensors",
+  "0000200_adapters.safetensors",
+  "0000300_adapters.safetensors"
+ ],
+ "truncation_warnings": 0,
+ "nan_losses": 0,
+ "final_train_loss": 0.573,
+ "best_val": {
+  "iteration": 968,
+  "loss": 1.019,
+  "tokens_per_s": null,
+  "seconds": 170.51
+ }
+}

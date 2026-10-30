@@ -38,14 +38,19 @@ def fixture_pcm(tmp_path: Path) -> Callable[[float], bytes]:
 
 
 @pytest.fixture
-def make_client(repo_root: Path) -> Callable[..., Any]:
-    """A TestClient over the stub config (FastAPI is imported only by tests that need it)."""
+def make_client(repo_root: Path, tmp_path: Path) -> Callable[..., Any]:
+    """A TestClient over the stub config (FastAPI is imported only by tests that need it).
+
+    Turns are logged under tmp_path unless `log_dir` says otherwise; no console is served.
+    """
     from fastapi.testclient import TestClient
 
     from codemix.apps.server.app import create_app
 
     def make(**kw: Any) -> TestClient:
-        app = create_app(repo_root / "configs" / "stub.yaml", repo_root / "scenarios", **kw)
+        kw.setdefault("log_dir", tmp_path / "traffic")
+        kw.setdefault("web_dir", None)
+        app = create_app([repo_root / "configs" / "stub.yaml"], repo_root / "scenarios", **kw)
         return TestClient(app)
 
     return make

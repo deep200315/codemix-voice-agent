@@ -1,5 +1,6 @@
 # PR / main gate (plan.md §8.3): lint, types, layering and unit tests; a stub-pipeline smoke
-# run (CPU, no model downloads); and the agent golden-suite gate against main's stored score.
+# run (CPU, no model downloads); the agent golden-suite gate against main's stored score; and
+# the web console's typecheck, lint, tests and build.
 name: ci
 
 on:
@@ -68,6 +69,34 @@ jobs:
           codemix synth-gate tests/fixtures/synth_rows.jsonl --out-dir "$RUNNER_TEMP/synth"
           python -c 'import json, sys; s = json.load(open(sys.argv[1])); assert s["kept"] > 0, s' \
             "$RUNNER_TEMP/synth/gate_stats.json"
+
+  # The console in web/ (served by `codemix serve` from web/dist): types, lint, unit tests, build.
+  web:
+    name: web console
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12  # what wrote web/pnpm-lock.yaml; package.json has no packageManager pin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
 
   # The golden suite needs a caller-simulator LLM, which a GitHub runner doesn't have. Set the
   # repo variables CODEMIX_SIMULATOR_URL (an OpenAI-compatible base URL, e.g. mlx_lm.server or

@@ -1,18 +1,20 @@
 # Drift + feedback loop (plan.md §8.5)
 
 ```
-server ──TrafficLog──▶ data/traffic/traffic.jsonl ──make drift (weekly)──▶ results/<date>/drift.{json,md}
-                                   │                                          (exit 2 on alert)
+server ──TurnLog──▶ data/traffic/server/turns.jsonl ──make drift (weekly)──▶ results/<date>/drift.{json,md}
+                                   │                                             (exit 2 on alert)
                                    └─ select_for_review ──▶ review queue ──▶ annotators
                                                                                 │
    next fine-tune round ◀── export_relabelled (new manifest_hash) ◀─────────────┘
 ```
 
-1. **Log.** `codemix serve` puts a `TrafficObserver` on every pipeline, which appends
-   `record_from_result(result, session_id, config_name)` to `--traffic-log` (default
-   `CODEMIX_TRAFFIC_LOG`, `data/traffic/traffic.jsonl`) after every turn. Audio is stored
-   elsewhere and referenced by path. `codemix eval-latency --traffic-log` logs replayed
-   recordings the same way, which is how a pre-launch window is built from test audio.
+1. **Log.** `codemix serve` logs every turn through `apps/turn_log.py:TurnLog` under
+   `--log-dir` (default `CODEMIX_TRAFFIC_DIR`, `data/traffic/server`): `turns.jsonl` gets
+   `record_from_result(result, session_id, config_name)` with the full trace, and
+   `audio/<session_id>/` the caller and reply clips the record references by path (never
+   inlined). `codemix eval-latency --traffic-log` puts a `TrafficObserver` on the pipeline,
+   which appends the same records (no clips) to one JSONL: how a pre-launch window is built
+   from test audio.
 2. **Reference.** `codemix build-reference <rows.jsonl ...>` bins every feature (ASR confidence,
    Indic share, utterance length, warm latency, language, route, intent) at the reference's
    quantiles and keeps an embedding sample. Build it from the eval set (synthetic test split,

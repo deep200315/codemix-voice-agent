@@ -4267,7 +4267,7 @@
     },
     {
       "name": "serve",
-      "help": "Serve the voice WebSocket (/v1/ws), /healthz and /v1/configs with uvicorn.",
+      "help": "Serve the console API (/v1, API.md), the voice WebSocket (/v1/ws) and the web console.",
       "short_help": null,
       "epilog": null,
       "hidden": false,
@@ -4303,10 +4303,10 @@
           "required": false,
           "default": null,
           "nargs": 1,
-          "multiple": false,
+          "multiple": true,
           "envvar": null,
           "metavar": null,
-          "help": "Default config; others beside it are selectable",
+          "help": "Pipeline YAML; repeat to serve several (the first is the default). Given once, the valid YAMLs beside it are selectable too",
           "hidden": false,
           "show_default": true,
           "is_flag": false,
@@ -4443,10 +4443,10 @@
           "rich_help_panel": null
         },
         {
-          "name": "traffic_log",
+          "name": "log_dir",
           "kind": "option",
           "opts": [
-            "--traffic-log"
+            "--log-dir"
           ],
           "secondary_opts": [],
           "type": {
@@ -4467,7 +4467,7 @@
           "multiple": false,
           "envvar": null,
           "metavar": null,
-          "help": "Served-turn log (drift, shadow); default CODEMIX_TRAFFIC_LOG",
+          "help": "Turn log + audio clips (what /v1/calls reads); default CODEMIX_TRAFFIC_DIR",
           "hidden": false,
           "show_default": true,
           "is_flag": false,

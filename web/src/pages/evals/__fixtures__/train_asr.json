@@ -1,0 +1,33 @@
+{
+ "name": "asr_lora_whisper_small",
+ "base_model": "openai/whisper-small",
+ "output_dir": "models/asr_lora_whisper_small",
+ "adapter_dir": "models/asr_lora_whisper_small/adapter",
+ "last_checkpoint": "models/asr_lora_whisper_small/checkpoint-0002000",
+ "steps": 2000,
+ "total_steps": 2000,
+ "stop_reason": "completed",
+ "wall_s": 21047.402154333,
+ "data": {
+  "rows": 51664,
+  "kept": 51608,
+  "empty_text": 0,
+  "too_long": 56,
+  "too_many_tokens": 0,
+  "not_sampled": 0,
+  "audio_hours": 87.29355555555556,
+  "tokens_per_s_p99": 20.333333333333332
+ },
+ "n_valid": 200,
+ "final_train_loss": 0.36585620695259424,
+ "best_valid": {
+  "kind": "valid",
+  "step": 1250,
+  "loss": 0.35814140169056197,
+  "wer": 0.32058111380145277,
+  "wer_scoring": 0.28335759340126154,
+  "n_utterances": 200,
+  "seconds": 75.88781312499486
+ },
+ "log_path": "models/asr_lora_whisper_small/train_log.jsonl"
+}

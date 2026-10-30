@@ -60,9 +60,9 @@ def test_typed_turn_skips_vad_and_asr(pipelines: PipelineCache) -> None:
 
 
 def test_every_turn_is_logged_in_full(pipelines: PipelineCache, tmp_path: Path) -> None:
-    from codemix.apps.demo.log import DemoLog
+    from codemix.apps.turn_log import TurnLog
 
-    log = DemoLog(tmp_path / "demo")
+    log = TurnLog(tmp_path / "demo")
     spoken = run_demo_turn(pipelines, "improved", None, _mic(1.0), "call-1", log=log)
     typed = run_demo_turn(pipelines, "improved", None, None, "call-1", text="kal tak", log=log)
     assert "logged to" in spoken.status and "logged to" in typed.status

@@ -15,6 +15,7 @@ class PipelineConfig(ConfigModel):
     """Top-level config: `configs/*.yaml`. Baseline vs improved is just a different file."""
 
     name: str
+    description: str = Field(default="", description="One sentence for the console's system picker")
     scenario: str
     vad: VADConfig
     asr: ASRConfig

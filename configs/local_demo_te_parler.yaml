@@ -4,6 +4,7 @@
 #   .venv-tts/bin/codemix tts-serve --config configs/improved.yaml       # the voice, port 8790
 #   codemix demo --baseline configs/local_demo_te.yaml --improved configs/local_demo_te_parler.yaml
 name: local_demo_te_parler
+description: "The Telugu demo spoken by Indic Parler-TTS (served by codemix tts-serve) instead of the macOS voice."
 scenario: collections
 vad: {kind: stub}
 asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: te, loop_guard: true}

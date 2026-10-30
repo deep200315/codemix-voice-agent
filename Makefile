@@ -54,7 +54,7 @@ dashboard:
 demo:      ; @echo "not implemented yet (Task 12)"; exit 1
 # Weekly drift job (cron). Build the reference once: codemix build-reference <eval or traffic JSONL>.
 DRIFT_REF ?= data/drift/reference.json
-TRAFFIC   ?= data/traffic/traffic.jsonl
+TRAFFIC   ?= data/traffic/server/turns.jsonl
 drift:
 	$(BIN)/codemix drift --reference $(DRIFT_REF) --window $(TRAFFIC) \
 		--review-queue data/review/queue.jsonl --fail-on-alert

@@ -1,0 +1,148 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.th {
+  position: relative;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.sticky .th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.sortButton:hover {
+  color: var(--text);
+}
+
+.sortIcon {
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity var(--motion);
+}
+
+.sortButton:hover .sortIcon,
+.sortActive .sortIcon {
+  opacity: 1;
+}
+
+.sortActive {
+  color: var(--text);
+}
+
+.td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dense .td {
+  padding: 8px 12px;
+}
+
+.tr:last-child .td {
+  border-bottom-color: transparent;
+}
+
+.wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.td.wrap {
+  white-space: normal;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.align-right {
+  text-align: right;
+}
+
+.align-center {
+  text-align: center;
+}
+
+.clickable {
+  cursor: pointer;
+  transition: background-color var(--motion);
+}
+
+.clickable:hover .td {
+  background: var(--surface-2);
+}
+
+.clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.selected .td {
+  background: var(--accent-dim);
+}
+
+.empty {
+  padding: 8px;
+}
+
+.emptyText {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (max-width: 719px) {
+  .hide-md {
+    display: none;
+  }
+}
+
+@media (max-width: 999px) {
+  .hide-lg {
+    display: none;
+  }
+}

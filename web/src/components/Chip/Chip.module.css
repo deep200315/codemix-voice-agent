@@ -1,0 +1,135 @@
+.chip {
+  --chip-color: var(--text-muted);
+  --chip-bg: transparent;
+  --chip-border: var(--border-strong);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  max-width: 100%;
+  padding: 0 9px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--chip-color);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition:
+    background-color var(--motion),
+    border-color var(--motion),
+    color var(--motion);
+}
+
+.sm {
+  height: 20px;
+  padding: 0 7px;
+  font-size: 11px;
+  gap: 5px;
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mono .label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.icon :global(svg) {
+  width: 12px;
+  height: 12px;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--chip-color);
+}
+
+.sm .dot {
+  width: 6px;
+  height: 6px;
+}
+
+.pulse {
+  animation: global(pulse) 1.4s ease-in-out infinite;
+}
+
+/* tones */
+.neutral {
+  --chip-color: var(--text-muted);
+}
+
+.accent {
+  --chip-color: var(--accent);
+  --chip-bg: var(--accent-dim);
+  --chip-border: transparent;
+}
+
+.ok {
+  --chip-color: var(--ok);
+  --chip-bg: var(--ok-dim);
+  --chip-border: transparent;
+}
+
+.warn {
+  --chip-color: var(--warn);
+  --chip-bg: var(--warn-dim);
+  --chip-border: transparent;
+}
+
+.danger {
+  --chip-color: var(--danger);
+  --chip-bg: var(--danger-dim);
+  --chip-border: transparent;
+}
+
+.info {
+  --chip-color: var(--info);
+  --chip-bg: var(--info-dim);
+  --chip-border: transparent;
+}
+
+/* clickable */
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover:not(:disabled) {
+  border-color: var(--text-faint);
+  color: var(--text);
+}
+
+.clickable.accent:hover:not(:disabled),
+.clickable.ok:hover:not(:disabled),
+.clickable.warn:hover:not(:disabled),
+.clickable.danger:hover:not(:disabled),
+.clickable.info:hover:not(:disabled) {
+  color: var(--chip-color);
+  filter: brightness(1.12);
+}
+
+.clickable:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.selected {
+  background: var(--surface-2);
+  border-color: var(--text);
+  color: var(--text);
+}

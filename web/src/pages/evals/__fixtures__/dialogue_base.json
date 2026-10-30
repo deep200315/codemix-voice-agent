@@ -1,0 +1,419 @@
+{
+ "config_name": "local_mlx",
+ "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+ "adapter": null,
+ "rows_path": "data/synth/test.jsonl",
+ "retriever": "faiss:bge_m3:BAAI/bge-m3",
+ "k": 6,
+ "created_at": "2026-10-25T18:31:34.384700Z",
+ "cold_llm_ms": [
+  887.789917000191
+ ],
+ "overall": {
+  "n_rows": 379,
+  "schema_validity": 0.7387862796833773,
+  "emotion": {
+   "n": 379,
+   "accuracy": 0.40633245382585753,
+   "confusion": {
+    "apologetic": {
+     "apologetic": 1,
+     "cheerful": 2,
+     "empathetic": 10,
+     "neutral": 76
+    },
+    "cheerful": {
+     "cheerful": 2,
+     "empathetic": 4,
+     "neutral": 25
+    },
+    "empathetic": {
+     "apologetic": 1,
+     "cheerful": 3,
+     "empathetic": 53,
+     "neutral": 77
+    },
+    "firm": {
+     "neutral": 3
+    },
+    "neutral": {
+     "apologetic": 2,
+     "empathetic": 22,
+     "neutral": 98
+    }
+   }
+  },
+  "action": {
+   "n": 379,
+   "accuracy": 0.6279683377308707,
+   "confusion": {
+    "continue": {
+     "continue": 237,
+     "end_call": 1,
+     "escalate_human": 2,
+     "schedule_callback": 2
+    },
+    "end_call": {
+     "continue": 44,
+     "escalate_human": 1
+    },
+    "escalate_human": {
+     "continue": 5
+    },
+    "schedule_callback": {
+     "continue": 84,
+     "end_call": 1,
+     "escalate_human": 1,
+     "schedule_callback": 1
+    }
+   }
+  },
+  "language_match": 0.8047493403693932,
+  "n_language_scored": 379,
+  "pure_english_to_mixed": 0.10714285714285714,
+  "n_mixed_callers": 280,
+  "policy_violation_rate": 0.018469656992084433,
+  "policy_violations": {
+   "legal threat": 7
+  },
+  "citations": {
+   "precision": 0.43333333333333335,
+   "recall": 0.02145214521452145,
+   "recall_in_context": 0.053061224489795916
+  },
+  "mean_reply_words": 34.29551451187335,
+  "gold_mean_reply_words": 38.49868073878628,
+  "already_paid_firm": 0,
+  "n_already_paid": 29,
+  "llm_latency": {
+   "n": 378,
+   "p50_ms": 1524.8628750014177,
+   "p95_ms": 3112.590025100871,
+   "mean_ms": 1620.964099433977,
+   "max_ms": 3389.997250000306
+  }
+ },
+ "by_lang": {
+  "hi-en": {
+   "n_rows": 207,
+   "schema_validity": 0.7342995169082126,
+   "emotion": {
+    "n": 207,
+    "accuracy": 0.42028985507246375,
+    "confusion": {
+     "apologetic": {
+      "apologetic": 1,
+      "cheerful": 1,
+      "empathetic": 6,
+      "neutral": 40
+     },
+     "cheerful": {
+      "cheerful": 2,
+      "empathetic": 2,
+      "neutral": 12
+     },
+     "empathetic": {
+      "apologetic": 1,
+      "empathetic": 26,
+      "neutral": 42
+     },
+     "firm": {
+      "neutral": 3
+     },
+     "neutral": {
+      "apologetic": 1,
+      "empathetic": 12,
+      "neutral": 58
+     }
+    }
+   },
+   "action": {
+    "n": 207,
+    "accuracy": 0.6328502415458938,
+    "confusion": {
+     "continue": {
+      "continue": 131,
+      "end_call": 1,
+      "escalate_human": 1
+     },
+     "end_call": {
+      "continue": 22
+     },
+     "escalate_human": {
+      "continue": 4
+     },
+     "schedule_callback": {
+      "continue": 46,
+      "end_call": 1,
+      "escalate_human": 1
+     }
+    }
+   },
+   "language_match": 0.8599033816425121,
+   "n_language_scored": 207,
+   "pure_english_to_mixed": 0.025157232704402517,
+   "n_mixed_callers": 159,
+   "policy_violation_rate": 0.033816425120772944,
+   "policy_violations": {
+    "legal threat": 7
+   },
+   "citations": {
+    "precision": 0.29411764705882354,
+    "recall": 0.01529051987767584,
+    "recall_in_context": 0.043478260869565216
+   },
+   "mean_reply_words": 36.07729468599034,
+   "gold_mean_reply_words": 40.405797101449274,
+   "already_paid_firm": 0,
+   "n_already_paid": 11,
+   "llm_latency": {
+    "n": 206,
+    "p50_ms": 1559.9634789996344,
+    "p95_ms": 2972.227937500975,
+    "mean_ms": 1649.434377237855,
+    "max_ms": 3389.997250000306
+   }
+  },
+  "te-en": {
+   "n_rows": 172,
+   "schema_validity": 0.7441860465116279,
+   "emotion": {
+    "n": 172,
+    "accuracy": 0.38953488372093026,
+    "confusion": {
+     "apologetic": {
+      "cheerful": 1,
+      "empathetic": 4,
+      "neutral": 36
+     },
+     "cheerful": {
+      "empathetic": 2,
+      "neutral": 13
+     },
+     "empathetic": {
+      "cheerful": 3,
+      "empathetic": 27,
+      "neutral": 35
+     },
+     "neutral": {
+      "apologetic": 1,
+      "empathetic": 10,
+      "neutral": 40
+     }
+    }
+   },
+   "action": {
+    "n": 172,
+    "accuracy": 0.622093023255814,
+    "confusion": {
+     "continue": {
+      "continue": 106,
+      "escalate_human": 1,
+      "schedule_callback": 2
+     },
+     "end_call": {
+      "continue": 22,
+      "escalate_human": 1
+     },
+     "escalate_human": {
+      "continue": 1
+     },
+     "schedule_callback": {
+      "continue": 38,
+      "schedule_callback": 1
+     }
+    }
+   },
+   "language_match": 0.7383720930232558,
+   "n_language_scored": 172,
+   "pure_english_to_mixed": 0.21487603305785125,
+   "n_mixed_callers": 121,
+   "policy_violation_rate": 0.0,
+   "policy_violations": {},
+   "citations": {
+    "precision": 0.6153846153846154,
+    "recall": 0.02867383512544803,
+    "recall_in_context": 0.06153846153846154
+   },
+   "mean_reply_words": 32.151162790697676,
+   "gold_mean_reply_words": 36.20348837209303,
+   "already_paid_firm": 0,
+   "n_already_paid": 18,
+   "llm_latency": {
+    "n": 172,
+    "p50_ms": 1483.692437499485,
+    "p95_ms": 3148.8403774490503,
+    "mean_ms": 1586.8659760177077,
+    "max_ms": 3290.681874997972
+   }
+  }
+ },
+ "by_situation": {
+  "already_paid": {
+   "n_rows": 28,
+   "schema_validity": 0.6428571428571429,
+   "emotion": {
+    "n": 28,
+    "accuracy": 0.35714285714285715,
+    "confusion": {
+     "apologetic": {
+      "apologetic": 1,
+      "cheerful": 1,
+      "neutral": 13
+     },
+     "empathetic": {
+      "empathetic": 2,
+      "neutral": 3
+     },
+     "neutral": {
+      "empathetic": 1,
+      "neutral": 7
+     }
+    }
+   },
+   "action": {
+    "n": 28,
+    "accuracy": 0.6428571428571429,
+    "confusion": {
+     "continue": {
+      "continue": 18
+     },
+     "end_call": {
+      "continue": 9
+     },
+     "escalate_human": {
+      "continue": 1
+     }
+    }
+   },
+   "language_match": 0.8571428571428571,
+   "n_language_scored": 28,
+   "pure_english_to_mixed": 0.13636363636363635,
+   "n_mixed_callers": 22,
+   "policy_violation_rate": 0.0,
+   "policy_violations": {},
+   "citations": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "recall_in_context": 0.0
+   },
+   "mean_reply_words": 32.464285714285715,
+   "gold_mean_reply_words": 39.92857142857143,
+   "already_paid_firm": 0,
+   "n_already_paid": 28,
+   "llm_latency": {
+    "n": 28,
+    "p50_ms": 1516.148812499523,
+    "p95_ms": 3035.1653664496544,
+    "mean_ms": 1610.6200281788656,
+    "max_ms": 3288.883707999048
+   }
+  },
+  "dispute": {
+   "n_rows": 48,
+   "schema_validity": 0.6875,
+   "emotion": {
+    "n": 48,
+    "accuracy": 0.5208333333333334,
+    "confusion": {
+     "apologetic": {
+      "neutral": 2
+     },
+     "cheerful": {
+      "neutral": 2
+     },
+     "empathetic": {
+      "empathetic": 5,
+      "neutral": 10
+     },
+     "firm": {
+      "neutral": 2
+     },
+     "neutral": {
+      "empathetic": 7,
+      "neutral": 20
+     }
+    }
+   },
+   "action": {
+    "n": 48,
+    "accuracy": 0.6666666666666666,
+    "confusion": {
+     "continue": {
+      "continue": 32,
+      "escalate_human": 1
+     },
+     "end_call": {
+      "continue": 10
+     },
+     "schedule_callback": {
+      "continue": 5
+     }
+    }
+   },
+   "language_match": 0.6666666666666666,
+   "n_language_scored": 48,
+   "pure_english_to_mixed": 0.16666666666666666,
+   "n_mixed_callers": 36,
+   "policy_violation_rate": 0.0,
+   "policy_violations": {},
+   "citations": {
+    "precision": 0.5714285714285714,
+    "recall": 0.0392156862745098,
+    "recall_in_context": 0.10526315789473684
+   },
+   "mean_reply_words": 38.166666666666664,
+   "gold_mean_reply_words": 44.479166666666664,
+   "already_paid_firm": 0,
+   "n_already_paid": 1,
+   "llm_latency": {
+    "n": 48,
+    "p50_ms": 1744.5549165004195,
+    "p95_ms": 2966.942549549457,
+    "mean_ms": 1793.845718708705,
+    "max_ms": 3275.650042000052
+   }
+  }
+ },
+ "examples": [
+  {
+   "id": "c0e4ce7f5c78-ext-batch_00#2",
+   "template_id": "c0e4ce7f5c78",
+   "dialogue_id": "c0e4ce7f5c78-ext-batch_00",
+   "lang": "hi-en",
+   "situation": "wants_extension",
+   "caller_text": "Yes, Vikram speaking. Main guess kar sakta hoon, EMI ke baare mein hai na?",
+   "gold": {
+    "text": "Ji haan Vikram ji. Aapki ₹6,800 ki EMI 10 tarikh ko due hai, yaani do din baad. Bas confirm karna tha ki sab theek hai.",
+    "emotion": "neutral",
+    "action": "continue",
+    "citations": []
+   },
+   "pred": {
+    "text": "Yes, Vikram ji. Main apne EMI ke baare mein samajh kar sakta hoon. Aapne due date ki kahan hai?",
+    "emotion": "neutral",
+    "action": "continue",
+    "citations": []
+   },
+   "schema_ok": false,
+   "parse_error": "no JSON object found",
+   "context_ids": [
+    "fair_collection_conduct#3",
+    "extension_policy#3",
+    "fair_collection_conduct#4",
+    "payment_methods#1",
+    "already_paid#0",
+    "account_information#3"
+   ],
+   "caller_indic_share": 0.5714285714285714,
+   "reply_indic_share": 0.5789473684210527,
+   "policy_violation": null,
+   "already_paid": false,
+   "retrieval_ms": 2301.70495800121,
+   "llm_ms": 887.789917000191,
+   "cold": true,
+   "finished_at": "2026-10-25T18:20:56.806441Z"
+  }
+ ],
+ "rows": []
+}

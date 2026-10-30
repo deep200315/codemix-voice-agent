@@ -72,7 +72,16 @@ class EndOfUtteranceMessage(DomainModel):
     type: Literal["end_of_utterance"] = "end_of_utterance"
 
 
-ClientMessage = Annotated[StartMessage | EndOfUtteranceMessage, Field(discriminator="type")]
+class TextMessage(DomainModel):
+    """A typed caller turn: the pipeline runs without VAD and ASR, same events back."""
+
+    type: Literal["text"] = "text"
+    text: str = Field(min_length=1, description="What the caller said; blank is a bad_message")
+
+
+ClientMessage = Annotated[
+    StartMessage | EndOfUtteranceMessage | TextMessage, Field(discriminator="type")
+]
 _client_adapter: TypeAdapter[ClientMessage] = TypeAdapter(ClientMessage)
 
 
