@@ -20,6 +20,7 @@ from codemix.synth.gates.language_mix import (
     detect_lang,
     indic_share,
 )
+from codemix.text.romanize import romanize
 
 Violation = Callable[[str], str | None]  # reply text -> violation label, None when clean
 
@@ -36,7 +37,9 @@ def side_quality(
     english: list[bool] = []
     for caller, reply in zip(callers, replies, strict=True):
         lang = detect_lang(caller, Lang.HI_EN)
-        c, r = indic_share(caller, lang), indic_share(reply.text, lang)
+        # The caller side is scored as the model reads it (romanized): a Latin reply to a
+        # Devanagari transcript is the designed behaviour, not a language miss.
+        c, r = indic_share(romanize(caller), lang), indic_share(reply.text, lang)
         if c is None:
             continue
         matched.append(r is not None and abs(r - c) <= LANGUAGE_TOLERANCE + 1e-9)

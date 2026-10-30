@@ -18,8 +18,8 @@ from indic_transliteration import sanscript
 from codemix.domain.enums import Lang
 from codemix.text.loanwords import Loanwords, default_loanwords
 from codemix.text.romanized import is_romanized_indic
-from codemix.text.script import Script, token_script
-from codemix.text.transliterate import delete_schwa
+from codemix.text.script import Script, char_script, token_script
+from codemix.text.transliterate import delete_schwa, to_latin
 
 _LANG = {Script.TELUGU: Lang.TE_EN, Script.DEVANAGARI: Lang.HI_EN}
 _SCHEME = {Script.TELUGU: sanscript.TELUGU, Script.DEVANAGARI: sanscript.DEVANAGARI}
@@ -70,14 +70,10 @@ _NUKTA_RETROFLEX = (
 )
 
 
-def _strip_edges(token: str) -> tuple[str, str, str]:
-    """Leading punctuation, the word, trailing punctuation."""
-    start, end = 0, len(token)
-    while start < end and unicodedata.category(token[start])[0] in "PS":
-        start += 1
-    while end > start and unicodedata.category(token[end - 1])[0] in "PS":
-        end -= 1
-    return token[:start], token[start:end], token[end:]
+# A run of Telugu or Devanagari letters and marks (plus the joiners Indic text carries), so a
+# mixed token like "EMIకి" is handled piecewise; the danda (U+0964/5) is punctuation, not a word.
+_NATIVE_RUN = re.compile("[\u0900-\u0963\u0966-\u097f\u0c00-\u0c7f\u200c\u200d]+")
+_JOINERS = "\u200c\u200d"
 
 
 def _reverse(lexicon: Loanwords, lang: Lang) -> dict[str, str]:
@@ -129,16 +125,26 @@ def romanize_word(word: str, lexicon: Loanwords | None = None) -> str:
     return english
 
 
+def _leftover(token: str) -> str:
+    """Last resort for a run the rules left native (a stray mark, say): the scoring key."""
+    if any(char_script(ch) in _LANG for ch in token):
+        return to_latin(token)
+    return token
+
+
 def romanize(text: str, lexicon: Loanwords | None = None) -> str:
-    """Write the Telugu/Devanagari words of `text` in everyday Latin; keep everything else."""
-    out: list[str] = []
-    for part in re.split(r"(\s+)", text):
-        if not part or part.isspace():
-            out.append(part)
-            continue
-        lead, word, trail = _strip_edges(part)
-        out.append(f"{lead}{romanize_word(word, lexicon)}{trail}")
-    return "".join(out)
+    """Write every Telugu/Devanagari run of `text` in everyday Latin; keep everything else.
+
+    Runs are converted inside mixed tokens too ("EMIకి" -> "EMIki"), and no native letter
+    survives: whatever the rules cannot read falls back to `transliterate.to_latin`.
+    """
+
+    def convert(match: re.Match[str]) -> str:
+        run = match.group(0).strip(_JOINERS)
+        return romanize_word(run, lexicon) if run else ""
+
+    out = _NATIVE_RUN.sub(convert, text)
+    return " ".join(_leftover(tok) for tok in out.split(" ")) if _NATIVE_RUN.search(out) else out
 
 
 def has_native_script(text: str) -> bool:

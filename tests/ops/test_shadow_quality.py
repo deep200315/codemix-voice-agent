@@ -50,3 +50,12 @@ def test_summary_compares_both_sides_on_answered_turns_only() -> None:
     md = summary_markdown(s)
     assert "| Pure English to a code-mixed caller | 100.0% | 0.0% |" in md
     assert HINGLISH not in md
+
+
+def test_a_native_script_caller_is_scored_as_the_model_reads_it() -> None:
+    # Whisper writes Hindi speech in Devanagari; the model reads and answers in Latin.
+    caller = "मैं कल payment कर दूँगा, salary late है"  # reads as 62% Indic once romanized
+    latin = AgentReply(text="Theek hai ji, kal tak ka note kar liya")
+    native = AgentReply(text="ठीक है जी, कल तक का नोट कर लिया")  # 100% Indic: too far
+    assert side_quality([caller], [latin], _policy).language_match == 1.0
+    assert side_quality([caller], [native], _policy).language_match == 0.0  # not the design

@@ -92,6 +92,15 @@ def test_hindi_spelling_rules(word: str, native: str) -> None:
         ("andi", "అండి"),  # the -andi ending is retroflex
         ("cheyandi", "చేయండి"),
         ("garu", "గారు"),  # exception
+        ("peru", "పేరు"),  # e/o are long by default ("ledu", "sare", "kosam")...
+        ("sare", "సరే"),
+        ("kosam", "కోసం"),
+        ("cheppanu", "చెప్పను"),  # ...and short before a double consonant...
+        ("oddu", "ఒద్దు"),
+        ("pettandi", "పెట్టండి"),  # (a double t is retroflex)
+        ("enduku", "ఎందుకు"),  # ...or a nasal cluster
+        ("kontha", "కొంత"),
+        ("evaru", "ఎవరు"),  # exception: a short e before a single consonant
     ],
 )
 def test_telugu_spelling_rules(word: str, native: str) -> None:
@@ -115,6 +124,6 @@ def test_acronyms_stay_latin_even_with_a_lexicon_homograph(lang: Lang) -> None:
 def test_spell_remaining_reads_every_leftover_latin_word_as_indic() -> None:
     # After the lexicons: Tenglish the small lexicon misses, and a name, are Indic too.
     out = spell_remaining("ki kattesthe aa meeda vishayam 18th EMI Tanush, sare?", Lang.TE_EN)
-    assert out == "కి కత్తేస్తే ఆ మీద విశయం 18th EMI తనుశ, సరే?"
+    assert out == "కి కట్టేస్తే ఆ మీద విశయం 18th EMI తనుశ, సరే?"
     assert spell_remaining("aap kal paas aaiye 18th EMI", Lang.HI_EN) == "आप कल पास आइये 18th EMI"
     assert spell_remaining("ఇప్పుడు 500 EMI", Lang.TE_EN) == "ఇప్పుడు 500 EMI"  # nothing left to do

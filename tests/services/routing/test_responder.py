@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from codemix.components.llm.chat_llm import ChatLLM
+from codemix.components.llm.reply_parser import FALLBACK_TEXT
 from codemix.components.llm.scenario_prompt import load_scenario_prompt
 from codemix.config.routing import RouterConfig
 from codemix.config.scenario import ScenarioConfig
@@ -19,6 +20,7 @@ from codemix.services.dialogue.canned import (
     HANDOFF_REPLY,
     clarify_reply,
     handoff_reply,
+    rephrase_reply,
 )
 from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder, TurnInput
@@ -245,20 +247,33 @@ def test_looping_draft_is_regenerated_and_the_clean_retry_is_spoken(
 @pytest.mark.parametrize(
     ("lang", "caller"), [(Lang.TE_EN, TELUGU_CALLER), (Lang.HI_EN, "salary late aayi hai")]
 )
-def test_degenerate_twice_asks_the_caller_to_repeat_instead_of_a_handoff(
+def test_degenerate_twice_asks_to_rephrase_instead_of_a_handoff(
     scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM, lang: Lang, caller: str
 ) -> None:
     small = make_status_llm((TELUGU_GIBBERISH, True), (LOOP, True))
     responder = _responder(small, small, retriever, scenario, kind="small_guarded")
     reply, _ = _stages(responder, _turn(caller, lang=lang))
 
-    assert reply == clarify_reply(lang) and reply.action is Action.CONTINUE
+    assert reply == rephrase_reply(lang) and reply.action is Action.CONTINUE
+    assert reply != clarify_reply(lang)  # the model failed, not the caller's audio
     assert len(small.calls) == 2
     kinds = [v.kind for v in responder.last_violations]
     assert kinds == [ViolationKind.DEGENERATE, ViolationKind.DEGENERATE]
     decision = responder.last_decision
     assert decision is not None and decision.route is Route.CLARIFY and decision.regenerated
-    assert decision.reason.endswith("; guard: degenerate twice, clarified")
+    assert decision.reason.endswith("; guard: degenerate twice, asked to rephrase")
+
+
+def test_unparseable_output_is_answered_in_the_call_language(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
+) -> None:
+    # The parser's stand-in reply is Hindi; a Telugu caller must not hear it.
+    small = make_status_llm((FALLBACK_TEXT, False), (FALLBACK_TEXT, False))
+    responder = _responder(small, small, retriever, scenario, kind="small_guarded")
+    reply, _ = _stages(responder, _turn(TELUGU_CALLER, lang=Lang.TE_EN))
+    assert reply == rephrase_reply(Lang.TE_EN)
+    hindi, _ = _stages(responder, _turn("salary late aayi hai", lang=Lang.HI_EN))
+    assert hindi == rephrase_reply(Lang.HI_EN)
 
 
 @pytest.mark.parametrize(("draft", "retry"), [(THREAT, THREAT), (LOOP, THREAT), (THREAT, LOOP)])

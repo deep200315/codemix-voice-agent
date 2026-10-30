@@ -4,12 +4,14 @@ Per caller turn: safety rules (HUMAN / CLARIFY need no retrieval or LLM call) ->
 route -> the chosen model, with the schema cascade -> policy guard. A guard violation is
 regenerated once on LARGE with the violation explained; a second violation hands the call to
 a human, unless both drafts were only degenerate (loops, gibberish): a collapsed model is no
-reason for a human, so the caller is asked to repeat (route CLARIFY). Canned replies are in the
-call's language. Given one model for both slots (`small_guarded`), retries stay SMALL. Each step
+reason for a human, so the agent says it did not follow and asks again (route CLARIFY), as it
+does when the model's output could not be parsed at all. Canned replies are in the call's
+language. Given one model for both slots (`small_guarded`), retries stay SMALL. Each step
 records a span (rag / route / llm / guard) through the dialogue timer. `DialogueManager`
 still applies its escalation rules before, and its post-processor after.
 """
 
+from codemix.components.llm.reply_parser import FALLBACK_TEXT
 from codemix.components.llm.status import reply_with_status
 from codemix.domain.enums import Route, StageName, ViolationKind
 from codemix.domain.reply import AgentReply
@@ -18,7 +20,7 @@ from codemix.domain.routing import RouteDecision, Violation
 from codemix.interfaces.embedder import Embedder
 from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
-from codemix.services.dialogue.canned import clarify_reply, handoff_reply
+from codemix.services.dialogue.canned import clarify_reply, handoff_reply, rephrase_reply
 from codemix.services.dialogue.responder import TurnInput
 from codemix.services.dialogue.retrieval_query import DEFAULT_K, retrieval_query
 from codemix.services.dialogue.timing import StageTimer
@@ -127,6 +129,8 @@ class RoutedResponder:
             reason = f"{decision.reason}; cascade: {result.error}"
             update = {"route": self.retry_route, "cascaded": True, "reason": reason}
             decision = decision.model_copy(update=update)
+        if not result.ok and result.reply.text == FALLBACK_TEXT:
+            return rephrase_reply(turn.state.lang), decision  # the parser's Hindi stand-in
         return result.reply, decision
 
     def _guard(
@@ -155,9 +159,9 @@ class RoutedResponder:
         self.last_violations = (*first, *second)
         if second:
             if all(v.kind is ViolationKind.DEGENERATE for v in self.last_violations):
-                reason = f"{decision.reason}; guard: degenerate twice, clarified"
+                reason = f"{decision.reason}; guard: degenerate twice, asked to rephrase"
                 update = {"route": Route.CLARIFY, "regenerated": True, "reason": reason}
-                return clarify_reply(turn.state.lang), decision.model_copy(update=update)
+                return rephrase_reply(turn.state.lang), decision.model_copy(update=update)
             reason = f"{decision.reason}; guard: {_kinds(first)} then {_kinds(second)}"
             update = {"route": Route.HUMAN, "regenerated": True, "reason": reason}
             return handoff_reply(turn.state.lang), decision.model_copy(update=update)

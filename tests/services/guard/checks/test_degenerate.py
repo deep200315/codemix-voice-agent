@@ -5,6 +5,7 @@ from codemix.domain.reply import AgentReply
 from codemix.domain.routing import Violation
 from codemix.services.guard.base import GuardContext
 from codemix.services.guard.checks.degenerate import DegenerateCheck
+from codemix.text.romanize import has_native_script, romanize
 
 # Two consecutive replies from a live Telugu call that the guard used to let through.
 TELUGU_GIBBERISH = "మేన్మీ మేము మేటాం, మేచా మేటాం. ఇటే మే మే మే."
@@ -23,9 +24,8 @@ def _check(text: str, check: DegenerateCheck | None = None) -> Violation | None:
 @pytest.mark.parametrize(
     ("text", "phrase", "count"),
     [
-        (TELUGU_GIBBERISH, "మే", 3),  # also all Telugu script: repetition is reported first
         (LATIN_LOOP, "adi adi", 3),
-        ("మేచే మేచే మేచే మేచే", "మేచే", 4),
+        ("mee mee mee andi, EMI kattandi please", "mee", 3),
         ("OK ok, Ok! Theek hai", "ok", 3),  # case and punctuation are ignored
         ("kal pay karo kal pay karo kal pay karo", "kal pay karo", 3),
         (LARGE_LOOP, "cheppamuduru", 4),
@@ -82,15 +82,22 @@ def test_low_diversity_needs_min_words() -> None:
 def test_reply_mostly_in_native_script_is_flagged(text: str, message: str) -> None:
     v = _check(text)
     assert v is not None and v.message == message
-    assert v.evidence == " ".join(text.split()[:8])
+    assert v.evidence == romanize(" ".join(text.split()[:8]))  # never quoted in native script
+    assert not has_native_script(v.evidence)
 
 
-def test_checks_run_in_order_repetition_diversity_script() -> None:
-    recycled_telugu = "మేము మేటాం మేము మేటాం మేచా మేము మేటాం మేము"
-    v = _check(recycled_telugu)
-    assert v is not None and v.message.startswith("only 3 different words in 8")
+def test_checks_run_in_order_script_repetition_diversity() -> None:
+    # The message is pasted into the retry prompt, so a native-script reply is reported as
+    # such (never quoted) before any loop in it, and loops are quoted romanized.
     v = _check(TELUGU_GIBBERISH)
-    assert v is not None and v.message.startswith("repeated")
+    assert v is not None and v.message.startswith("written in Telugu script")
+    assert v.evidence == "menmee memu metaam, mechaa metaam. ite may may"  # first 8 words
+    v = _check("మేము మేటాం మేము మేటాం మేచా మేము మేటాం మేము")
+    assert v is not None and v.message.startswith("written in Telugu script")
+    v = _check("ok ok ok, ఒక సారి andi andi andi andi")  # 40% native: the loop is reported
+    assert v is not None and v.message.startswith("repeated 'ok' 3 times")
+    v = _check("EMI kattandi EMI kattandi andi, EMI kattandi EMI kattandi")
+    assert v is not None and v.message.startswith("only 3 different words in 9")
 
 
 @pytest.mark.parametrize(

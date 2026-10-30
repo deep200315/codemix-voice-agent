@@ -88,13 +88,13 @@ def test_native_script_turns_are_romanized_for_the_model_but_logged_as_heard(
     assert result.transcript is not None and result.transcript.text == heard
     lid = result.trace.span(StageName.LID)
     assert lid is not None and lid.attributes["romanized"] is True
-    assert (
-        pipeline.dialogue.session("call-te").turns[0].text
-        == "haayandi naa peru tanusha, naaku payment pending lo undi"
-    )
+    model_text = "haayandi naa peru tanusha, naaku payment pending lo undi"
+    assert lid.attributes["model_text"] == model_text  # what the model read, beside what was heard
+    assert pipeline.dialogue.session("call-te").turns[0].text == model_text
     latin = pipeline.run_text("salary late aayi hai", session_id="call-hi")
     lid = latin.trace.span(StageName.LID)
     assert lid is not None and lid.attributes["romanized"] is False
+    assert "model_text" not in lid.attributes
 
 
 def test_no_speech_clarifies_without_asr(repo_root: Path) -> None:

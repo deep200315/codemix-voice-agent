@@ -2,8 +2,9 @@
 # the ASR: the Task 10 LoRA is Hindi-English only (MUCS has no Telugu set), and Whisper-small
 # is weak on Telugu, so this uses Whisper large-v3-turbo (MLX, mlx-community/whisper-large-v3-turbo
 # downloaded to models/) forced to Telugu, with the loop guard.
-# The fine-tuned 3B reads Telugu-script transcripts fine and answers in Tenglish; the Geeta
-# voice speaks it (romanized Telugu words are written in Telugu script first).
+# Caller turns reach the fine-tuned 3B romanized (text/romanize.py): it was tuned on Latin
+# Tenglish and collapses on Telugu-script input (results/2026-10-30/call_295b_collapse.md).
+# The Geeta voice speaks the reply (romanized Telugu words are written in Telugu script first).
 # Get the ASR model (1.6 GB) first:
 #   B=https://huggingface.co/mlx-community/whisper-large-v3-turbo/resolve/main
 #   mkdir -p models/whisper-large-v3-turbo && curl -sL -o models/whisper-large-v3-turbo/config.json $B/config.json

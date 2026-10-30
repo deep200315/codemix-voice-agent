@@ -79,12 +79,14 @@ def _policy(s: ScenarioConfig) -> str:
 
 
 def _language(s: ScenarioConfig, history: Sequence[Turn]) -> str:
+    # This wording is what every SFT row was rendered with, so it stays for train/serve
+    # parity. Caller turns reach the model romanized (services/dialogue/manager.py), so
+    # "their script" is Latin; the adapter copies the caller's script whatever this says.
     lang = caller_lang(s, history)
     return (
         "## Language\n"
         f"Reply in the caller's language mix: {LANG_NAMES.get(lang, lang.value)}. "
-        "Write Telugu and Hindi words in Latin letters (romanized), never in Telugu or "
-        "Devanagari script, and keep English words they use (EMI, due date, payment) as is. "
+        "Mirror their script and keep English words they use (EMI, due date, payment) as is. "
         "Keep replies short: one or two spoken sentences."
     )
 

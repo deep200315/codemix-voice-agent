@@ -15,6 +15,7 @@ from codemix.domain.enums import ViolationKind
 from codemix.domain.reply import AgentReply
 from codemix.domain.routing import Violation
 from codemix.services.guard.base import GuardContext
+from codemix.text.romanize import romanize
 from codemix.text.script import Script, token_script
 from codemix.text.unicode import lower_latin, nfc, strip_punctuation, strip_zero_width
 
@@ -54,21 +55,27 @@ class DegenerateCheck:
         self.native_script_share = native_script_share
 
     def check(self, reply: AgentReply, context: GuardContext) -> Violation | None:
-        """The first of: a phrase on a loop, too few different words, mostly native script."""
+        """The first of: mostly native script, a phrase on a loop, too few different words.
+
+        The script check comes first and every quoted phrase is romanized, because the message
+        is pasted back into the retry prompt: quoting Telugu script there would hand the model
+        the very thing it must not write.
+        """
         words = _words(reply.text)
-        excerpt = " ".join(reply.text.split()[:_EXCERPT_WORDS])
-        if loop := self._loop(words):
-            phrase, count = loop
-            return self._violation(f"repeated '{phrase}' {count} times: {_FRESH}", phrase)
-        if self._low_diversity(words):
-            message = f"only {len(set(words))} different words in {len(words)}: {_FRESH}"
-            return self._violation(message, excerpt)
+        excerpt = romanize(" ".join(reply.text.split()[:_EXCERPT_WORDS]))
         if script := self._native_script(words):
             lang, mix = _ROMANIZED[script]
             message = (
                 f"written in {script.value.capitalize()} script: "
                 f"write {lang} words in Latin letters (romanized {mix})"
             )
+            return self._violation(message, excerpt)
+        if loop := self._loop(words):
+            phrase, count = loop
+            phrase = romanize(phrase)
+            return self._violation(f"repeated '{phrase}' {count} times: {_FRESH}", phrase)
+        if self._low_diversity(words):
+            message = f"only {len(set(words))} different words in {len(words)}: {_FRESH}"
             return self._violation(message, excerpt)
         return None
 

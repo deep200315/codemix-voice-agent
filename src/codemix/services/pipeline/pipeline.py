@@ -38,7 +38,7 @@ from codemix.services.pipeline.versions import stage_versions
 from codemix.services.routing.language_router import LanguageRouter
 from codemix.services.routing.wiring import build_routed_responder
 from codemix.text.normalize import normalize
-from codemix.text.romanize import has_native_script
+from codemix.text.romanize import has_native_script, romanize
 
 
 @dataclass(frozen=True)
@@ -166,8 +166,11 @@ class Pipeline:
             events.on_transcript(transcript)
             with rec.stage(StageName.LID) as span:
                 span.set("lang", self._update_language(session_id, transcript).value)
-                # The dialogue manager romanizes native-script turns before the model sees them.
-                span.set("romanized", has_native_script(transcript.text))
+                # The dialogue manager romanizes native-script turns before the model sees
+                # them; the span keeps what the model read next to what Whisper heard.
+                if romanized := has_native_script(transcript.text):
+                    span.set("model_text", romanize(transcript.text))
+                span.set("romanized", romanized)
             reply = self.dialogue.step(session_id, transcript, timer=rec.stage)
         events.on_reply(reply)
 

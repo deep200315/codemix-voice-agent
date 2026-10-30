@@ -1,8 +1,9 @@
 """Fixed replies that never need an LLM call: human handoff and 'please repeat'.
 
-`HANDOFF_REPLY` and `CLARIFY_REPLY` are the Hindi texts; `handoff_reply(lang)` and
-`clarify_reply(lang)` pick the call's language (Tenglish for te-en, else Hindi). Like every
-agent reply they are in Latin letters, which the TTS front end converts to native script.
+`HANDOFF_REPLY` and `CLARIFY_REPLY` are the Hindi texts; `handoff_reply(lang)`,
+`clarify_reply(lang)` (the caller was not heard) and `rephrase_reply(lang)` (the model's own
+draft failed) pick the call's language (Tenglish for te-en, else Hindi). Like every agent
+reply they are in Latin letters, which the TTS front end converts to native script.
 """
 
 from codemix.domain.enums import Action, Emotion, Lang
@@ -37,6 +38,24 @@ _CLARIFY_TE = AgentReply(
     emotion=CLARIFY_REPLY.emotion,
     action=CLARIFY_REPLY.action,
 )
+
+
+# When the model's own draft failed (degenerate twice, unparseable): neutral, blames nobody.
+_REPHRASE_HI = AgentReply(
+    text="Maaf kijiye, main theek se samajh nahi paayi. Kya aap phir se bata sakte hain?",
+    emotion=Emotion.APOLOGETIC,
+    action=Action.CONTINUE,
+)
+_REPHRASE_TE = AgentReply(
+    text="Sorry andi, naaku sariga ardham kaaledu. Malli oka sari cheppagalara?",
+    emotion=Emotion.APOLOGETIC,
+    action=Action.CONTINUE,
+)
+
+
+def rephrase_reply(lang: Lang | None = None) -> AgentReply:
+    """The 'I did not follow, could you say that again' reply for when the model failed."""
+    return _REPHRASE_TE if lang is Lang.TE_EN else _REPHRASE_HI
 
 
 def handoff_reply(lang: Lang | None = None) -> AgentReply:

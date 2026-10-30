@@ -69,4 +69,26 @@ Two more findings from the record:
 4. The MLX runner gained an optional `repetition_penalty` (off by default).
 5. Canned replies (handoff, clarify) exist in Tenglish for Telugu calls.
 
-Verification of the deployed fix is appended below once the console on the mini runs it.
+## Verification on the deployed stack (commit e7c79e6, Mac mini, 2026-10-30 ~10:55 IST)
+
+The caller clip of the collapsed call was replayed over the console WebSocket
+(`scratchpad/ws_replay.py`, session `diag-295b-fix`, config `local_demo_te_parler`), followed
+by the same typed second turn. The GPU was shared with a 13-voice TTS render at the time, so
+the stage times below are 3-5x the normal warm figures and are not latency measurements.
+
+| turn | caller (as heard) | agent reply (what the model wrote) | guard | spoken form, Whisper round trip |
+|---|---|---|---|---|
+| 1, spoken (same clip) | హాయండి నా పేరు తనుష నాకు యమందు సేల్రీర్ ఆలేదు | Sahaj Finance ki thanks andi, naaku kani vellandi. Loan ki details ni cheppanu, kani private data adagadu. Meeru kani ee call ki thanks andi. [cheerful/continue] | 0 violations | CER 17.7 % |
+| 2, typed | naku ardam kaledhu malli chepthara | Artham ayindi andi, malli cheppindi ante kadaa. Meeru kani ee call ki thanks andi. Sare naa andi, dhanyavaadalu. [cheerful/end_call] | 0 violations | CER 14.6 % |
+| (before the fix, turn 1) | same clip | చల్పటి, నా ప్రయోగం కాదు. మేన్మీ మేము మేటాం, మేచా మేటాం. ఇటే మే మే మే. | 0 violations | CER 12.5 %: the voice spoke the salad clearly |
+
+The LID span now carries `romanized: true` for turn 1 (its logged transcript is still the
+Telugu script Whisper wrote). The replies are the small model's usual quality, coherent but
+loose (it thanks the caller for a salary complaint and ends the call when asked to repeat),
+which is the fine-tune's problem, not a script problem. The spoken forms, with every leftover
+Latin word now in Telugu script, round-trip at 15-18 % CER; the same voice on the unchanged
+40-line listening set is 27.9 %.
+
+Offline, on the fixed code, the seven reproduction inputs were run again (28 samples): no
+native-script reply and no degenerate reply in any sample, with or without `repetition_penalty
+1.1`; the penalty is left off (`results/2026-10-30/raw/call_295b_fix_replies*.jsonl`).

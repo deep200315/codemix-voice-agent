@@ -47,3 +47,10 @@ def test_a_custom_lexicon_and_script_detection() -> None:
     assert romanize_word("లోన్", lex) == "loan"
     assert romanize_word("పేమెంట్", lex) == "pement"  # not in this lexicon: phonetic reading
     assert has_native_script("hello అండి") and not has_native_script("hello andi 123")
+
+
+def test_mixed_script_tokens_are_romanized_piecewise_and_nothing_native_survives() -> None:
+    assert romanize("EMIకి 500 rupeesకి pending లో ఉంది।") == "EMIki 500 rupeeski pending lo undi।"
+    assert romanize("నేను\u200c రవి") == "nenu ravi"  # joiners are dropped
+    out = romanize("ఈ\u0c4d weird")  # a vowel with a stray virama: the fallback still clears it
+    assert not has_native_script(out)

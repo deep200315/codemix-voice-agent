@@ -50,7 +50,11 @@ def test_guard_lang_and_cost(make_result: MakeResult) -> None:
         (StageName.LLM, {"cost_inr": 0.5}),
     )
     assert not guard_triggered(trace)
-    assert guard_triggered(_trace((StageName.GUARD, {"violations": 2})))
+    assert guard_triggered(_trace((StageName.GUARD, {"violations": 2})))  # older traces
+    # The responder records the count and the kinds separately.
+    live = {"n_violations": 1, "violations": "degenerate"}
+    assert guard_triggered(_trace((StageName.GUARD, live)))
+    assert not guard_triggered(_trace((StageName.GUARD, {"n_violations": 0, "violations": ""})))
     assert span_cost(trace) == 0.75
     assert lang_of(make_result(trace)) == "hi-en"
     assert lang_of(make_result(_trace())) == "te-en"  # falls back to the transcript tags

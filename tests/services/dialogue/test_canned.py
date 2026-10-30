@@ -6,6 +6,7 @@ from codemix.services.dialogue.canned import (
     HANDOFF_REPLY,
     clarify_reply,
     handoff_reply,
+    rephrase_reply,
 )
 from codemix.text.script import Script, script_mix
 
@@ -34,3 +35,12 @@ def test_every_language_keeps_the_same_emotion_and_action(lang: Lang | None) -> 
     handoff, clarify = handoff_reply(lang), clarify_reply(lang)
     assert (handoff.emotion, handoff.action) == (Emotion.EMPATHETIC, Action.ESCALATE_HUMAN)
     assert (clarify.emotion, clarify.action) == (Emotion.APOLOGETIC, Action.CONTINUE)
+
+
+@pytest.mark.parametrize("lang", [None, *Lang])
+def test_rephrase_blames_nobody_and_stays_in_latin_letters(lang: Lang | None) -> None:
+    reply = rephrase_reply(lang)
+    assert (reply.emotion, reply.action) == (Emotion.APOLOGETIC, Action.CONTINUE)
+    assert script_mix(reply.text) == {Script.LATIN: 1.0}
+    assert "voice" not in reply.text and "awaaz" not in reply.text
+    assert ("andi" in reply.text) is (lang is Lang.TE_EN)

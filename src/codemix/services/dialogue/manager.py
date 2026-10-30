@@ -76,15 +76,16 @@ class DialogueManager:
         """Like `step`, but also returns the signals and escalation reason for tracing."""
         if isinstance(transcript, str):
             transcript = Transcript(text=transcript, confidence=1.0, audio_ms=0)
-        signals = detect_signals(transcript.text)
+        signals = detect_signals(transcript.text)  # intent lexicons know both scripts
         state = self.session(session_id)
-        # The model and its history work in romanized Latin, as the SFT data is written; a
-        # Telugu-script transcript (Whisper's output for speech) made it answer in gibberish.
+        # The model, its history and the routing features work in romanized Latin, as the SFT
+        # data is written; a Telugu-script transcript (Whisper's output for speech) made the
+        # model answer in gibberish. The transcript as heard stays on the pipeline record.
+        model_text = romanize(transcript.text)
+        if model_text != transcript.text:
+            transcript = transcript.model_copy(update={"text": model_text})
         user_turn = Turn(
-            speaker=Speaker.USER,
-            text=romanize(transcript.text),
-            lang=state.lang,
-            sentiment=signals.sentiment,
+            speaker=Speaker.USER, text=model_text, lang=state.lang, sentiment=signals.sentiment
         )
         state = state.with_turn(user_turn).model_copy(
             update={"angry_streak": next_angry_streak(state.angry_streak, signals)}

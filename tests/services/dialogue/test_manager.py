@@ -102,5 +102,21 @@ def test_native_script_transcripts_reach_the_model_and_the_history_romanized(
         "salary late aayi hai, 18th ko pay karunga",  # Latin input is left alone
     ]
     assert dm.session("te").turns[0].text == seen[0]
-    # The already-paid rule still fires on the Devanagari transcript it was written for.
-    assert dm.step("hi2", "मैंने पहले ही भर दिया है").emotion is not None
+
+
+def test_the_responder_gets_the_model_view_and_signals_from_the_heard_text(
+    make_llm: MakeLLM, scenario: Any, retriever: Any
+) -> None:
+    seen: list[TurnInput] = []
+
+    class Router:
+        def respond(self, turn: TurnInput, timer: StageTimer) -> AgentReply:
+            seen.append(turn)
+            return AgentReply(text="Routed.", emotion=Emotion.NEUTRAL)
+
+    dm = DialogueManager(scenario, make_llm(), retriever, responder=Router())
+    dm.step("hi", "मैंने पहले ही भर दिया है")
+    turn = seen[0]
+    assert turn.transcript.text == "mainne pahle hi bhar diya hai"  # what the model reads
+    assert turn.state.turns[-1].text == turn.transcript.text  # so features see one turn, not two
+    assert turn.signals.intent == "already_paid"  # detected on the Devanagari as heard

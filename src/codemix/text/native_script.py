@@ -6,7 +6,8 @@ prompts expect. `spell_remaining` is the complement for after the loanword lexic
 the English: whatever is still Latin is read as Indic.
 All-caps acronyms are never converted even when the lexicon has a homograph: "EMI" is not the
 Telugu "emi" (ఏమి, "what"), which the Telugu voice used to say.
-Casual spellings are read as ITRANS after a few rules plus a short exception list.
+Casual spellings are read as ITRANS (Hindi) or OPTITRANS_DRAVIDIAN (Telugu, which can
+write short e/o) after a few rules plus a short exception list.
 Unlike `transliterate.py` (scoring only) the output is meant to be heard, not compared.
 Known gaps: casual romanization drops retroflex vs dental (t/ṭ, d/ḍ), Telugu short vs long
 e/o, and most medial vowel length ("bataiye" -> बतैये, not बताइए).
@@ -67,16 +68,22 @@ _TELUGU_EXCEPTIONS = {
     "telusu": "తెలుసు",
     "cheppandi": "చెప్పండి",
     "kattali": "కట్టాలి",
+    "evaru": "ఎవరు",
 }
 
 # Hindi: a final n after a long vowel is a nasal ("hain" -> हैं), final a/i are long.
 _HI_NASAL = re.compile(r"(aa|ii|ee|oo|uu|ai|e|o)n$")
 _HI_LONG_A = re.compile(r"(?<!a)a$")
 _HI_LONG_I = re.compile(r"(?<![ai])i$")
-# Telugu: "th"/"dh" are the plain dentals; the "-andi" ending ("cheyandi") is retroflex;
-# a nasal before a stop or a final m is an anusvara.
+# Telugu (written for OPTITRANS_DRAVIDIAN, where e/o are short and E/O long): "th"/"dh" are
+# the plain dentals; a double "tt" is retroflex ("kattu", "pettu"); the "-andi" ending
+# ("cheyandi") is retroflex; e/o are long ("peru", "ledu", "sare") except before a double
+# consonant or a nasal cluster ("cheppanu", "enduku", "oddu"); a nasal before a stop or a
+# final m is an anusvara.
 _TE_ANDI = re.compile(r"andi$")
-_TE_ANUSVARA = re.compile(r"[nm](?=[kgcjtdpb])|m$")
+_TE_ANUSVARA = re.compile(r"[nm](?=[kgcjtdpbTD])|m$")
+_TE_LONG_VOWELS = (("ee", "I"), ("oo", "U"), ("aa", "A"))
+_TE_SHORT_EO = re.compile(r"[EO](?=([bcdfghjklpqrstvwxyzTD])\1|[nm][bcdfghjklpqrstvwxyzTD])")
 
 
 def _hindi_itrans(word: str) -> str:
@@ -84,24 +91,35 @@ def _hindi_itrans(word: str) -> str:
 
 
 def _telugu_itrans(word: str) -> str:
-    plain = _TE_ANDI.sub("aMDi", word.replace("th", "t").replace("dh", "d"))
+    plain = word.replace("th", "t").replace("dh", "d")
+    for a, b in _TE_LONG_VOWELS:
+        plain = plain.replace(a, b)
+    plain = _TE_ANDI.sub("aMDi", plain.replace("tt", "TT"))
+    plain = _TE_SHORT_EO.sub(
+        lambda m: m.group(0).lower(), plain.replace("e", "E").replace("o", "O")
+    )
     return _TE_ANUSVARA.sub("M", plain)
 
 
-_RULES: dict[Lang, tuple[dict[str, str], Callable[[str], str], str]] = {
-    Lang.HI_EN: (_HINDI_EXCEPTIONS, _hindi_itrans, sanscript.DEVANAGARI),
-    Lang.TE_EN: (_TELUGU_EXCEPTIONS, _telugu_itrans, sanscript.TELUGU),
+_RULES: dict[Lang, tuple[dict[str, str], Callable[[str], str], str, str]] = {
+    Lang.HI_EN: (_HINDI_EXCEPTIONS, _hindi_itrans, sanscript.ITRANS, sanscript.DEVANAGARI),
+    Lang.TE_EN: (
+        _TELUGU_EXCEPTIONS,
+        _telugu_itrans,
+        sanscript.OPTITRANS_DRAVIDIAN,
+        sanscript.TELUGU,
+    ),
 }
 _VIRAMAS = "्్"
 
 
 def word_to_native(word: str, lang: Lang) -> str:
     """One romanized Hindi (hi-en) or Telugu (te-en) word in its native script."""
-    exceptions, to_itrans, script = _RULES[lang]
+    exceptions, to_itrans, scheme, script = _RULES[lang]
     key = word.lower()
     if key in exceptions:
         return exceptions[key]
-    native: str = sanscript.transliterate(to_itrans(key), sanscript.ITRANS, script)
+    native: str = sanscript.transliterate(to_itrans(key), scheme, script)
     return native.rstrip(_VIRAMAS)  # spelled without a final virama; the schwa is not spoken
 
 

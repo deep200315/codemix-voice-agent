@@ -10,7 +10,8 @@ from codemix.services.pipeline.pipeline import PipelineResult
 
 ROUTE = "route"  # route span: the Route value decided for this turn
 SCHEMA_VALID = "schema_valid"  # llm span: False when the reply failed schema validation
-VIOLATIONS = "violations"  # guard span: number of policy violations found
+N_VIOLATIONS = "n_violations"  # guard span: number of policy violations found
+VIOLATIONS = "violations"  # guard span: their kinds, comma-joined (older traces: the count)
 LANG = "lang"  # lid span: Lang of the turn
 COST_INR = "cost_inr"  # any span: money that stage spent
 CHUNK_IDS = "chunk_ids"  # rag span: comma-joined retrieved chunk ids
@@ -38,10 +39,13 @@ def schema_failures(trace: Trace) -> int:
     return sum(v is False for v in _values(trace, StageName.LLM, SCHEMA_VALID))
 
 
+def _positive(values: list[AttrValue]) -> bool:
+    return any(isinstance(v, int | float) and not isinstance(v, bool) and v > 0 for v in values)
+
+
 def guard_triggered(trace: Trace) -> bool:
-    return any(
-        not isinstance(v, str) and v > 0 for v in _values(trace, StageName.GUARD, VIOLATIONS)
-    )
+    counts = _values(trace, StageName.GUARD, N_VIOLATIONS)
+    return _positive(counts) if counts else _positive(_values(trace, StageName.GUARD, VIOLATIONS))
 
 
 def span_cost(trace: Trace) -> float:
