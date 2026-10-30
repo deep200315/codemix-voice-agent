@@ -5,7 +5,7 @@
 
 speakers:
   hi-en: Divya
-  te-en: Kiran
+  te-en: Anju  # female; results/2026-10-30/tts_female_screen.md (Kiran, the previous default, is a male voice)
 
 default:
   hi-en: >-

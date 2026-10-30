@@ -182,12 +182,23 @@ Which Telugu voice, measured on the 40 Telugu listening-test lines (Whisper larg
 | Voice | Naturalness (NISQA, 1–5) | Telugu CER (lower is better) | English sentences |
 |---|---:|---:|---|
 | macOS Geeta | — | 51.8% | fine |
-| Parler, Lalitha (previous default) | 3.6 | 39.9% | fine |
-| **Parler, Kiran + loanword lexicon (default now)** | **4.3** | **27.9%** | fine |
-| Parler, Prakash | 4.7 | (49% with fallback decoding) | garbled (CER 0.6–2.0 on 4 of 4) |
+| Parler, Lalitha (the native Telugu female voice) | 3.6 | 39.9% | fine |
+| Parler, Kiran + loanword lexicon (default until 2026-10-30; a male voice) | 4.3 | 27.9% | fine |
+| Parler, Prakash (male) | 4.7 | (49% with fallback decoding) | garbled (CER 0.6–2.0 on 4 of 4) |
 | IndicF5, cloned from a human clip | 4.5–4.6 | 8–14% on Telugu-script input | unusable with Latin loanwords |
 
-Kiran keeps Lalitha's intelligibility with a much higher naturalness score, so it is the default (`speakers:` in the style table, or `tts.speakers` in a config). IndicF5 (voice cloning from a 6–10 s reference) is the path to a custom voice: as natural as the best Parler speaker and the most intelligible once English loanwords are spelled in Telugu script, which a loanword lexicon will do. Writing loanwords that way also lifts the Parler voices by about half a MOS point. Full study: `results/2026-10-30/tts_candidates_te.md`.
+The persona is Priya, and Kiran turned out to be a man (median pitch 166 Hz; nobody had listened for gender). A screen of 13 female Indic Parler speakers on the same 20 Telugu lines, same captions, same deterministic scoring (`results/2026-10-30/tts_female_screen.md`) found three that beat Kiran outright:
+
+| Voice (20-line screen) | Naturalness (NISQA) | CER, all 20 lines | CER, 16 Tenglish lines | CER, 4 English lines |
+|---|---:|---:|---:|---:|
+| **Parler, Anju (Malayalam speaker, female; default now)** | **4.45** | **20.5%** | 13.0% | 43% |
+| Parler, Kavya (Indian English, female) | 4.39 | 21.6% | 13.8% | 45% |
+| Parler, Rani (Hindi, female) | 4.52 | 22.8% | 14.7% | 47% |
+| Parler, Kiran (male, previous default) | 4.33 | 28.7% | 16.1% | 67% |
+| Parler, Lalitha | 3.60 | 25.8% | 25.5% | 27% |
+| IndicF5, cloned from OpenSLR 66 speaker 06008 (Telugu, female, CC BY-SA 4.0) | 4.68 | 15.7% | 7.3% | 41% |
+
+Anju is the Parler default (`speakers:` in the style table, or `tts.speakers` in a config); one seed and 20 lines, so a Telugu listener's pass is still the final word. The IndicF5 clone of a licensed Telugu woman's voice (one 8.7 s OpenSLR clip, no training) beats every Parler speaker on both axes at about 1.4× Parler's synthesis time, and is wired in as a second voice (`tts: {kind: indicf5}`) so the two can be compared in the console. Full study: `results/2026-10-30/tts_candidates_te.md`; the screen: `results/2026-10-30/tts_female_screen.md`.
 
 Parler's cost is latency: about 1.6× real time on the mini, so a 14-second reply takes 23 s to synthesize. The reply is therefore **streamed sentence by sentence**: the transcript is sent as soon as ASR finishes, the reply text as soon as the LLM does, and each sentence's audio as it is synthesized (`PROTOCOL.md`; `codemix tts-serve` streams per sentence on `POST /v1/speak?stream=1`). Measured through the console on the Mac mini, warm: the caller hears the first words **5.4 s** after speaking (LLM 1.8 s, first sentence 3.5 s), where the same turn was 33 s of silence before streaming. The console's inspector marks the first-audio point on the TTS bar.
 
@@ -212,7 +223,7 @@ English loanwords are spelled in the voice's script before synthesis (`text/lexi
 - **The voice read 14% of the agent's Tenglish words as English.** The Parler front end converted only the romanized words its small lexicon knew; "ki", "kattesthe", "meeda", "kanipistundi" and every name stayed in Latin and were read as English letter strings. After the loanword lexicon has spelled the English, every Latin word left is now read as Indic (`spell_remaining`).
 - **The agent said "your *what* is pending".** The Telugu voice converts romanized Telugu words to Telugu script before speaking, and "EMI" is also the romanized Telugu word for "what" (ఏమి). Acronyms are never converted now. Found by the voice study, not by any test.
 - **The most natural voice fails on English.** Parler's Prakash scores best on naturalness but turns pure-English sentences into babble; the next-best speaker, Kiran, reads both, so it won.
-- **The data-backed voice was a man named Kiran speaking as "Priya".** The speaker was chosen on intelligibility and naturalness scores alone; its median pitch is 166 Hz (Prakash 148, Lalitha 222). Nobody had listened for gender. The replacement is chosen from a screen of 13 female Indic Parler speakers on the same 20 Telugu lines (see Text-to-speech).
+- **The data-backed voice was a man named Kiran speaking as "Priya".** The speaker was chosen on intelligibility and naturalness scores alone; its median pitch is 166 Hz (Prakash 148, Lalitha 222). Nobody had listened for gender. A screen of 13 female Indic Parler speakers on the same 20 Telugu lines picked Anju (see Text-to-speech).
 - **MLX in a thread pool.** MLX streams are bound to the thread that created them, so parallel agent-eval cases crashed. Local MLX agents now run serially on the calling thread.
 - **Memory on the 24 GB Mac mini.** Whisper LoRA at batch 4 swapped, and steps went from 8 s to 31 s. Batch 2 with gradient accumulation 8 and gradient checkpointing runs at 10 s per step with no swap.
 
@@ -252,8 +263,8 @@ Layers depend downward only, which `lint-imports` enforces in CI. Tests mirror t
 
 ## Still needs a human
 
-- **Which voice, finally:** Kiran is the data-backed default; listen to `data/tts_samples/candidates/` and decide between Kiran, Prakash (male, best naturalness, no English) and a cloned voice.
-- **A reference recording** (6–10 s, quiet room, Telugu, with consent) if you want IndicF5 to clone a voice of your own; and one click to accept the IndicF5 terms at huggingface.co/ai4bharat/IndicF5.
+- **Which voice, finally:** Anju is the data-backed female default; listen to the screen clips (`results/2026-10-30/tts_female_screen.md`) and decide between Anju, Rani, Kavya and the IndicF5 clone of a licensed Telugu voice.
+- **A reference recording** (6–10 s, quiet room, Telugu, with consent) if you want IndicF5 to clone a voice of your own rather than the licensed OpenSLR one; and one click to accept the IndicF5 terms at huggingface.co/ai4bharat/IndicF5.
 - **MOS study:** the clips are rendered and loudness-matched (50 lines × 5 systems: Parler baseline, Parler styled with Lalitha / Kiran / Prakash, macOS voices). Run `codemix mos --manifest data/tts_samples/{baseline,improved,local_mlx_say}/manifest.jsonl` with 5 or more raters, then `codemix mos-report`.
 - **Judge calibration:** hand-label 50 conversations from `codemix eval-agent --export-labels`, then pass them back with `--judge-labels` (the gate is κ ≥ 0.6).
 - **Demo video:** the 90-second demo.
