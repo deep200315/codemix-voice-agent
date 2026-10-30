@@ -516,6 +516,7 @@ Each task is independently reviewable and ends in a commit. Test-first wherever 
 **Files:** `apps/server/{app,websocket,session}.py`, `domain/events.py`, `apps/demo/app.py`, `apps/mos/app.py`, `README.md`
 - [x] WebSocket integration test: send a fixture WAV and receive `TranscriptEvent`, `ReplyEvent` and audio events in order (each validated as a Pydantic model)
 - [x] Gradio demo with the baseline/improved toggle + latency panel
+- [x] Production console (`web/`: React + TypeScript, served by `codemix serve` at `/`): Live call with mic or typed turns and a per-stage inspector, Calls (every logged call with audio), Evaluations (every `results/` file), Knowledge (chunks + retriever search); console API in `apps/server/API.md`; CI builds and tests it
 - [ ] Run the MOS study (≥5 raters); add results
 - [ ] README: architecture diagram, results table, 90-second demo video, "what didn't work" section → commit
 
