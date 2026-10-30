@@ -3,8 +3,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from codemix.components.factory import ComponentUnavailableError, build_pipeline_components
+from codemix.components.factory import (
+    ComponentUnavailableError,
+    build_pipeline_components,
+    build_tts,
+)
+from codemix.components.tts import f5_backend
 from codemix.config.loader import load_pipeline_config
+from codemix.config.stages import IndicF5TTSConfig
 from codemix.domain.dialogue import Turn
 from codemix.domain.enums import Emotion, Lang, Speaker
 from codemix.interfaces.asr import ASR
@@ -41,3 +47,20 @@ def test_unimplemented_component_explains_itself(repo_root: Path) -> None:
     cfg = load_pipeline_config(repo_root / "configs" / "improved.yaml")
     with pytest.raises(ComponentUnavailableError, match="Task"):
         build_pipeline_components(cfg)
+
+
+def test_indicf5_builds_from_the_voice_config_with_its_loader_faked(
+    repo_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What `codemix tts-serve --config configs/voice_indicf5_te.yaml` builds, f5-tts faked."""
+    loaded: list[IndicF5TTSConfig] = []
+
+    def fake_loader(cfg: IndicF5TTSConfig) -> object:
+        loaded.append(cfg)
+        return object()
+
+    monkeypatch.setattr(f5_backend, "load_f5tts", fake_loader)
+    cfg = load_pipeline_config(repo_root / "configs" / "voice_indicf5_te.yaml")
+    tts = build_tts(cfg.tts)
+    assert isinstance(tts, TTS) and type(tts).__name__ == "IndicF5TTS"
+    assert tts.sample_rate == 24_000 and loaded == [cfg.tts]

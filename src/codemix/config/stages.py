@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, StringConstraints, model_validator
 
 from codemix.config.base import ConfigModel
 from codemix.domain.enums import Emotion, Lang
@@ -226,6 +226,15 @@ class StubTTSConfig(ConfigModel):
     sample_rate: int = Field(default=24_000, gt=0)
 
 
+# The text front end Parler and IndicF5 share (components/tts/frontend.py).
+_TRANSLITERATE_DOC = "Write romanized Hindi/Telugu words in native script first"
+_SPELL_REMAINING_DOC = (
+    "After the lexicons, read every Latin word left (not acronyms or numbers) as "
+    "romanized Indic too: the small lexicon misses words like 'kattesthe'"
+)
+_LOANWORDS_DOC = "Spell English loanwords in the voice's script (text/lexicons/loanwords.tsv)"
+
+
 class ParlerTTSConfig(ConfigModel):
     kind: Literal["parler"] = "parler"
     model: str = "ai4bharat/indic-parler-tts"
@@ -235,24 +244,67 @@ class ParlerTTSConfig(ConfigModel):
     max_chars_per_chunk: int = Field(default=200, ge=20, description="Parler degrades on long text")
     chunk_silence_ms: int = Field(default=150, ge=0)
     seed: int | None = Field(default=0, description="None = nondeterministic sampling")
-    transliterate: bool = Field(
-        default=True, description="Write romanized Hindi/Telugu words in native script first"
-    )
-    spell_remaining: bool = Field(
-        default=True,
-        description=(
-            "After the lexicons, read every Latin word left (not acronyms or numbers) as "
-            "romanized Indic too: the small lexicon misses words like 'kattesthe'"
-        ),
-    )
+    transliterate: bool = Field(default=True, description=_TRANSLITERATE_DOC)
+    spell_remaining: bool = Field(default=True, description=_SPELL_REMAINING_DOC)
     speakers: dict[Lang, str] = Field(
         default_factory=dict,
         description="Voice per language, e.g. {te-en: Prakash}; default: the style table's",
     )
-    loanwords: bool = Field(
-        default=True,
-        description="Spell English loanwords in the voice's script (text/lexicons/loanwords.tsv)",
+    loanwords: bool = Field(default=True, description=_LOANWORDS_DOC)
+
+
+class F5Reference(ConfigModel):
+    """A clip for IndicF5 to clone: 6-10 s of one clean voice, and exactly what it says."""
+
+    audio: Path = Field(description="Any soundfile format; relative to the working directory")
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)] = Field(
+        description="The exact transcript of the clip (f5-tts would otherwise run Whisper on it)"
     )
+
+
+class IndicF5TTSConfig(ConfigModel):
+    """IndicF5 (AI4Bharat's F5-TTS fine-tune) cloning a reference voice: components/tts/indicf5.py.
+
+    Paths are relative to the working directory, like every model path here, and are not
+    checked: the config must load on a machine without the weights.
+    """
+
+    kind: Literal["indicf5"] = "indicf5"
+    ckpt: Path = Field(description="The raw ai4bharat/IndicF5 model.safetensors")
+    vocab: Path = Field(description="IndicF5's vocab.txt")
+    clean_ckpt: Path | None = Field(
+        default=None,
+        description=(
+            "The CFM-only state dict f5-tts loads; None = indicf5_cfm_clean.safetensors next to "
+            "ckpt. Written from ckpt on the first load if missing"
+        ),
+    )
+    references: dict[Lang, F5Reference] = Field(description="The voice to clone, per language")
+    default_lang: Lang | None = Field(
+        default=None, description="Whose reference a language without one gets; None = the first"
+    )
+    device: Literal["auto", "mps", "cuda", "cpu"] = "auto"
+    nfe_step: int = Field(default=32, ge=4, description="Flow-matching steps per sentence")
+    cfg_strength: float = Field(default=2.0, ge=0.0, description="Classifier-free guidance")
+    speed: float = Field(default=1.0, gt=0.0)
+    seed: int | None = Field(default=0, ge=0, description="None = a fresh seed per call")
+    sample_rate: int = Field(
+        default=24_000, gt=0, description="IndicF5 renders 24 kHz; another rate is resampled"
+    )
+    max_chars_per_chunk: int = Field(default=200, ge=20)
+    chunk_silence_ms: int = Field(default=150, ge=0)
+    transliterate: bool = Field(default=True, description=_TRANSLITERATE_DOC)
+    loanwords: bool = Field(default=True, description=_LOANWORDS_DOC)
+    spell_remaining: bool = Field(default=True, description=_SPELL_REMAINING_DOC)
+
+    @model_validator(mode="after")
+    def _references_cover_the_default(self) -> "IndicF5TTSConfig":
+        if not self.references:
+            raise ValueError("references: at least one clip to clone is needed")
+        if self.default_lang is not None and self.default_lang not in self.references:
+            known = ", ".join(self.references)
+            raise ValueError(f"default_lang {self.default_lang} has no reference (have: {known})")
+        return self
 
 
 class SayTTSConfig(ConfigModel):
@@ -284,5 +336,6 @@ class RemoteTTSConfig(ConfigModel):
 
 
 TTSConfig = Annotated[
-    StubTTSConfig | ParlerTTSConfig | SayTTSConfig | RemoteTTSConfig, Field(discriminator="kind")
+    StubTTSConfig | ParlerTTSConfig | IndicF5TTSConfig | SayTTSConfig | RemoteTTSConfig,
+    Field(discriminator="kind"),
 ]

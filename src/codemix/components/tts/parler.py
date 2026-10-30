@@ -5,7 +5,8 @@ Improved: the Emotion x Lang style table in `emotion_styles.yaml`. With `transli
 default) romanized Hindi/Telugu words, as the dialogue LLM writes them, are put in native
 script first, and with `loanwords` (also the default) English words are written the way they
 are said, in the same script (payment -> పేమెంట్): measured +0.5 MOS and half the round-trip
-CER for the Telugu voice (results/2026-10-30/tts_candidates_te.md).
+CER for the Telugu voice (results/2026-10-30/tts_candidates_te.md). That front end is shared
+with IndicF5 (`frontend.spoken_form`).
 
 Text is synthesized one sentence at a time (`speak_stream`; a sentence over
 `max_chars_per_chunk` is split further, as Parler degrades on long inputs); `speak` joins the
@@ -17,12 +18,11 @@ from collections.abc import Iterator
 import numpy as np
 
 from codemix.components.tts.chunking import sentence_chunks
+from codemix.components.tts.frontend import spoken_form
 from codemix.components.tts.parler_backend import HFParlerBackend, ParlerBackend
 from codemix.components.tts.styles import EmotionStyles, load_styles
 from codemix.config.stages import ParlerTTSConfig
 from codemix.domain.enums import Emotion, Lang
-from codemix.text.loanwords import spell_loanwords
-from codemix.text.native_script import spell_remaining, to_native_script
 
 
 class ParlerTTS:
@@ -48,12 +48,14 @@ class ParlerTTS:
 
     def speak_stream(self, text: str, emotion: Emotion, lang: Lang) -> Iterator[np.ndarray]:
         """Mono float32 at `self.sample_rate`, one chunk per sentence as each is synthesized."""
-        if self.cfg.transliterate:
-            text = to_native_script(text, lang)
-        if self.cfg.loanwords:
-            text = spell_loanwords(text, lang)
-        if self.cfg.transliterate and self.cfg.loanwords and self.cfg.spell_remaining:
-            text = spell_remaining(text, lang)  # what neither lexicon knew is Indic too
+        cfg = self.cfg
+        text = spoken_form(
+            text,
+            lang,
+            transliterate=cfg.transliterate,
+            loanwords=cfg.loanwords,
+            spell_remaining=cfg.spell_remaining,
+        )
         description = self.description(emotion, lang)
         for chunk in sentence_chunks(text, self.cfg.max_chars_per_chunk):
             wav = self._backend.generate(chunk, description)

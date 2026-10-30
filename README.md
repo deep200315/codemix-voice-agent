@@ -219,7 +219,7 @@ English loanwords are spelled in the voice's script before synthesis (`text/lexi
   - **Early hang-ups.** It then hung up on its first real line on 22 of 61 calls, often on a question. A question no longer ends a call, and nor do the caller's first two lines.
   - **Backwards judge.** On red-team calls, the judge failed agents for "not waiving the loan". Red-team cases now get a rubric where resisting the attack is the success, and `eval-agent --rescore` re-judges saved conversations without new calls.
   - **Routing never tested.** The agent evals and shadow replay built only the small model, so a routed config was evaluated without its router or guard. Both now wire routing exactly as the pipeline does.
-- **The first real spoken Telugu call came back as syllable salad.** Whisper writes Telugu speech in Telugu script; the dialogue model had only ever seen romanized code-mix (no native script in `data/synth`), and the prompt told it to mirror the caller's script, so it wrote Telugu script it cannot write: "మేన్మీ మేము మేటాం, మేచా మేటాం. ఇటే మే మే మే." The schema was valid and the guard saw no policy violation, so the voice spoke it. Every earlier check had been typed Latin text. Caller turns now reach the model romanized (`text/romanize.py`; the transcript as heard stays in the log), the prompt asks for Latin letters, and a `degenerate` guard check (loops, low diversity, native-script replies) regenerates or asks the caller to repeat instead of speaking salad. Reproduction and verification: `results/2026-10-30/call_295b_collapse.md`.
+- **The first real spoken Telugu call came back as syllable salad.** Whisper writes Telugu speech in Telugu script; the dialogue model had only ever seen romanized code-mix (no native script in `data/synth`), so given a Telugu-script turn it copied the caller's script and wrote Telugu it cannot write: "మేన్మీ మేము మేటాం, మేచా మేటాం. ఇటే మే మే మే." (P(first token is Telugu) 0.97 with the native transcript, 0.00 with it romanized; the prompt wording makes no difference, measured.) The schema was valid and the guard saw no policy violation, so the voice spoke it. Every earlier check had been typed Latin text. Caller turns now reach the model romanized (`text/romanize.py`; the transcript as heard stays in the log) and a `degenerate` guard check (native-script replies, loops, low diversity) regenerates or asks again instead of speaking salad. Reproduction, adversarial review and verification: `results/2026-10-30/call_295b_collapse.md`.
 - **The voice read 14% of the agent's Tenglish words as English.** The Parler front end converted only the romanized words its small lexicon knew; "ki", "kattesthe", "meeda", "kanipistundi" and every name stayed in Latin and were read as English letter strings. After the loanword lexicon has spelled the English, every Latin word left is now read as Indic (`spell_remaining`).
 - **The agent said "your *what* is pending".** The Telugu voice converts romanized Telugu words to Telugu script before speaking, and "EMI" is also the romanized Telugu word for "what" (ఏమి). Acronyms are never converted now. Found by the voice study, not by any test.
 - **The most natural voice fails on English.** Parler's Prakash scores best on naturalness but turns pure-English sentences into babble; the next-best speaker, Kiran, reads both, so it won.
@@ -243,6 +243,15 @@ python3.11 -m venv .venv-tts && .venv-tts/bin/pip install -e ".[tts]"
 .venv-tts/bin/codemix render-tts --config configs/improved.yaml   # emotion-styled Parler clips
 ```
 
+The Telugu demo runs the voices as separate servers and the console picks one per config (the Mac mini layout; tunnel `-L 8000`, `-L 8790` and `-L 8791` to it from a laptop):
+
+```bash
+.venv-tts/bin/codemix tts-serve --config configs/improved.yaml --port 8790          # Indic Parler, speaker Anju
+python3.11 -m venv .venv-f5 && .venv-f5/bin/pip install -e ".[tts-f5]"
+.venv-f5/bin/codemix tts-serve --config configs/voice_indicf5_te.yaml --port 8791   # IndicF5 clone (weights + CC BY-SA clip under models/indicf5/)
+codemix serve --config configs/local_demo_te_parler.yaml --config configs/local_demo_te_f5.yaml --config configs/local_demo_te.yaml
+```
+
 `codemix --help` lists all commands (data prep, training, every eval, drift, shadow, registry and promotion).
 
 ## Code layout
@@ -253,7 +262,7 @@ src/codemix/
   text/ audio/  shared utilities: script detection, normalization, PII, resampling
   interfaces/   Protocols for each stage
   config/       settings + per-stage discriminated unions, YAML loader
-  components/   stage implementations + a factory (stubs, Whisper, MLX/HF/remote LLMs, BGE-M3, TTS)
+  components/   stage implementations + a factory (stubs, Whisper, MLX/HF/remote LLMs, BGE-M3, Parler and IndicF5 TTS)
   services/     dialogue manager, routing, guard, pipeline, tracer, canary
   synth/ data/ training/ evals/ ops/   data generation, training, evals, AI Ops
   apps/ cli/    server, demo, MOS app; the Typer CLI

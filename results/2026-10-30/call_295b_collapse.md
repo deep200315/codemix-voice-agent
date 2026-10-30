@@ -17,11 +17,40 @@ Full record: `data/traffic/server/turns.jsonl` on the mini (`GET /v1/calls/295b5
 
 The dialogue model only ever saw **romanized** code-mix: `data/synth/train.jsonl` (2,150 rows)
 and `test.jsonl` (379) contain no Telugu or Devanagari character. Whisper writes Telugu
-*speech* in Telugu script, and the prompt said "Mirror their script", so the 3B model had to
-write Telugu script, which it cannot do coherently at 4-bit with this adapter. Every earlier
-test of the agent was typed Latin text (the agent evals use a text simulator), so the spoken
-path was never exercised with a native-script transcript. The second turn then looped because
-the gibberish reply sat in the history as the model's own previous turn.
+*speech* in Telugu script. Given a Telugu-script caller turn, the model copies the caller's
+script and writes Telugu script, which neither the base Qwen2.5-3B nor the adapter can do
+coherently. Every earlier test of the agent was typed Latin text (the agent evals use a text
+simulator), so the spoken path was never exercised with a native-script transcript.
+
+An adversarial review (four Opus agents, commit 2c6f464) sharpened the mechanism with
+measurements on the exact deployed prompts (scripts under the session scratchpad
+`ml_review/`):
+
+- **In-context script copying, amplified by the LoRA, is the trigger.** The probability that
+  the reply's first token is Telugu script is 0.97 with the Telugu-script transcript and 0.00
+  with its romanized form; the base model's is 0.41 on the same input, so the adapter more
+  than doubled the copying. The SFT rows all paired a Latin caller turn with a Latin reply,
+  which cannot tell "always write Latin" from "copy the caller's script".
+- **The prompt's "Mirror their script" line is not the mechanism.** Removing it, or replacing
+  it with "never in Telugu or Devanagari script", leaves P(Telugu) at 0.96-0.97; the adapter
+  ignores a Language section that was constant across its training data. On the base model a
+  negated instruction even *raises* P(Telugu) (negation priming). The line therefore stays as
+  the SFT data had it, for train/serve parity.
+- **Telugu incompetence is the base model's.** Fluent Telugu costs 3.9 bits per character
+  under the base model against 1.4 for the same content in English; teacher-forced, both models
+  rate the observed gibberish as *more* likely than a correct Telugu reply. Qwen2's
+  pre-tokenizer splits Telugu at every vowel sign (1.4 tokens per character; మీ and మే differ
+  in one trailing byte token, which is exactly the "మే" that litters the salad). Whether 8-bit or
+  bf16 weights would help was not measured.
+- **Turn 2's loop is mostly the small model's own habit.** With the gibberish in the history
+  8 of 22 replays looped; with a clean Tenglish reply in its place 6 of 22; with no history 4 of
+  22 (differences not significant). The poisoned history and poisoned retrieval (the native
+  transcript retrieved privacy chunks) made it worse but did not cause it.
+- Ruled out: the normalizer (idempotent on the transcript), the detokenizer and chat template
+  (0 mismatches in 73 generations), the sampler (greedy also collapses), prompt length, RAG
+  content. A latent hazard: 7 of 28 Telugu-script generations hit `max_new_tokens=200`
+  (3-byte characters) and the parser salvaged partial text; romanized output runs at 2.8
+  characters per token, so the budget is ample once input is Latin.
 
 ## Reproduction (offline, same models, ASR and TTS stubbed)
 
@@ -62,12 +91,23 @@ Two more findings from the record:
    ("naaku", "cheppandi"; loanwords spelled back to English through the lexicon, "పేమెంట్" →
    "payment", "ఈఎంఐ" → "EMI"); the transcript as heard stays on the record and in the
    console. `DialogueManager.run_turn` applies it; the LID span records `romanized`.
-2. The prompt's Language section now asks for Latin letters, never Telugu or Devanagari.
-3. A `degenerate` guard check (repetition loops, low lexical diversity, native-script
-   replies) makes the model regenerate once with feedback and, failing that, asks the caller
-   to repeat in their language instead of speaking the salad.
+2. The prompt keeps the SFT wording (see above: the line is not the lever, and changing it
+   would add train/serve skew).
+3. A `degenerate` guard check (native-script replies first, then repetition loops, then low
+   lexical diversity; every quoted phrase romanized so the feedback never hands the model
+   Telugu script) makes the model regenerate once with feedback and, failing that, says it
+   did not follow and asks again, in the call's language, instead of speaking the salad.
 4. The MLX runner gained an optional `repetition_penalty` (off by default).
-5. Canned replies (handoff, clarify) exist in Tenglish for Telugu calls.
+5. Canned replies (handoff, clarify, rephrase) exist in Tenglish for Telugu calls, and the
+   parser's Hindi stand-in for unparseable output is replaced in the call's language.
+6. The responder receives the model-view transcript, so routing features compare like with
+   like; the LID span records `romanized` and `model_text`; shadow quality scores the caller
+   side as the model reads it (a Latin reply to a Devanagari transcript is the design, not a
+   language miss).
+7. Open: a cap on consecutive rephrase replies (a model that fails every turn asks forever),
+   SFT augmentation with native-script caller turns (the review's recommended root fix), a
+   logit mask that forbids native-script tokens at decode time, dual-script retrieval queries
+   for spoken turns, and `finish_reason` on the LLM span.
 
 ## Verification on the deployed stack (commit e7c79e6, Mac mini, 2026-10-30 ~10:55 IST)
 

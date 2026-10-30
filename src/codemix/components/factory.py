@@ -48,6 +48,7 @@ _REGISTRY: dict[tuple[Stage, str], _Entry] = {
     ),
     ("tts", "stub"): _Entry("codemix.components.stubs.tts:StubTTS", "Task 1"),
     ("tts", "parler"): _Entry("codemix.components.tts.parler:ParlerTTS", "Task 7", "tts"),
+    ("tts", "indicf5"): _Entry("codemix.components.tts.indicf5:IndicF5TTS", "Task 7", "tts-f5"),
     ("tts", "say"): _Entry("codemix.components.tts.say:SayTTS", "Task 7"),
     ("tts", "remote"): _Entry("codemix.components.tts.remote:RemoteTTS", "Task 7"),
 }

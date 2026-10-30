@@ -1,0 +1,16 @@
+# local_demo_te_parler with the IndicF5 voice instead of Parler: a zero-shot clone of a licensed
+# Telugu female voice (OpenSLR SLR66 speaker 06008, CC BY-SA 4.0; attribution and numbers in
+# configs/voice_indicf5_te.yaml). f5-tts runs in its own venv behind `codemix tts-serve` on port
+# 8791 (Parler keeps 8790) and this pipeline calls it over HTTP:
+#   .venv-f5/bin/codemix tts-serve --config configs/voice_indicf5_te.yaml --port 8791
+#   codemix demo --baseline configs/local_demo_te_parler.yaml --improved configs/local_demo_te_f5.yaml
+name: local_demo_te_f5
+description: "The Telugu demo spoken by the IndicF5 clone of a licensed Telugu female voice, served by codemix tts-serve on port 8791."
+scenario: collections
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: te, loop_guard: true}
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, adapter: models/llm_lora_mlx/collections, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
+tts: {kind: remote, base_url: "http://127.0.0.1:8791", sample_rate: 24000}
+routing: {kind: small_guarded, asr_confidence_tau: 0.5, language: {default: te-en}}
