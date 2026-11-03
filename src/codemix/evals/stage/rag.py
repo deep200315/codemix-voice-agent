@@ -6,7 +6,13 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from codemix.domain.rag_eval import QueryResult, RagQuery, RetrievalMetrics, RetrievalReport
+from codemix.domain.rag_eval import (
+    QueryFormsReport,
+    QueryResult,
+    RagQuery,
+    RetrievalMetrics,
+    RetrievalReport,
+)
 from codemix.evals.metrics.retrieval import first_hit_rank, hit_at_k, mean, recall_at_k
 from codemix.interfaces.retriever import Retriever
 
@@ -43,7 +49,12 @@ def evaluate_retrieval(
     *,
     scenario: str = "",
     retriever_name: str | None = None,
+    query_form: str = "as_heard",
+    fusion: str | None = None,
 ) -> RetrievalReport:
+    """Each query is passed as written, as the pipeline passes the caller turn as heard; the
+    retriever's own `query_form` decides what it embeds (`query_form` / `fusion` only label
+    the report)."""
     results = []
     for q in read_queries(queries_path):
         chunks = retriever.search(q.query, k)[:k]
@@ -64,6 +75,8 @@ def evaluate_retrieval(
         retriever=retriever_name or str(getattr(retriever, "name", type(retriever).__name__)),
         queries=str(queries_path),
         k=k,
+        query_form=query_form,
+        fusion=fusion,
         created_at=datetime.now(UTC),
         overall=aggregate(results, k),
         slices={m: aggregate([r for r in results if r.mix == m], k) for m in mixes},
@@ -75,7 +88,7 @@ def to_markdown(report: RetrievalReport) -> str:
     k = report.k
     rows = [("all", report.overall), *sorted(report.slices.items())]
     lines = [
-        f"## Retrieval: {report.scenario} ({report.retriever})",
+        f"## Retrieval: {report.scenario} ({report.retriever}, query {run_label(report)})",
         "",
         f"| slice | queries | Recall@{k} | Hit@{k} | MRR@{k} |",
         "|---|---:|---:|---:|---:|",
@@ -85,4 +98,30 @@ def to_markdown(report: RetrievalReport) -> str:
             for name, m in rows
         ),
     ]
+    return "\n".join(lines) + "\n"
+
+
+def run_label(report: RetrievalReport) -> str:
+    """'as_heard', 'romanized', 'fused (rrf)'."""
+    return f"{report.query_form} ({report.fusion})" if report.fusion else report.query_form
+
+
+def query_forms_markdown(report: QueryFormsReport) -> str:
+    """Per k, one table: a row per query mix, Recall@k / MRR@k per query form."""
+    lines = [f"## Retrieval by query form: {report.scenario} ({report.retriever})"]
+    for k in sorted({r.k for r in report.runs}):
+        runs = [r for r in report.runs if r.k == k]
+        slices = ["all", *sorted({s for r in runs for s in r.slices})]
+        lines += [
+            "",
+            f"### k={k}: Recall@{k} / MRR@{k}",
+            "",
+            "| slice | queries | " + " | ".join(run_label(r) for r in runs) + " |",
+            "|---|---:|" + "---:|" * len(runs),
+        ]
+        for name in slices:
+            metrics = [r.overall if name == "all" else r.slices.get(name) for r in runs]
+            n = next(m.n_queries for m in metrics if m is not None)
+            cells = [f"{m.recall_at_k:.3f} / {m.mrr:.3f}" if m else "-" for m in metrics]
+            lines.append(f"| {name} | {n} | " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"

@@ -125,6 +125,20 @@ def test_the_responder_gets_the_model_view_and_signals_from_the_heard_text(
     assert turn.signals.intent == "already_paid"  # detected on the Devanagari as heard
 
 
+def test_the_llm_reads_romanized_text_while_retrieval_searches_the_turn_as_heard(
+    make_llm: MakeLLM, make_manager: MakeManager, retriever: Any
+) -> None:
+    llm = make_llm(text="EMI eppudu kadataru?")
+    dm = make_manager(llm)
+    dm.step("te", "హాయండి")
+    dm.step("te", "నాకు పేమెంట్ pending లో ఉంది")
+    history, _context = llm.calls[-1]
+    assert history[-1].text == "naaku payment pending lo undi"  # the model: romanized
+    # Retrieval: the agent turn answered plus the caller's turn as Whisper wrote it.
+    assert retriever.queries == ["హాయండి", "EMI eppudu kadataru? నాకు పేమెంట్ pending లో ఉంది"]
+    assert dm.session("te").turns[-2].text == "naaku payment pending lo undi"  # history too
+
+
 class Scripted:
     """A responder that answers each turn with the next queued reply (by call language)."""
 

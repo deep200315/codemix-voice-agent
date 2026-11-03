@@ -32,7 +32,8 @@ Events go out as their stages finish: `transcript` before retrieval and the LLM,
 before any synthesis, then the reply audio one sentence at a time, each sentence's frames as
 soon as it is synthesized (PROTOCOL.md has the timing). Every turn, spoken or typed, is logged
 (below). The `latency` event's `trace` carries every stage span with its attributes: retrieved
-`chunk_ids` and `scores` (rag), `route`, `reason`, `router`, `intent`, `sentiment` (route),
+`chunk_ids` and `scores`, `query_form` and `native_script` (rag: what the retriever embedded
+from the caller turn as heard; without native script every form is the same search), `route`, `reason`, `router`, `intent`, `sentiment` (route),
 `schema_valid`, `schema_error`, `cascaded`, `regenerated`, `finish_reason` (llm: "stop", or
 "length" when the reply was cut off at max_new_tokens), `violations`, `n_violations`
 (guard), `lang` (lid), `audio_s` and `first_audio_ms` (tts: the full synthesis time is the

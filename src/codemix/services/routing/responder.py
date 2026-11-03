@@ -25,7 +25,7 @@ from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
 from codemix.services.dialogue.canned import clarify_reply, handoff_reply, rephrase_reply
 from codemix.services.dialogue.responder import TurnInput
-from codemix.services.dialogue.retrieval_query import DEFAULT_K, retrieval_query
+from codemix.services.dialogue.retrieval_query import DEFAULT_K, query_form_attrs
 from codemix.services.dialogue.timing import StageTimer
 from codemix.services.guard.base import GuardContext
 from codemix.services.guard.guard import FEEDBACK_CHUNK_ID, Guard, feedback_chunk
@@ -89,7 +89,10 @@ class RoutedResponder:
         chunks: list[Chunk] = []
         if decision is None:
             with timer(StageName.RAG) as span:
-                chunks = self.retriever.search(retrieval_query(t.state.turns), k=self.k)
+                query = t.retrieval_query()  # the caller turn as heard, not romanized
+                chunks = self.retriever.search(query, k=self.k)
+                for key, value in query_form_attrs(self.retriever, query).items():
+                    span.set(key, value)
                 span.set("n_chunks", len(chunks))
                 span.set("chunk_ids", ",".join(c.id for c in chunks))
                 span.set("scores", _scores(chunks))

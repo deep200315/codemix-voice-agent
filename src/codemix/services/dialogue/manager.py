@@ -40,7 +40,9 @@ class DialogueManager:
     Rules run before the responder: a turn that must go to a human gets a canned handoff
     reply with no retrieval or LLM call. Pass `responder=` to swap in the turn router.
     Caller turns enter the history romanized (`text.romanize`): the transcript as heard
-    stays on the `Transcript` for logs and the console.
+    stays on the `Transcript` for logs and the console, and reaches the responder as
+    `TurnInput.heard`, the caller turn of the retrieval query (BGE-M3 reads native script
+    far better than its romanization).
 
     The fallback cap runs after the responder, so it covers every responder and the no-speech
     path (`no_speech`) alike: once `max_fallbacks` turns in a row were answered "please say
@@ -92,9 +94,11 @@ class DialogueManager:
         state = self.session(session_id)
         # The model, its history and the routing features work in romanized Latin, as the SFT
         # data is written; a Telugu-script transcript (Whisper's output for speech) made the
-        # model answer in gibberish. The transcript as heard stays on the pipeline record.
-        model_text = romanize(transcript.text)
-        if model_text != transcript.text:
+        # model answer in gibberish. The transcript as heard stays on the pipeline record and
+        # is what retrieval searches (`TurnInput.heard`).
+        heard = transcript.text
+        model_text = romanize(heard)
+        if model_text != heard:
             transcript = transcript.model_copy(update={"text": model_text})
         user_turn = Turn(
             speaker=Speaker.USER, text=model_text, lang=state.lang, sentiment=signals.sentiment
@@ -106,7 +110,8 @@ class DialogueManager:
         reason = escalation_reason(state, signals, self.scenario.escalation)
         fallback = False
         if reason is None:
-            raw = self.responder.respond(TurnInput(state, transcript, signals), timer)
+            turn = TurnInput(state, transcript, signals, heard=heard)
+            raw = self.responder.respond(turn, timer)
             fallback = is_fallback_reply(raw, state.lang)
             reason = self._fallback_cap(state, timer) if fallback else None
             if reason is None:

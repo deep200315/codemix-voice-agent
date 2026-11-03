@@ -271,12 +271,19 @@ class StubRetrieverConfig(ConfigModel):
 
 
 EmbedderKind = Literal["bge_m3", "hashing"]
+# What the retriever embeds from the query it is given (the caller turn as heard, which may
+# be Telugu/Devanagari/Tamil script): it as is, its `text.romanize` form (what the dialogue
+# model reads), or both, merged. A Latin-script query is one search under every form.
+QueryForm = Literal["as_heard", "romanized", "fused"]
+Fusion = Literal["rrf", "max"]  # reciprocal-rank fusion, or each chunk's best cosine
 
 
 class FaissRetrieverConfig(ConfigModel):
     """`index_dir` is one built index (see `codemix build-index`).
 
-    By convention that is data/indexes/<scenario>/<embedder_kind>.
+    By convention that is data/indexes/<scenario>/<embedder_kind>. `query_form` defaults to
+    the measured winner (results/2026-11-03/rag_*_bge_m3_query_forms.md): BGE-M3 finds far
+    more gold chunks for native-script queries as heard than after romanization.
     """
 
     kind: Literal["faiss"] = "faiss"
@@ -286,6 +293,10 @@ class FaissRetrieverConfig(ConfigModel):
     )
     index_dir: Path = Path("data/indexes")
     k: int = Field(default=4, ge=1)
+    query_form: QueryForm = Field(
+        default="as_heard", description="Search the query as heard, romanized, or both fused"
+    )
+    fusion: Fusion = Field(default="rrf", description="How query_form 'fused' merges rankings")
 
 
 RetrieverConfig = Annotated[

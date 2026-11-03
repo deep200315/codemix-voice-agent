@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -47,3 +49,16 @@ def test_fallback_cap_defaults_to_two_and_can_be_turned_off() -> None:
     assert off.routing.max_consecutive_fallbacks is None
     with pytest.raises(ValidationError):
         PipelineConfig.model_validate(routing(max_consecutive_fallbacks=0))
+
+
+def test_faiss_retriever_query_form_from_yaml_and_default(repo_root: Path) -> None:
+    from codemix.config.loader import load_pipeline_config
+
+    retriever = {"kind": "faiss", "query_form": "fused", "fusion": "max"}
+    cfg = PipelineConfig.model_validate({**BASE, "retriever": retriever})
+    assert (cfg.retriever.query_form, cfg.retriever.fusion) == ("fused", "max")  # type: ignore[union-attr]
+    with pytest.raises(ValidationError, match="query_form"):
+        PipelineConfig.model_validate({**BASE, "retriever": {"kind": "faiss", "query_form": "x"}})
+    # The shipped configs set no form: they get the measured default, the turn as heard.
+    shipped = load_pipeline_config(repo_root / "configs" / "local_best.yaml")
+    assert shipped.retriever.query_form == "as_heard"  # type: ignore[union-attr]

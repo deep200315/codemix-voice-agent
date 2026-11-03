@@ -41,7 +41,21 @@ class RetrievalReport(DomainModel):
     retriever: str
     queries: str
     k: int = Field(ge=1)
+    query_form: str = Field(
+        default="as_heard", description="FaissRetrieverConfig.query_form: the query as written"
+    )
+    fusion: str | None = Field(default=None, description="How 'fused' merged the forms")
     created_at: datetime
     overall: RetrievalMetrics
     slices: dict[str, RetrievalMetrics]
     results: tuple[QueryResult, ...] = ()
+
+
+class QueryFormsReport(DomainModel):
+    """One retrieval eval per query form (and fusion, and k) over the same queries."""
+
+    scenario: str
+    retriever: str
+    queries: str
+    created_at: datetime
+    runs: tuple[RetrievalReport, ...] = Field(min_length=1)

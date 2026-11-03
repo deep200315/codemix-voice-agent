@@ -1712,7 +1712,7 @@
     },
     {
       "name": "eval-rag",
-      "help": "Retrieval eval (Recall@k, MRR by query mix); (re)builds a missing or stale index.",
+      "help": "Retrieval eval (Recall@k, MRR by query mix); (re)builds a missing or stale index.\n\nQueries are searched as written, the way the pipeline passes the caller turn as heard;\n`--query-form` picks what the retriever embeds from them. More than one form, fusion or\nk writes one comparison, rag_<scenario>_<embedder>_query_forms.",
       "short_help": null,
       "epilog": null,
       "hidden": false,
@@ -1827,12 +1827,70 @@
             "min_open": false
           },
           "required": false,
-          "default": 4,
+          "default": [
+            4
+          ],
           "nargs": 1,
-          "multiple": false,
+          "multiple": true,
           "envvar": null,
           "metavar": null,
-          "help": null,
+          "help": "Repeat to compare (e.g. --k 4 --k 6)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "query_form",
+          "kind": "option",
+          "opts": [
+            "--query-form"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": [],
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "as_heard | romanized | fused; repeat to compare (default: the retriever config's)",
+          "hidden": false,
+          "show_default": true,
+          "is_flag": false,
+          "flag_value": null,
+          "count": false,
+          "prompt": null,
+          "show_choices": true,
+          "show_envvar": true,
+          "rich_help_panel": null
+        },
+        {
+          "name": "fusion",
+          "kind": "option",
+          "opts": [
+            "--fusion"
+          ],
+          "secondary_opts": [],
+          "type": {
+            "class": "StringParamType",
+            "name": "str"
+          },
+          "required": false,
+          "default": [],
+          "nargs": 1,
+          "multiple": true,
+          "envvar": null,
+          "metavar": null,
+          "help": "rrf | max, for --query-form fused; repeat to compare",
           "hidden": false,
           "show_default": true,
           "is_flag": false,

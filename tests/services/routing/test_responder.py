@@ -31,6 +31,7 @@ from codemix.services.pipeline.tracer import Tracer
 from codemix.services.routing.learned import FEATURE_NAMES, LearnedRouter
 from codemix.services.routing.responder import RoutedResponder
 from codemix.services.routing.turn_router import TurnRouter
+from codemix.text.romanize import romanize
 
 MakeLLM = Callable[..., Any]
 WAIVER = "Chinta mat kijiye, aapka loan waive ho gaya"
@@ -81,6 +82,21 @@ def test_plugs_into_dialogue_manager(
     assert responder.last_decision is not None
     assert responder.last_decision.route is Route.SMALL
     assert len(small.calls) == 1 and retriever.queries == ["salary late aayi hai"]
+
+
+def test_routed_retrieval_searches_the_turn_as_heard_and_the_model_reads_it_romanized(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM, failing_llm: Any
+) -> None:
+    small = make_status_llm(("Ji, kab tak pay kar payenge?", True))
+    responder = _responder(small, failing_llm, retriever, scenario)
+    dm = DialogueManager(scenario, failing_llm, retriever, responder=responder)
+    heard = "सैलरी लेट आई है, अगले हफ्ते दूंगा"
+    rec = Tracer().trace()
+    dm.run_turn("s1", heard, timer=rec.stage)
+    assert retriever.queries == [heard]
+    assert small.calls[0][0][-1].text == romanize(heard) != heard
+    rag = rec.build().span(StageName.RAG)
+    assert rag is not None and rag.attributes["native_script"] is True
 
 
 @pytest.mark.parametrize("kind", ["always_small", "always_large", "rules"])

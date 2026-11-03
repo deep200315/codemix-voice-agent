@@ -14,7 +14,11 @@ from codemix.domain.reply import AgentReply
 from codemix.domain.transcript import Transcript
 from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
-from codemix.services.dialogue.retrieval_query import DEFAULT_K, retrieval_query
+from codemix.services.dialogue.retrieval_query import (
+    DEFAULT_K,
+    query_form_attrs,
+    retrieval_query,
+)
 from codemix.services.dialogue.signals import TurnSignals
 from codemix.services.dialogue.timing import StageTimer
 
@@ -23,9 +27,14 @@ from codemix.services.dialogue.timing import StageTimer
 class TurnInput:
     """Everything known about the caller turn being answered."""
 
-    state: SessionState  # already includes the caller turn
-    transcript: Transcript
+    state: SessionState  # already includes the caller turn, romanized
+    transcript: Transcript  # romanized: what the model and the router read
     signals: TurnSignals
+    heard: str | None = None  # the transcript as heard (native script kept), for retrieval
+
+    def retrieval_query(self) -> str:
+        """The retrieval query with this caller turn as heard (`retrieval_query(heard=)`)."""
+        return retrieval_query(self.state.turns, heard=self.heard)
 
 
 @runtime_checkable
@@ -43,7 +52,10 @@ class RagLLMResponder:
 
     def respond(self, turn: TurnInput, timer: StageTimer) -> AgentReply:
         with timer(StageName.RAG) as span:
-            chunks = self.retriever.search(retrieval_query(turn.state.turns), k=self.k)
+            query = turn.retrieval_query()
+            chunks = self.retriever.search(query, k=self.k)
+            for key, value in query_form_attrs(self.retriever, query).items():
+                span.set(key, value)
             span.set("n_chunks", len(chunks))
             span.set("chunk_ids", ",".join(c.id for c in chunks))
             span.set(

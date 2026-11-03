@@ -3,6 +3,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from codemix.components.factory import build_retriever
 from codemix.components.rag.faiss_retriever import (
@@ -10,12 +11,14 @@ from codemix.components.rag.faiss_retriever import (
     IndexMismatchError,
     StaleIndexWarning,
     make_search,
+    query_forms,
 )
 from codemix.components.rag.hashing_embedder import HashingEmbedder
 from codemix.components.rag.index_builder import build_index
 from codemix.config.stages import FaissRetrieverConfig
 from codemix.interfaces.embedder import Embedder
 from codemix.interfaces.retriever import Retriever
+from codemix.text.romanize import romanize
 
 MakeScenario = Callable[..., Path]
 
@@ -91,3 +94,77 @@ def test_auto_backend_uses_numpy_for_small_indexes(monkeypatch) -> None:  # type
     vectors = np.eye(3, dtype=np.float32)
     _scores, ids = fr.make_search(vectors, "auto")(vectors[1], 1)
     assert ids.tolist() == [1]
+
+
+class RecordingEmbedder:
+    """Wraps the keyword embedder and records every batch it embeds."""
+
+    def __init__(self, inner: Embedder) -> None:
+        self.inner = inner
+        self.name = getattr(inner, "name", "keyword-fake")
+        self.dim = inner.dim
+        self.batches: list[list[str]] = []
+
+    def embed(self, texts):  # type: ignore[no-untyped-def]
+        self.batches.append(list(texts))
+        return self.inner.embed(texts)
+
+
+def test_query_forms() -> None:
+    heard = "जुर्माना कितना"
+    latin = romanize(heard)
+    assert latin != heard
+    assert query_forms(heard, "as_heard") == (heard,)
+    assert query_forms(heard, "romanized") == (latin,)
+    assert query_forms(heard, "fused") == (heard, latin)
+    for form in ("as_heard", "romanized", "fused"):  # Latin: one search under every form
+        assert query_forms("late fee kitna", form) == ("late fee kitna",)  # type: ignore[arg-type]
+
+
+def test_config_defaults_to_the_query_as_heard() -> None:
+    cfg = FaissRetrieverConfig()
+    assert (cfg.query_form, cfg.fusion) == ("as_heard", "rrf")
+    assert FaissRetrieverConfig(query_form="fused", fusion="max").fusion == "max"
+    with pytest.raises(ValidationError):
+        FaissRetrieverConfig(query_form="native")  # type: ignore[arg-type]
+    with pytest.raises(ValidationError):
+        FaissRetrieverConfig(fusion="sum")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("form", ["as_heard", "romanized", "fused"])
+def test_each_form_embeds_its_texts_in_one_batch(
+    index_dir: Path, keyword_embedder: Embedder, form: str
+) -> None:
+    heard = "जुर्माना कितना"
+    emb = RecordingEmbedder(keyword_embedder)
+    cfg = FaissRetrieverConfig(index_dir=index_dir, query_form=form)  # type: ignore[arg-type]
+    retriever = FaissRetriever(cfg, embedder=emb)  # type: ignore[arg-type]
+    assert retriever.query_form == form
+    retriever.search(heard, k=2)
+    assert emb.batches == [list(query_forms(heard, form))]  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("fusion", ["rrf", "max"])
+def test_fusion_never_changes_a_latin_query(
+    index_dir: Path, keyword_embedder: Embedder, fusion: str
+) -> None:
+    def search(form: str) -> list[tuple[str, float | None]]:
+        cfg = FaissRetrieverConfig(index_dir=index_dir, query_form=form, fusion=fusion)  # type: ignore[arg-type]
+        hits = FaissRetriever(cfg, embedder=keyword_embedder).search("late fee aur extension", 3)
+        return [(h.id, h.score) for h in hits]
+
+    assert search("fused") == search("romanized") == search("as_heard")
+
+
+def test_fused_search_merges_both_forms(index_dir: Path, keyword_embedder: Embedder) -> None:
+    # The keyword embedder knows "जुर्माना" (late fee) but not its romanization; "otp" is Latin
+    # in both forms. As heard finds the late-fee chunk, romanized only the OTP chunk.
+    heard = "जुर्माना otp"
+    found = {}
+    for form in ("as_heard", "romanized", "fused"):
+        cfg = FaissRetrieverConfig(index_dir=index_dir, query_form=form)  # type: ignore[arg-type]
+        hits = FaissRetriever(cfg, embedder=keyword_embedder).search(heard, k=2)
+        found[form] = [h.id for h in hits if h.score]
+    assert set(found["as_heard"]) == {"policy#1", "policy#2"}
+    assert found["romanized"] == ["policy#2"]
+    assert found["fused"] == ["policy#2", "policy#1"]  # top in one form, second in the other

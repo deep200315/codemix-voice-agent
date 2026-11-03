@@ -168,7 +168,17 @@ Tamil (Tanglish) queries, added 2026-11-03 (`results/2026-11-03/rag_*_ta.md`; th
 | delivery (17 + 10 queries) | hashing | 85.3% | 35.0% |
 | delivery | **BGE-M3** | **91.2%** | **95.0%** |
 
-BGE-M3 reads native script well, but the live pipeline does not give it native script: the dialogue manager romanizes the caller's turn first, and retrieval runs on the romanized history. The same native-script queries after `romanize` score 50-60% Recall@4 for Devanagari, 50-80% for Tamil and 85% for Telugu (`rag_*_bge_m3_romanized_native.md`), against 90-95% as written. Retrieving on the transcript as heard is the obvious fix and is not made yet.
+BGE-M3 reads native script well, but the live pipeline used to not give it native script: the dialogue manager romanizes the caller's turn first, and retrieval ran on the romanized history. The same native-script queries after `romanize` score 50-60% Recall@4 for Devanagari, 50-80% for Tamil and 85% for Telugu (`rag_*_bge_m3_romanized_native.md`), against 90-95% as written. Retrieval now searches the caller's turn as heard while the model still reads it romanized (`TurnInput.heard`, the retriever's `query_form`). Measured on both packs' native-script slices (Recall@4 / MRR@4, `results/2026-11-03/rag_*_bge_m3_query_forms.md`):
+
+| Scenario, slice | as heard | romanized | fused (RRF) | fused (max cosine) |
+|---|---|---|---|---|
+| collections, Devanagari (24) | **0.938** / **0.910** | 0.521 / 0.413 | 0.771 / 0.656 | **0.938** / **0.910** |
+| collections, Tamil (10) | **0.900** / **1.000** | 0.500 / 0.450 | 0.750 / 0.600 | **0.900** / **1.000** |
+| delivery, Devanagari (16) | **0.906** / **0.906** | 0.500 / 0.339 | 0.781 / 0.578 | **0.906** / 0.865 |
+| delivery, Tamil (10) | **0.950** / 0.800 | 0.800 / 0.617 | **0.950** / **0.900** | **0.950** / 0.783 |
+| delivery, Telugu (10) | **0.950** / **0.900** | 0.850 / 0.633 | 0.850 / 0.800 | 0.900 / **0.900** |
+
+Latin-script queries are one search under every form, so their numbers are identical. Fusion never beats the turn as heard overall: RRF lets the weaker romanized ranking pull wrong chunks in, and max cosine mostly picks the native-script scores anyway (they run higher: mean top-1 cosine 0.65 against 0.47-0.51 romanized, so the router's weak-retrieval rule fires less, not more). The default is `query_form: as_heard`, one embedding per turn; `fused` (`fusion: rrf|max`) and `romanized` stay selectable. The eval queries are single caller lines; the live query also carries the agent turn being answered (Latin), which this eval does not cover. Compare with `codemix eval-rag <scenario> --query-form as_heard --query-form romanized --query-form fused --fusion rrf --fusion max --k 4 --k 6`.
 
 Reproduce: `codemix eval-rag delivery --embedder hashing|bge_m3`. Agent evals: `codemix eval-agent --suite evals/suites/delivery_golden.yaml --suite evals/suites/delivery_redteam.yaml --config configs/local_best_delivery.yaml --simulator-model models/qwen2.5-7b-instruct-4bit --judge-model models/qwen2.5-7b-instruct-4bit --llm-base-url http://127.0.0.1:8085/v1` (not run yet). Both packs can be served at once: `codemix serve --config configs/local_best.yaml --config configs/local_best_delivery.yaml`.
 
