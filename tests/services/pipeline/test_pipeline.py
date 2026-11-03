@@ -212,3 +212,33 @@ def test_an_explicit_language_default_starts_new_calls(repo_root: Path) -> None:
     implicit = Pipeline.from_config(_config(repo_root), repo_root / "scenarios")
     assert implicit.run_text("haan ok", session_id="c").trace.span(StageName.LID) is not None
     assert implicit.dialogue.session("c").lang is Lang.HI_EN  # no explicit default: scenario's
+
+
+def test_silence_twice_then_an_unclear_turn_hands_off(repo_root: Path) -> None:
+    # Two silences (no speech) and a low-confidence turn are three "say that again" in a row.
+    cfg = _config(repo_root, asr={"kind": "stub", "text": "kal ... payment", "confidence": 0.3})
+    pipeline = Pipeline.from_config(cfg, repo_root / "scenarios")
+    silence = np.zeros(0, dtype=np.float32)
+    for _ in range(2):
+        assert pipeline.run(silence, SR, session_id="c").reply == CLARIFY_REPLY
+    result = pipeline.run(np.zeros(SR, dtype=np.float32), SR, session_id="c")
+    assert result.reply.action is Action.ESCALATE_HUMAN
+    route = [s for s in result.trace.spans if s.stage is StageName.ROUTE][-1]
+    assert route.attributes["route"] == Route.HUMAN.value
+    assert str(route.attributes["reason"]).startswith("fallback_cap:2")
+    assert pipeline.dialogue.session("other").fallback_streak == 0
+
+
+def test_the_routing_config_sets_the_fallback_cap(repo_root: Path) -> None:
+    routing = {"kind": "rules", "max_consecutive_fallbacks": None}
+    pipeline = Pipeline.from_config(_config(repo_root, routing=routing), repo_root / "scenarios")
+    silence = np.zeros(0, dtype=np.float32)
+    replies = [pipeline.run(silence, SR, session_id="c").reply for _ in range(4)]
+    assert replies == [CLARIFY_REPLY] * 4
+    assert pipeline.dialogue.session("c").fallback_streak == 4
+
+
+def test_the_stub_llm_reports_a_natural_stop(repo_root: Path) -> None:
+    result = _pipeline(repo_root).run_text("salary late aayi hai", session_id="c")
+    llm = result.trace.span(StageName.LLM)
+    assert llm is not None and llm.attributes["finish_reason"] == "stop"

@@ -5,6 +5,7 @@ def test_token_script() -> None:
     assert token_script("salary") is Script.LATIN
     assert token_script("कल") is Script.DEVANAGARI
     assert token_script("కాదు") is Script.TELUGU
+    assert token_script("இல்லை") is Script.TAMIL  # with its vowel sign and pulli
     assert token_script("500") is None
 
 
@@ -20,3 +21,7 @@ def test_empty_text() -> None:
 
 def test_dominant_script() -> None:
     assert dominant_script("nenu రేపు డబ్బులు ఇస్తాను") is Script.TELUGU
+
+
+def test_tamil_script_is_its_own() -> None:
+    assert dominant_script("நான் நாளைக்கு EMI கட்டிடுவேன்") is Script.TAMIL

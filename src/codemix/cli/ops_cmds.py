@@ -92,7 +92,14 @@ def shadow_cmd(
     small, retriever = build_llm(cfg.llm.small), build_retriever(cfg.retriever)
     large = build_llm(cfg.llm.large) if cfg.llm.large else None
     responder = routed_responder(cfg.routing, small, large, retriever, scenario, k=k)
-    manager = DialogueManager(scenario, small, retriever, k=k, responder=responder)
+    manager = DialogueManager(
+        scenario,
+        small,
+        retriever,
+        k=k,
+        responder=responder,
+        max_fallbacks=cfg.routing.max_consecutive_fallbacks,
+    )
     report = run_shadow(TrafficLog(traffic).read(), DialogueAgent(manager), candidate_name=cfg.name)
     # The full report quotes caller turns, so it goes to the gitignored raw/ folder; the
     # side-by-side summary holds aggregates only and sits beside the other results.

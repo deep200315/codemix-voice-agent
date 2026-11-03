@@ -108,6 +108,9 @@ Two more findings from the record:
    SFT augmentation with native-script caller turns (the review's recommended root fix), a
    logit mask that forbids native-script tokens at decode time, dual-script retrieval queries
    for spoken turns, and `finish_reason` on the LLM span.
+   (2026-11-03: the cap and `finish_reason` are closed: after `routing.max_consecutive_fallbacks`
+   (default 2) clarify / rephrase replies in a row the next one is a human handoff, and every
+   llm span records `finish_reason`, "length" for a reply cut off at max_new_tokens.)
 
 ## Verification on the deployed stack (commit e7c79e6, Mac mini, 2026-10-30 ~10:55 IST)
 

@@ -22,6 +22,9 @@ MIX_STYLE: dict[Mix, str] = {
     "'salary inka raaledu andi, next week kadatanu'",
     "hindi": "Hindi, mostly in Devanagari script, with common English loanwords (EMI, payment)",
     "telugu": "Telugu, mostly in Telugu script, with common English loanwords (EMI, payment)",
+    "tanglish": "Tanglish: Tamil-English code-mix in Latin script, e.g. "
+    "'salary innum varala nga, next week kattiduven'",
+    "tamil": "Tamil, mostly in Tamil script, with common English loanwords (EMI, payment)",
     "english": "Indian English, with the odd Hindi word",
 }
 
@@ -73,6 +76,8 @@ PICKUP: dict[Mix, str] = {
     "tenglish": "Hello? Cheppandi.",
     "hindi": "हैलो? जी, बोलिए।",
     "telugu": "హలో? చెప్పండి.",
+    "tanglish": "Hello? Sollunga.",
+    "tamil": "ஹலோ? சொல்லுங்க.",
     "english": "Hello? Who is this?",
 }
 

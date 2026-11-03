@@ -3,7 +3,7 @@
 import importlib
 from typing import Any
 
-from codemix.components.llm.chat_llm import ChatFn, ChatLLM, default_prompt
+from codemix.components.llm.chat_llm import ChatLLM, CompletionFn, default_prompt
 from codemix.components.llm.mlx_runner import MlxRunner
 from codemix.components.llm.scenario_prompt import ScenarioPrompt
 from codemix.config.model_refs import resolve_adapter
@@ -17,12 +17,12 @@ class MlxLLM(ChatLLM):
         cfg: MlxLLMConfig,
         *,
         prompt: ScenarioPrompt | None = None,
-        generate_fn: ChatFn | None = None,
+        generate_fn: CompletionFn | None = None,
     ) -> None:
         self.cfg = cfg
         prompt = prompt or default_prompt(cfg.scenario)
         super().__init__(
-            generate_fn or load_mlx_runner(cfg, prompt),
+            generate_fn or load_mlx_runner(cfg, prompt).complete,
             prompt,
             max_tokens=cfg.max_new_tokens,
             temperature=cfg.temperature,

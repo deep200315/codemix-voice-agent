@@ -13,6 +13,7 @@ class Script(StrEnum):
     LATIN = "latin"
     DEVANAGARI = "devanagari"
     TELUGU = "telugu"
+    TAMIL = "tamil"
 
 
 _RANGES: tuple[tuple[int, int, Script], ...] = (
@@ -21,6 +22,7 @@ _RANGES: tuple[tuple[int, int, Script], ...] = (
     (0x0900, 0x097F, Script.DEVANAGARI),
     (0xA8E0, 0xA8FF, Script.DEVANAGARI),
     (0x0C00, 0x0C7F, Script.TELUGU),
+    (0x0B80, 0x0BFF, Script.TAMIL),
 )
 
 

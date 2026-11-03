@@ -29,6 +29,7 @@ def test_parse_voices_handles_multiword_and_parenthesised_names(fake_say: Any) -
         "Geeta": "te_IN",
         "Lekha": "hi_IN",
         "Rishi (English (India))": "en_IN",
+        "Vani (Tamil (India))": "ta_IN",
     }
 
 

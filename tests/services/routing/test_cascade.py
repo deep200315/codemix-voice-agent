@@ -57,3 +57,11 @@ def test_plain_llm_is_trusted(failing_llm: Any) -> None:
 def test_only_model_routes(make_status_llm: MakeLLM) -> None:
     with pytest.raises(ValueError, match="no model"):
         run_cascade(Route.HUMAN, make_status_llm(), make_status_llm(), [], [])
+
+
+def test_finish_reason_is_the_spoken_replys(make_status_llm: MakeLLM) -> None:
+    small = make_status_llm(("bad", False, "length"))
+    large = make_status_llm(("Ji, 14 din ka extension mil sakta hai.", True, "stop"))
+    assert run_cascade(Route.SMALL, small, large, [], []).finish_reason == "stop"
+    alone = run_cascade(Route.SMALL, small, large, [], [], retries=0)
+    assert alone.finish_reason == "length"

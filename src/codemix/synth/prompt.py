@@ -7,6 +7,7 @@ from codemix.domain.synth import DialogueTemplate
 _LANG_STYLE = {
     Lang.HI_EN: "Hinglish: Hindi-English code-mixed, Hindi words written in Latin script",
     Lang.TE_EN: "Tenglish: Telugu-English code-mixed, Telugu words written in Latin script",
+    Lang.TA_EN: "Tanglish: Tamil-English code-mixed, Tamil words written in Latin script",
 }
 
 _FORMAT = """Return ONLY a JSON object, no prose, in exactly this shape:

@@ -127,3 +127,13 @@ def test_spell_remaining_reads_every_leftover_latin_word_as_indic() -> None:
     assert out == "కి కట్టేస్తే ఆ మీద విశయం 18th EMI తనుశ, సరే?"
     assert spell_remaining("aap kal paas aaiye 18th EMI", Lang.HI_EN) == "आप कल पास आइये 18th EMI"
     assert spell_remaining("ఇప్పుడు 500 EMI", Lang.TE_EN) == "ఇప్పుడు 500 EMI"  # nothing left to do
+
+
+def test_tanglish_words_are_written_in_tamil_script() -> None:
+    from codemix.components.tts.frontend import spoken_form
+
+    text = "Sari nga, naalaikku EMI kattunga. Konjam time venum na sollunga."
+    native = to_native_script(text, Lang.TA_EN)
+    assert native == "சரி ங்க, நாளைக்கு EMI கட்டுங்க. கொஞ்சம் time வேணும் na சொல்லுங்க."
+    spoken = spoken_form(text, Lang.TA_EN, transliterate=True, loanwords=True, spell_remaining=True)
+    assert spoken == "சரி ங்க, நாளைக்கு ஈஎம்ஐ கட்டுங்க. கொஞ்சம் டைம் வேணும் ந சொல்லுங்க."

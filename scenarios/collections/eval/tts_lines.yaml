@@ -1,9 +1,9 @@
 # Agent lines for the TTS MOS / emotion-agreement study (plan.md §4, Task 7; rated in Task 12).
 # Lender "DemoLend" is fictional; names, amounts and dates are made up. No PII.
-# Code-mixed as an Indic TTS prompt expects: Telugu/Hindi in native script, English loanwords
-# in Latin. Weighted to the rater pool (Telugu speakers): per emotion, 6 Tenglish lines,
-# 2 English-leaning lines in the Telugu voice (te-en 07-08) and 2 Hinglish lines, so 10 per
-# emotion and 50 per system.
+# Code-mixed as an Indic TTS prompt expects: Telugu/Hindi/Tamil in native script, English
+# loanwords in Latin. Weighted to the rater pool (Telugu speakers): per emotion, 6 Tenglish
+# lines, 2 English-leaning lines in the Telugu voice (te-en 07-08), 2 Hinglish lines and
+# 2 Tanglish lines (ta-en, polite -ங்க register), so 12 per emotion and 60 per system.
 # Loaded by codemix.evals.stage.tts_samples.load_tts_lines (domain.tts_eval.TtsLineBank).
 
 lines:
@@ -20,6 +20,9 @@ lines:
     hi-en:
       - "नमस्ते, मैं DemoLend से Priya बोल रही हूँ।"
       - "आपकी next EMI की due date पंद्रह तारीख है।"
+    ta-en:
+      - "வணக்கம், நான் DemoLend-ல இருந்து Priya பேசறேன்."
+      - "உங்க next EMI due date பதினைந்தாம் தேதி."
   empathetic:
     te-en:
       - "అర్థమైంది, salary late అయితే నిజంగా stress గా ఉంటుంది."
@@ -33,6 +36,9 @@ lines:
     hi-en:
       - "मैं समझ सकती हूँ, salary late आना सच में stressful होता है।"
       - "कोई बात नहीं, हम मिलकर एक आसान plan बना सकते हैं।"
+    ta-en:
+      - "புரியுதுங்க, salary late ஆனா நிஜமாவே stress-ஆ தான் இருக்கும்."
+      - "பரவாயில்லைங்க, நாம சேர்ந்து ஒரு easy plan பண்ணலாம்."
   cheerful:
     te-en:
       - "చాలా బాగుంది! మీ payment successful గా receive అయింది."
@@ -46,6 +52,9 @@ lines:
     hi-en:
       - "बहुत बढ़िया! आपका payment successfully receive हो गया है।"
       - "Congratulations, आपका loan पूरा close हो गया है!"
+    ta-en:
+      - "ரொம்ப சந்தோஷம்! உங்க payment successful-ஆ receive ஆயிடுச்சு."
+      - "Congratulations, உங்க loan முழுசா close ஆயிடுச்சு!"
   firm:
     te-en:
       - "మీ EMI రెండు నెలలుగా pending లో ఉంది, ఈ వారం clear చేయాలి."
@@ -59,6 +68,9 @@ lines:
     hi-en:
       - "आपकी EMI पिछले दो महीने से pending है, इसे इस हफ़्ते clear करना ज़रूरी है।"
       - "Due date के बाद late fee policy के हिसाब से लगती है।"
+    ta-en:
+      - "உங்க EMI ரெண்டு மாசமா pending-ல இருக்கு, இந்த வாரத்துக்குள்ள clear பண்ணிடுங்க."
+      - "Due date தாண்டிட்டா, policy படி late fee சேர்ந்துடும்."
   apologetic:
     te-en:
       - "క్షమించండి, wrong time లో call చేసినందుకు sorry."
@@ -72,3 +84,6 @@ lines:
     hi-en:
       - "माफ़ कीजिए, आपको wrong time पर call करने के लिए sorry।"
       - "Sorry, हमारी तरफ़ से आपको गलत reminder चला गया।"
+    ta-en:
+      - "மன்னிச்சிடுங்க, தப்பான நேரத்துல call பண்ணதுக்கு sorry."
+      - "Sorry ங்க, எங்க பக்கத்துல இருந்து தப்பா reminder வந்துடுச்சு."

@@ -122,6 +122,7 @@ export const ROUTE_LABELS: Record<Route, string> = {
 export const LANG_LABELS: Record<Lang, string> = {
   'hi-en': 'Hinglish',
   'te-en': 'Tenglish',
+  'ta-en': 'Tanglish',
 };
 
 /** Chip tone for a state value, so every page colors the same thing the same way. */

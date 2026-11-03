@@ -1,4 +1,4 @@
-"""Romanized Hinglish / Tenglish words -> Devanagari / Telugu script, for Indic TTS voices.
+"""Romanized Hinglish / Tenglish / Tanglish words -> Devanagari / Telugu / Tamil script, for TTS.
 
 `to_native_script` converts only words in the romanized lexicon (`codemix.text.romanized`), so
 English words, names and acronyms stay in Latin: the code-mixed form Indic voices and Parler
@@ -7,7 +7,9 @@ the English: whatever is still Latin is read as Indic.
 All-caps acronyms are never converted even when the lexicon has a homograph: "EMI" is not the
 Telugu "emi" (ఏమి, "what"), which the Telugu voice used to say.
 Casual spellings are read as ITRANS (Hindi) or OPTITRANS_DRAVIDIAN (Telugu, which can
-write short e/o) after a few rules plus a short exception list.
+write short e/o) after a few rules plus a short exception list. Tamil has its own rules
+(`text/tamil.py`): sanscript writes k/g, t/d, p/b with one Tamil letter but cannot tell
+ல/ள or ன/ண/ந apart, and `tamil_words` lists the frequent words the rules miss.
 Unlike `transliterate.py` (scoring only) the output is meant to be heard, not compared.
 Known gaps: casual romanization drops retroflex vs dental (t/ṭ, d/ḍ), Telugu short vs long
 e/o, and most medial vowel length ("bataiye" -> बतैये, not बताइए).
@@ -20,6 +22,7 @@ from indic_transliteration import sanscript
 
 from codemix.domain.enums import Lang
 from codemix.text.romanized import is_romanized_indic
+from codemix.text.tamil import to_tamil
 
 # Leading punctuation, one ASCII word, trailing punctuation: "Ji," -> ("", "Ji", ",").
 _TOKEN = re.compile(r"^([^\w]*)([A-Za-z]+)([^\w]*)$")
@@ -114,7 +117,9 @@ _VIRAMAS = "्్"
 
 
 def word_to_native(word: str, lang: Lang) -> str:
-    """One romanized Hindi (hi-en) or Telugu (te-en) word in its native script."""
+    """One romanized Hindi (hi-en), Telugu (te-en) or Tamil (ta-en) word in its native script."""
+    if lang is Lang.TA_EN:
+        return to_tamil(word)
     exceptions, to_itrans, scheme, script = _RULES[lang]
     key = word.lower()
     if key in exceptions:

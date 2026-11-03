@@ -301,7 +301,7 @@ class StubTTSConfig(ConfigModel):
 
 
 # The text front end Parler and IndicF5 share (components/tts/frontend.py).
-_TRANSLITERATE_DOC = "Write romanized Hindi/Telugu words in native script first"
+_TRANSLITERATE_DOC = "Write romanized Hindi/Telugu/Tamil words in native script first"
 _SPELL_REMAINING_DOC = (
     "After the lexicons, read every Latin word left (not acronyms or numbers) as "
     "romanized Indic too: the small lexicon misses words like 'kattesthe'"
@@ -412,13 +412,12 @@ class SayTTSConfig(ConfigModel):
 
     kind: Literal["say"] = "say"
     voices: dict[Lang, str] = Field(
-        default_factory=dict, description="Voice per language; default Lekha (hi-en), Geeta (te-en)"
+        default_factory=dict,
+        description="Voice per language; default Lekha (hi-en), Geeta (te-en), Vani (ta-en)",
     )
     prosody_path: Path | None = Field(default=None, description="None = packaged say_prosody.yaml")
     sample_rate: int = Field(default=24_000, gt=0)
-    transliterate: bool = Field(
-        default=False, description="Write romanized Hindi/Telugu words in native script first"
-    )
+    transliterate: bool = Field(default=False, description=_TRANSLITERATE_DOC)
     loanwords: bool = Field(
         default=False, description="Also spell English loanwords in the voice's script (lexicon)"
     )
@@ -447,8 +446,8 @@ DEEPGRAM_EXPRESSIVITY: dict[Emotion, int] = {
     Emotion.APOLOGETIC: -1,
 }
 _ROMANIZE_DOC = (
-    "Write native-script Hindi/Telugu in everyday Latin instead (text/romanize.py), for a voice "
-    "that reads romanized Hinglish/Tenglish better; excludes transliterate and loanwords"
+    "Write native-script Hindi/Telugu/Tamil in everyday Latin instead (text/romanize.py), for a "
+    "voice that reads romanized code-mix better; excludes transliterate and loanwords"
 )
 
 
@@ -465,7 +464,11 @@ class DeepgramTTSConfig(ConfigModel):
 
     kind: Literal["deepgram"] = "deepgram"
     voices: dict[Lang, str] = Field(
-        default_factory=lambda: {Lang.HI_EN: "flux-anjali-hi", Lang.TE_EN: "flux-sravani-te"},
+        default_factory=lambda: {
+            Lang.HI_EN: "flux-anjali-hi",
+            Lang.TE_EN: "flux-sravani-te",
+            Lang.TA_EN: "flux-kavya-ta",
+        },
         description="Flux model per language, e.g. {te-en: flux-sravani-te}",
     )
     sample_rate: int = Field(

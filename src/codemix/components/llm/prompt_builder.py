@@ -18,6 +18,7 @@ from codemix.domain.retrieval import Chunk
 LANG_NAMES: dict[Lang, str] = {
     Lang.HI_EN: "Hinglish (Hindi-English code-mixed)",
     Lang.TE_EN: "Tenglish (Telugu-English code-mixed)",
+    Lang.TA_EN: "Tanglish (Tamil-English code-mixed)",
 }
 OPENING_USER_MESSAGE = "(The call has just connected. Greet the caller and say why you called.)"
 

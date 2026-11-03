@@ -49,7 +49,11 @@ def test_base_url_must_be_http(kind: Any) -> None:
 
 def test_tts_defaults_are_female_voices_and_a_conservative_dial() -> None:
     cfg = DeepgramTTSConfig()
-    assert cfg.voices == {Lang.HI_EN: "flux-anjali-hi", Lang.TE_EN: "flux-sravani-te"}
+    assert cfg.voices == {
+        Lang.HI_EN: "flux-anjali-hi",
+        Lang.TE_EN: "flux-sravani-te",
+        Lang.TA_EN: "flux-kavya-ta",
+    }
     assert (cfg.sample_rate, cfg.speed, cfg.transport) == (24_000, None, "rest")
     assert cfg.expressivity == DEEPGRAM_EXPRESSIVITY
     assert set(DEEPGRAM_EXPRESSIVITY) == set(Emotion)

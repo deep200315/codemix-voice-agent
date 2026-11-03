@@ -44,3 +44,14 @@ def test_rephrase_blames_nobody_and_stays_in_latin_letters(lang: Lang | None) ->
     assert script_mix(reply.text) == {Script.LATIN: 1.0}
     assert "voice" not in reply.text and "awaaz" not in reply.text
     assert ("andi" in reply.text) is (lang is Lang.TE_EN)
+    assert ("nga," in reply.text.split()) is (lang is Lang.TA_EN)
+
+
+def test_tamil_calls_get_polite_tanglish_in_latin_letters() -> None:
+    handoff, clarify = handoff_reply(Lang.TA_EN), clarify_reply(Lang.TA_EN)
+    assert handoff.text == (
+        "Puriyudhu nga. Naan ungala ippave enga senior colleague kitta connect panren, "
+        "konjam line la wait pannunga."
+    )
+    assert clarify.text == "Sorry nga, unga voice clear ah kekkala. Konjam thirumba sollunga?"
+    assert script_mix(handoff.text) == script_mix(clarify.text) == {Script.LATIN: 1.0}

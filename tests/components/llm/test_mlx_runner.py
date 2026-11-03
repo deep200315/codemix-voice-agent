@@ -195,3 +195,29 @@ def test_with_prefix_cache_keeps_the_repetition_penalty(
         other.generate(turns[0], 96, 0.0)
     processors = [c["logits_processors"] for c in fake_mlx_lm.calls]
     assert processors == [[("repetition_penalty", 1.1, 32)]] * 2
+
+
+def test_finish_reason_says_whether_the_reply_was_cut_off(
+    make_runner: MakeRunner, fake_mlx_lm: Any, turns: list[list[Message]]
+) -> None:
+    runner = make_runner()
+    whole = runner.generate(turns[0], 4096, 0.0)
+    assert whole.text == fake_mlx_lm.reply and whole.finish_reason == "stop"
+    cut = runner.generate(turns[0], 8, 0.0)
+    assert cut.text == fake_mlx_lm.reply[:8] and cut.finish_reason == "length"
+    done = runner.complete(turns[0], 8, 0.0)  # the CompletionFn MlxLLM uses
+    assert (done.text, done.finish_reason) == (cut.text, "length")
+
+
+def test_finish_reason_is_none_when_mlx_lm_does_not_report_it(
+    make_runner: MakeRunner, fake_mlx_lm: Any, turns: list[list[Message]]
+) -> None:
+    stream = fake_mlx_lm.stream_generate
+
+    def old_stream(*args: Any, **kw: Any) -> Any:  # releases before `finish_reason` existed
+        for r in stream(*args, **kw):
+            yield SimpleNamespace(text=r.text, token=r.token)
+
+    fake_mlx_lm.stream_generate = old_stream
+    out = make_runner().generate(turns[0], 96, 0.0)
+    assert out.text == fake_mlx_lm.reply and out.finish_reason is None

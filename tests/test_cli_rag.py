@@ -34,7 +34,7 @@ def test_build_index_and_eval_rag_with_hashing(isolated_settings: Path, repo_roo
     assert result.exit_code == 0, result.output
     assert "Recall@4" in result.output and "| devanagari |" in result.output
     [report] = (isolated_settings / "results").glob("*/rag_collections_hashing.json")
-    assert json.loads(report.read_text())["overall"]["n_queries"] == 100
+    assert json.loads(report.read_text())["overall"]["n_queries"] == 128
 
 
 def test_unknown_embedder_is_rejected(isolated_settings: Path) -> None:

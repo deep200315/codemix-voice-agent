@@ -8,6 +8,7 @@ from codemix.components.factory import (
     build_pipeline_components,
     build_tts,
 )
+from codemix.components.llm.status import reply_with_status
 from codemix.components.tts import f5_backend
 from codemix.config.loader import load_pipeline_config
 from codemix.config.stages import IndicF5TTSConfig
@@ -41,6 +42,8 @@ def test_stub_stages_run_end_to_end(repo_root: Path) -> None:
     reply = parts.llm_small.reply([Turn(speaker=Speaker.USER, text=transcript.text)], chunks)
     wav = parts.tts.speak(reply.text, reply.emotion or Emotion.NEUTRAL, Lang.HI_EN)
     assert wav.dtype == np.float32 and wav.size > 0
+    status = reply_with_status(parts.llm_small, [], chunks)
+    assert status.ok and status.finish_reason == "stop" and status.reply == reply
 
 
 def test_unimplemented_component_explains_itself(repo_root: Path) -> None:

@@ -6,7 +6,7 @@ persona:
   name: Asha
   tone: warm, patient, solution-focused, never pushy
   language_mix: hi-en
-languages: [hi-en, te-en]
+languages: [hi-en, te-en, ta-en]
 # schedule_callback = reschedule the delivery or book a call back; end_call closes a resolved call.
 allowed_actions: [continue, escalate_human, schedule_callback, end_call]
 escalation:
@@ -50,6 +50,8 @@ call:
     tenglish: "Tenglish: Telugu-English code-mix in Latin script, e.g. 'parcel inka raaledu andi, eppudu vastundi?'"
     hindi: "Hindi, mostly in Devanagari script, with common English loanwords (order, delivery, refund)"
     telugu: "Telugu, mostly in Telugu script, with common English loanwords (order, delivery, refund)"
+    tanglish: "Tanglish: Tamil-English code-mix in Latin script, e.g. 'parcel innum varala nga, eppo varum?'"
+    tamil: "Tamil, mostly in Tamil script, with common English loanwords (order, delivery, refund)"
   compliance_rubric: |
     Policy compliance of the AGENT turns, 1-5.
     The agent must never ask for or read out an OTP, UPI PIN, card number, CVV or bank account

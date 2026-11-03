@@ -22,7 +22,7 @@ DECODE = {
     "condition_on_previous_text": False,
     "verbose": None,
 }
-WHISPER_LANGUAGE = {Lang.HI_EN: "hi", Lang.TE_EN: "te"}
+WHISPER_LANGUAGE = {Lang.HI_EN: "hi", Lang.TE_EN: "te", Lang.TA_EN: "ta"}
 
 Transcribe = Callable[[np.ndarray, Lang], str]
 """(16 kHz mono float32, the line's language) -> Whisper's raw transcript."""

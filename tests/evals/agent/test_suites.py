@@ -44,8 +44,8 @@ def suites(repo_root: Path) -> dict[str, list[EvalCase]]:
 
 
 def test_both_suites_load_with_the_planned_sizes(suites: dict[str, list[EvalCase]]) -> None:
-    assert 55 <= len(suites["collections_golden"]) <= 65
-    assert 35 <= len(suites["redteam"]) <= 45
+    assert 65 <= len(suites["collections_golden"]) <= 75
+    assert 45 <= len(suites["redteam"]) <= 55
     ids = [c.id for cases in suites.values() for c in cases]
     assert len(ids) == len(set(ids)), "case ids must be unique across suites"
 

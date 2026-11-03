@@ -95,6 +95,27 @@ def test_missing_voice_fails_when_built(fake_say_cls: Any) -> None:
         SayTTS(SayTTSConfig(), runner=fake)
 
 
+def test_a_config_naming_its_voices_does_not_need_the_tamil_one(fake_say_cls: Any) -> None:
+    # The hi/te demo configs name Lekha and Geeta; a Mac without Vani must still build them.
+    fake = fake_say_cls(listing="Lekha  hi_IN    # Namaste\nGeeta  te_IN    # Namaskaram\n")
+    cfg = SayTTSConfig(voices={Lang.HI_EN: "Lekha", Lang.TE_EN: "Geeta"})
+    tts = SayTTS(cfg, runner=fake)
+    assert tts.voices == {Lang.HI_EN: "Lekha", Lang.TE_EN: "Geeta"}
+    with pytest.raises(VoiceNotFoundError, match="ta-en"):
+        tts.speak("Vanakkam", Emotion.NEUTRAL, Lang.TA_EN)
+    with pytest.raises(VoiceNotFoundError, match="'Vani'"):  # but a named voice must exist
+        SayTTS(SayTTSConfig(voices={Lang.TA_EN: "Vani"}), runner=fake)
+
+
+def test_tamil_uses_vani_with_tamil_script(fake_say: Any) -> None:
+    tts = SayTTS(SayTTSConfig(transliterate=True, loanwords=True), runner=fake_say)
+    tts.speak("Sari nga, naalaikku payment pannunga.", Emotion.NEUTRAL, Lang.TA_EN)
+    voice, script = fake_say.spoken[-1]
+    assert voice == "Vani"
+    assert "சரி" in script and "நாளைக்கு" in script and "பண்ணுங்க" in script
+    assert "பேமெண்ட்" in script
+
+
 def test_factory_builds_say_and_the_stub_pipeline_speaks_through_it(
     monkeypatch: pytest.MonkeyPatch, fake_say: Any, repo_root: Path
 ) -> None:

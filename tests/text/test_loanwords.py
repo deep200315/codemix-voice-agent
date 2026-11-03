@@ -52,7 +52,7 @@ def test_acronyms_are_not_romanized_indic_words() -> None:
 
 def test_lexicon_file_is_well_formed_and_validated(tmp_path: Path) -> None:
     header = LOANWORDS_PATH.read_text(encoding="utf-8").splitlines()[0]
-    assert header.split("\t")[:4] == ["word", "te", "hi", "kind"]
+    assert header.split("\t")[:5] == ["word", "te", "hi", "ta", "kind"]
     bad = tmp_path / "bad.tsv"
     bad.write_text("word\tte\thi\tkind\tnote\nloan\tలోన్\t\tword\t\n", encoding="utf-8")
     with pytest.raises(ValueError, match="missing a spelling"):
@@ -64,6 +64,13 @@ def test_lexicon_file_is_well_formed_and_validated(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="duplicate"):
         load_loanwords(dup)
+    no_ta = tmp_path / "no_ta.tsv"  # a `ta` column, once there, must be filled
+    no_ta.write_text("word\tte\thi\tta\tkind\tnote\nloan\tలోన్\tलोन\t\tword\t\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="missing a spelling"):
+        load_loanwords(no_ta)
+    old = tmp_path / "old.tsv"  # without the column the lexicon has no Tamil spellings
+    old.write_text("word\tte\thi\tkind\tnote\nloan\tలోన్\tलोन\tword\t\n", encoding="utf-8")
+    assert load_loanwords(old).spelling("loan", Lang.TA_EN) is None
 
 
 def test_custom_lexicon_and_acronym_shape() -> None:

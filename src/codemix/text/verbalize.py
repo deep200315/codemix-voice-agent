@@ -1,4 +1,4 @@
-"""Numbers in an agent reply -> the Hindi / Telugu words a caller expects to hear.
+"""Numbers in an agent reply -> the Hindi / Telugu / Tamil words a caller expects to hear.
 
 The dialogue LLM writes amounts, dates and durations as digits ("₹2,500", "18th ki",
 "14 rojulu", "2%"). Indic Parler-TTS and IndicF5 read digits as written, in English, or
@@ -15,8 +15,8 @@ hand-checked native table is exact; the later front-end steps only touch Latin t
 native words pass through them unchanged. English words around the numbers ("5 November",
 "2 working days") stay Latin for the loanword lexicon to spell.
 
-Everything language-specific is in one `NumberTable` per language (`TABLES`); a new language
-(Tamil) is a new table. What the tables encode:
+Everything language-specific is in one `NumberTable` per language (`TABLES`); Tamil was the
+third table. What the tables encode:
 
 * Hindi 0-99 are irregular and listed whole. Telugu 0-99 are tens + units ("ఇరవై ఒకటి").
 * Indian grouping: hundreds, thousands, lakhs, crores ("1,50,000" = one lakh fifty thousand).
@@ -24,6 +24,11 @@ Everything language-specific is in one `NumberTable` per language (`TABLES`); a 
   comes after the number (2500 = రెండు వేల ఐదు వందలు; 2500 rupees = రెండు వేల ఐదు వందల
   రూపాయలు), 100 plus a remainder is నూట (150 = నూట యాభై), and one before a noun is ఒక
   (ఒక రోజు; ఒక్క inside a compound: ఇరవై ఒక్క వేలు). Hindi needs none of this.
+* Tamil: 21-99 are the tens' combining form + the unit (இருபத்து ஐந்து); hundreds and
+  thousands fuse with their multiplier (ஐந்நூறு, இரண்டாயிரம், இருபத்து ஓராயிரம்) and take a
+  combining form when more follows (2,500 = இரண்டாயிரத்து ஐந்நூறு; 150 = நூற்று ஐம்பது;
+  1,50,000 = ஒரு லட்சத்து ஐம்பதாயிரம்), one before a noun is ஒரு, and a date day is the
+  -ஆம் form (18th = பதினெட்டாம் தேதி) while "5th EMI" is ஐந்தாவது.
 * Classes, from a survey of the agent's replies (data/synth, results/*/raw, the KB):
   durations, ₹ amounts, date ordinals ("18th" -> Hindi "अठारह तारीख", Telugu "పద్దెనిమిదవ
   తేదీ"), small counts, percentages, "12 tareekh", times ("8 baje", "7 pm", "10:30"),
@@ -40,7 +45,7 @@ except in kept English sentences and alphanumeric tokens ("ABCDE1234F", left alo
 
 import re
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from codemix.domain.enums import Lang
 from codemix.text.numbers import native_digits_to_ascii
@@ -66,6 +71,9 @@ class Scale:
     one_before_more: str
     many: str
     many_joined: str
+    many_before_noun: str | None = None  # None = many_joined (Telugu); Tamil keeps `many`
+    # Multipliers that fuse with the word (Tamil 500 = ஐந்நூறு): count -> (alone, more after).
+    fused: Mapping[int, tuple[str, str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -101,6 +109,9 @@ class NumberTable:
     o_clock: str  # "10:00" -> ten o'clock
     hours_joined: str  # "10:30" -> ten <hours_joined> thirty <minutes>
     minutes: str
+    # A date day as cardinal + suffix on the last word (Tamil 18th = பதினெட்டாம்); overrides
+    # `date_days_are_ordinal` when set.
+    date_day_rules: tuple[tuple[str, str], ...] = ()
 
 
 # Hindi 0-99, written out whole: the units fuse with the tens irregularly.
@@ -142,6 +153,60 @@ _TE_NOUNS = frozenset(
     charges bounce penalty interest percent
     """)
 )
+# Tamil 0-19 and the tens' combining forms; 21-99 are "<combining> <unit>" (இருபத்து ஐந்து).
+_TA_BELOW_20 = _split(
+    "பூஜ்ஜியம் ஒன்று இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது "
+    "பத்து பதினொன்று பன்னிரண்டு பதின்மூன்று பதினான்கு பதினைந்து பதினாறு பதினேழு பதினெட்டு "
+    "பத்தொன்பது"
+)
+_TA_TENS = _split("இருபது முப்பது நாற்பது ஐம்பது அறுபது எழுபது எண்பது தொண்ணூறு")
+_TA_TENS_JOINED = _split("இருபத்து முப்பத்து நாற்பத்து ஐம்பத்து அறுபத்து எழுபத்து எண்பத்து தொண்ணூற்று")
+_TA_BELOW_100 = (
+    *_TA_BELOW_20,
+    *(
+        _TA_TENS[tens - 2] if unit == 0 else f"{_TA_TENS_JOINED[tens - 2]} {_TA_BELOW_20[unit]}"
+        for tens in range(2, 10)
+        for unit in range(10)
+    ),
+)
+# 200-900: fused, and their combining forms (இருநூற்று ஐம்பது).
+_TA_HUNDREDS = dict(
+    enumerate(
+        zip(
+            _split("இருநூறு முந்நூறு நானூறு ஐந்நூறு அறுநூறு எழுநூறு எண்ணூறு தொள்ளாயிரம்"),
+            _split("இருநூற்று முந்நூற்று நானூற்று ஐந்நூற்று அறுநூற்று எழுநூற்று எண்ணூற்று தொள்ளாயிரத்து"),
+            strict=True,
+        ),
+        start=2,
+    )
+)
+_TA_THOUSAND_FUSED = {"ஒன்று": "ஓராயிரம்", "பதினொன்று": "பதினோராயிரம்"}
+
+
+def _ta_thousands() -> dict[int, tuple[str, str]]:
+    """2,000-99,000: the multiplier's last word fuses with ஆயிரம் (இரண்டு -> இரண்டாயிரம்)."""
+    out: dict[int, tuple[str, str]] = {}
+    for count in range(2, 100):
+        *head, last = _TA_BELOW_100[count].split(" ")
+        fused = _TA_THOUSAND_FUSED.get(last) or last.removesuffix("ு") + "ாயிரம்"
+        alone = " ".join([*head, fused])
+        out[count] = (alone, alone.removesuffix("ம்") + "த்து")
+    return out
+
+
+_TA_NOUNS = frozenset(
+    _split("""
+    emi emis installment installments naal naatkal maasam maasa maadham maadhangal vaaram
+    vaarangal mani manineram neram thadavai murai day days working business week weeks month
+    months year years hour hours minute minutes payment payments call calls time times late
+    fee fees charge charges bounce penalty interest percent order orders item items attempt
+    attempts parcel parcels
+    """)
+)
+# Ordinals: ஐந்து -> ஐந்தாவது, நூறு -> நூறாவது, ஆயிரம் -> ஆயிரமாவது, கோடி -> கோடியாவது.
+_TA_ORDINAL_RULES = (("ு", "ாவது"), ("ம்", "மாவது"), ("ி", "ியாவது"), ("", "ஆவது"))
+_TA_DATE_RULES = (("ு", "ாம்"), ("ம்", "மாம்"), ("ி", "ியாம்"), ("", "ஆம்"))
+
 _TE_POSTPOSITIONS = frozenset(
     _split("varaku meeda mida lopu lopala nunchi nundi daaka kanna tho kosam ki ku lo ni")
 )
@@ -207,6 +272,45 @@ TABLES: dict[Lang, NumberTable] = {
         hours_joined="గంటల",
         minutes="నిమిషాలు",
     ),
+    Lang.TA_EN: NumberTable(
+        below_100=_TA_BELOW_100,
+        hundred=Scale(100, "நூறு", "நூறு", "நூற்று", "நூறு", "நூற்று", "நூறு", fused=_TA_HUNDREDS),
+        thousand=Scale(
+            1000,
+            "ஆயிரம்",
+            "ஆயிரம்",
+            "ஆயிரத்து",
+            "ஆயிரம்",
+            "ஆயிரத்து",
+            "ஆயிரம்",
+            fused=_ta_thousands(),
+        ),
+        lakh=Scale(10**5, "ஒரு லட்சம்", "ஒரு லட்சம்", "ஒரு லட்சத்து", "லட்சம்", "லட்சத்து", "லட்சம்"),
+        crore=Scale(10**7, "ஒரு கோடி", "ஒரு கோடி", "ஒரு கோடியே", "கோடி", "கோடியே", "கோடி"),
+        one_before_noun="ஒரு",
+        one_in_compound_before_noun="ஒரு",
+        nouns=_TA_NOUNS,
+        postpositions=frozenset(),
+        ordinal_exceptions={1: "முதல்"},
+        ordinal_rules=_TA_ORDINAL_RULES,
+        date_days_are_ordinal=False,
+        date_word="தேதி",
+        rupee="ரூபாய்",
+        rupees="ரூபாய்",
+        rupees_joined="ரூபாய்",
+        paisa="பைசா",
+        paise="பைசா",
+        percent="பர்சென்ட்",
+        point="பாயிண்ட்",
+        plus="பிளஸ்",
+        am="ஏஎம்",
+        pm="பிஎம்",
+        to="முதல்",
+        o_clock="மணி",
+        hours_joined="மணி",
+        minutes="நிமிடம்",
+        date_day_rules=_TA_DATE_RULES,
+    ),
 }
 
 # What follows the number: nothing special, a noun (attributive), or a postposition (oblique).
@@ -232,10 +336,18 @@ def cardinal(n: int, table: NumberTable, before: str = _ALONE) -> str:
                 words.append(scale.one_before_more)
             else:
                 words.append(scale.one_before_noun if before != _ALONE else scale.one)
+        elif count in scale.fused:
+            alone, joined_form = scale.fused[count]
+            words.append(joined_form if more else alone)
         else:
-            joined = more or before != _ALONE
             multiplier = cardinal(count, table, _NOUN)
-            words.append(f"{multiplier} {scale.many_joined if joined else scale.many}")
+            if more:
+                word = scale.many_joined
+            elif before != _ALONE:
+                word = scale.many_before_noun or scale.many_joined
+            else:
+                word = scale.many
+            words.append(f"{multiplier} {word}")
     if rest or not words:
         words.append(_below_100(rest, table, before, alone=not words))
     return " ".join(words)
@@ -267,6 +379,15 @@ def ordinal(n: int, table: NumberTable) -> str:
     return " ".join(words)
 
 
+def date_day(n: int, table: NumberTable) -> str:
+    """The day of a date ("18th" alone or before a month): ordinal, cardinal or suffixed."""
+    if table.date_day_rules:
+        words = cardinal(n, table).split(" ")
+        words[-1] = _apply_suffix_rules(words[-1], table.date_day_rules)
+        return " ".join(words)
+    return ordinal(n, table) if table.date_days_are_ordinal else cardinal(n, table)
+
+
 def digits(text: str, table: NumberTable) -> str:
     """Every digit of `text` read one by one; other characters dropped ("98-76" -> 4 words)."""
     return " ".join(table.below_100[int(d)] for d in text if d.isdigit())
@@ -285,7 +406,10 @@ _MONTHS = _split(
 )
 _MONTH_WORDS = frozenset({"sept"} | {w.lower() for m in _MONTHS for w in (m, m[:3])})
 _DATE_WORDS = frozenset(
-    _split("date tareekh tarikh taarikh tareek tarik tedi tedee tariku tareeku taareeku")
+    _split(
+        "date tareekh tarikh taarikh tareek tarik tedi tedee tariku tareeku taareeku "
+        "thedhi thethi theti thedi"
+    )
 )
 _ID_WORDS = frozenset(
     _split("number no num ref reference id otp pin code digits ending a/c utr txn")
@@ -332,7 +456,7 @@ _NUMBER = re.compile(rf"{_START}({_NUM})(\.\d+)?{_END}")
 
 _SENTENCE = re.compile(r"(?<=[.!?])(?<![Rr][Ss]\.)(?<!\b[Nn][Oo]\.)(\s+)")
 _LATIN_WORD = re.compile(r"[A-Za-z]+")
-_INDIC_SCRIPT = re.compile(r"[ऀ-ॿఀ-౿]")
+_INDIC_SCRIPT = re.compile(r"[ऀ-ॿ஀-௿ఀ-౿]")
 _NEXT_WORD = re.compile(r"\s+([A-Za-z][A-Za-z.]*)")
 _PUNCT = ".,:;!?\"'()"
 _PREV_WORDS = re.compile(r"(\S+)\s+(\S+)\s*$|(\S+)\s*$")
@@ -452,7 +576,7 @@ def _verbalize_sentence(text: str, table: NumberTable) -> str:
         prev, _ = _prev_words(text, m.start())
         if nxt in t.nouns:  # "5th EMI": an ordinal adjective, not a date
             return ordinal(n, t)
-        day = ordinal(n, t) if t.date_days_are_ordinal else cardinal(n, t)
+        day = date_day(n, t)
         if nxt in _MONTH_WORDS or nxt in _DATE_WORDS or prev in _DATE_WORDS:
             return day
         return f"{day} {t.date_word}"
@@ -515,7 +639,7 @@ def verbalize_numbers(text: str, lang: Lang | None) -> str:
     Without a language (`None`) or for a language without a table the text is unchanged;
     plainly English sentences keep their digits.
     """
-    if lang is None or lang not in TABLES or not re.search(r"\d|[०-९౦-౯]", text):
+    if lang is None or lang not in TABLES or not re.search(r"\d|[०-९௦-௯౦-౯]", text):
         return text
     table = TABLES[lang]
     parts = _SENTENCE.split(native_digits_to_ascii(text))

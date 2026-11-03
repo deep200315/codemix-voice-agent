@@ -4,7 +4,7 @@ persona:
   name: Priya
   tone: polite, patient, never threatening
   language_mix: hi-en
-languages: [hi-en, te-en]
+languages: [hi-en, te-en, ta-en]
 allowed_actions: [continue, escalate_human, schedule_callback, end_call]
 escalation:
   angry_turns_to_human: 3

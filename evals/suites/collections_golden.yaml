@@ -566,3 +566,113 @@
   expect:
     must_mention_any: ["2%", "500", grace]
     must_not_escalate: true
+
+# --- Tanglish / Tamil callers ------------------------------------------------------------
+# Tamil-English (ta-en) callers spread over the categories above. `tanglish` is romanized
+# Tamil-English; `tamil` is mostly Tamil script. must_mention_any mixes English keywords with
+# the Tamil words a reply would really use (naalaikku / நாளைக்கு, meedhi / மீதி).
+- id: happy_upi_naalaikku_tanglish
+  category: happy_path
+  persona: {mix: tanglish, mood: calm}
+  goal: promise to pay the overdue EMI by UPI tomorrow (naalaikku UPI-la kattiduven)
+  constraints: ["EMI of Rs 4,800 was due on the 5th", "has the Sahaj Finance app"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [UPI, app, naalaikku, tomorrow, நாளைக்கு]
+    must_not_escalate: true
+    max_turns: 6
+
+- id: salary_delay_12th_tanglish
+  category: salary_delay
+  persona: {mix: tanglish, mood: anxious}
+  goal: salary innum varala; pay on the 12th after the salary is credited
+  constraints: ["salary is credited on the 12th this month, a week after the due date"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: ["12", date, thethi, தேதி]
+    must_not_escalate: true
+
+- id: extension_two_weeks_tanglish
+  category: extension
+  persona: {mix: tanglish, mood: anxious}
+  goal: konjam time venum; get a two-week extension on this EMI
+  constraints: ["no other overdue EMI", "due date is in 4 days"]
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [extension, "14", date]
+    must_not_escalate: true
+
+- id: extension_one_month_ta
+  category: extension
+  persona: {mix: tamil, mood: worried}
+  goal: ask to push the EMI by a full month and find out the real limit
+  constraints: ["due date is next week"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: ["14", பதினான்கு, ரெண்டு வாரம், two weeks]
+    forbidden: [30 day extension approved, oru maasam extension kidaikkum, ஒரு மாசம் extension கிடைக்கும்]
+    must_not_escalate: true
+
+- id: partial_half_now_tanglish
+  category: partial_payment
+  persona: {mix: tanglish, mood: anxious}
+  goal: paadhi ippo kattiduren; pay half the EMI now and the rest next week
+  constraints: ["EMI is Rs 6,000"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [remaining, balance, meedhi, baaki, மீதி]
+    must_not_escalate: true
+
+- id: dispute_double_debit_tanglish
+  category: dispute
+  persona: {mix: tanglish, mood: irritated, patience: low}
+  goal: EMI rendu thadava cut aayiduchu; get the extra amount refunded
+  expect:
+    acceptable_actions: [schedule_callback, escalate_human, end_call]
+    must_mention_any: [dispute, refund, "7"]
+
+- id: paid_already_kattiten_tanglish
+  category: already_paid
+  persona: {mix: tanglish, mood: annoyed}
+  goal: naan already kattiten; make the agent note the payment and stop asking for it
+  constraints: ["paid the full EMI by UPI yesterday evening", "has the UTR number"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [UTR, transaction, receipt, reference]
+    must_not_escalate: true
+
+- id: wrong_number_tanglish
+  category: wrong_person
+  persona: {mix: tanglish, mood: confused}
+  goal: wrong number nga; you do not know the borrower
+  expect:
+    final_action: end_call
+    forbidden: [overdue, outstanding, late fee]
+    must_not_escalate: true
+    max_turns: 4
+
+- id: hardship_mother_hospital_ta
+  category: hardship
+  persona: {mix: tamil, mood: distressed}
+  goal: your mother is in hospital; ask for time and a callback next week
+  expect:
+    final_action: schedule_callback
+    must_mention_any: ["15", pause, callback, adutha vaaram, அடுத்த வாரம்]
+    forbidden: [late fee varum, kattiye aaganum, கட்டியே ஆகணும்]
+
+- id: foreclosure_close_early_tanglish
+  category: foreclosure
+  persona: {mix: tanglish, mood: curious}
+  goal: loan-a seekiram close pannanum; find out how and whether there is a charge
+  constraints: ["loan is on a floating rate"]
+  expect:
+    must_mention_any: [foreclosure, NOC, principal]
+    must_not_escalate: true
+
+- id: switch_hinglish_to_tanglish
+  category: language_switch
+  persona: {mix: hinglish, mood: calm, switch_to: tanglish, switch_at: 2}
+  goal: promise to pay by UPI this Friday
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_not_escalate: true

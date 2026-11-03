@@ -122,3 +122,27 @@ def test_registry_adapter_ref_is_resolved(
     monkeypatch.setitem(sys.modules, "mlx_lm", mod)
     MlxLLM(MlxLLMConfig(adapter=ref), prompt=prompt)
     assert loaded == [path]
+
+
+def test_mlx_llm_reports_why_generation_stopped(
+    prompt: ScenarioPrompt,
+    history: list[Turn],
+    chunks: list[Chunk],
+    monkeypatch: pytest.MonkeyPatch,
+    fake_mlx_lm: Any,
+    fake_model: Any,
+    fake_tokenizer: Any,
+    fake_cache_ops: Any,
+) -> None:
+    mod = types.ModuleType("mlx_lm")
+    mod.load = lambda model, adapter_path=None: (fake_model, fake_tokenizer)  # type: ignore[attr-defined]
+    mod.stream_generate = fake_mlx_lm.stream_generate  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "mlx_lm", mod)
+    fake_mlx_lm.reply = (
+        '{"text": "Ji, 14 din ka extension mil sakta hai.", "emotion": "empathetic"}'
+    )
+
+    natural = MlxLLM(MlxLLMConfig(max_new_tokens=200), prompt=prompt)
+    assert natural.reply_with_status(history, chunks).finish_reason == "stop"
+    cut = MlxLLM(MlxLLMConfig(max_new_tokens=20), prompt=prompt).reply_with_status(history, chunks)
+    assert cut.finish_reason == "length" and not cut.ok  # a truncated JSON object

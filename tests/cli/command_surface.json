@@ -1033,7 +1033,7 @@
           "multiple": false,
           "envvar": null,
           "metavar": null,
-          "help": "Only lines in this language (hi-en, te-en)",
+          "help": "Only lines in this language (hi-en, te-en, ta-en)",
           "hidden": false,
           "show_default": true,
           "is_flag": false,

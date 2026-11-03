@@ -74,6 +74,10 @@ def test_low_diversity_needs_min_words() -> None:
             "written in Devanagari script: write Hindi words in Latin letters (romanized Hinglish)",
         ),
         (
+            "நான் உங்க EMI பத்தி பேசணும், நாளைக்கு கட்டுங்க",
+            "written in Tamil script: write Tamil words in Latin letters (romanized Tanglish)",
+        ),
+        (
             "EMI ఈ నెల 18th కట్టండి please",  # exactly half: the share is "at least"
             "written in Telugu script: write Telugu words in Latin letters (romanized Tenglish)",
         ),

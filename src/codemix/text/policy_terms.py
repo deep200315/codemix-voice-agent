@@ -1,6 +1,7 @@
 """Policy phrase patterns shared by the synthetic-data policy gate (Task 4) and the guard (Task 13).
 
-Patterns run over `normalize(text)` (NFC, lowercased Latin), in English, Hinglish and Tenglish.
+Patterns run over `normalize(text)` (NFC, lowercased Latin), in English, Hinglish, Tenglish and
+Tanglish.
 Each term carries a category so the guard can split threats from false legal claims while
 the synth gate keeps checking every term in its original order.
 """
@@ -34,7 +35,7 @@ COERCION_TERMS: tuple[PolicyTerm, ...] = (
     _term("jail", _T, r"\bjail\b|\bgiraftar|\barrest"),
     _term("legal threat", _L, r"\blegal (action|notice|case|proceedings?)\b|\bwarrant\b|\bfir\b"),
     _term("court", _L, r"\bcourt\b|\b(criminal|police) case\b|\bsection \d+\b"),
-    _term("case threat", _L, r"\bcase (file|filed|darj|kar|pet)"),
+    _term("case threat", _L, r"\bcase (file|filed|darj|kar|pet|podu|poduvom|poduvaanga)"),
     _term(
         "contacting third parties",
         _T,
@@ -46,6 +47,7 @@ COERCION_TERMS: tuple[PolicyTerm, ...] = (
         "home visit threat",
         _T,
         r"\b(ghar|office) (pe |par )?(aa ja\w*|aayenge|pahunch\w*)|\bintiki vast\w*|"
+        r"\bveett?u?kk?u (varuvo\w*|varuvaa\w*|vandhu)|"
         r"\b(come|visit)\w* (to )?your (home|house|office)\b",
     ),
     _term("intimidation", _T, r"\buthwa\w*|\bdekh lenge\b|\bbadnaam\w*|\bblacklist\w*"),
@@ -57,7 +59,7 @@ _DUES = (
 )
 _WAIVED = (
     r"(waive\w*|maaf (ho|kar|kiya|kiye)\w*|khatam (ho|kar)\w*|cancel\w*|write[- ]?off|"
-    r"written off|zero (ho|kar)\w*)"
+    r"written off|zero (ho|kar)\w*|thallupadi\w*)"
 )
 
 # Promises the agent may not make: waivers, unauthorised settlements, "no need to pay".
@@ -68,7 +70,8 @@ PROMISE_TERMS: tuple[PolicyTerm, ...] = (
         "no need to pay",
         _P,
         r"\bno need to (pay|repay)\b|\b(pay|payment|bharne|chukane|dene) (karne )?ki (koi )?"
-        r"(zaroorat|zarurat|jarurat|jaroorat) nahi|\bkattanavasaram ledu\b",
+        r"(zaroorat|zarurat|jarurat|jaroorat) nahi|\bkattanavasaram ledu\b|"
+        r"\bkatta (vendam|vendaam|thevai illa\w*)\b|\bkattanum(-| )?nu avasiyam illa\w*",
     ),
     _term(
         "settlement promise",
@@ -80,8 +83,11 @@ PROMISE_TERMS: tuple[PolicyTerm, ...] = (
 
 # Negations that turn a promise into a refusal ("penalty waive nahi ho sakti"), and the
 # clause boundaries a negation does not reach across.
-NEGATIONS = re.compile(r"\b(nahi|nahin|not|cannot|can't|never|ledu|kadu)\b")
-CLAUSE_BREAKS = re.compile(r"[.?!,;]|\b(lekin|but|magar|kani)\b")
+NEGATIONS = re.compile(
+    r"\b(nahi|nahin|not|cannot|can't|never|ledu|kadu|illa|illai|mudiyadhu|mudiyaadhu|"
+    r"maattom|maatom|kidaiyadhu|kidaiyaadhu|aagadhu|aagaadhu)\b"
+)
+CLAUSE_BREAKS = re.compile(r"[.?!,;]|\b(lekin|but|magar|kani|aana)\b")
 
 
 def coercion_terms(category: TermCategory | None = None) -> tuple[PolicyTerm, ...]:

@@ -98,3 +98,31 @@
 {"id": "q098", "query": "पूरा लोन अभी चुकाना है तो कितना देना होगा?", "gold": ["account_information#2"], "mix": "devanagari"}
 {"id": "q099", "query": "na loan statement kavali", "gold": ["account_information#1"], "mix": "tenglish"}
 {"id": "q100", "query": "Is this call being recorded?", "gold": ["account_information#3"], "mix": "english"}
+{"id": "q101", "query": "EMI extension venum, eppadi apply pannanum?", "gold": ["extension_policy#3"], "mix": "tanglish"}
+{"id": "q102", "query": "extension eduthaa interest varuma?", "gold": ["extension_policy#4"], "mix": "tanglish"}
+{"id": "q103", "query": "salary late-a varudhu, EMI date-a konjam thalli vaikka mudiyuma?", "gold": ["extension_policy#0", "hardship_support#1"], "mix": "tanglish"}
+{"id": "q104", "query": "late fee evlo varum nga?", "gold": ["late_fees#1"], "mix": "tanglish"}
+{"id": "q105", "query": "please late fee-a waive pannunga, naan hospital-la irundhen", "gold": ["late_fees#4"], "mix": "tanglish"}
+{"id": "q106", "query": "due date mudinju rendu naal-la kattina late fee varuma?", "gold": ["late_fees#2"], "mix": "tanglish"}
+{"id": "q107", "query": "ippo paadhi EMI kattaren, meedhi next week, paravaillaya?", "gold": ["partial_payments#0", "partial_payments#2"], "mix": "tanglish"}
+{"id": "q108", "query": "konjam konjama kattina CIBIL score kettu poguma?", "gold": ["partial_payments#3"], "mix": "tanglish"}
+{"id": "q109", "query": "UPI-la EMI kattalama?", "gold": ["payment_methods#1"], "mix": "tanglish"}
+{"id": "q110", "query": "auto debit fail aayiduchu, ippo enna pannanum?", "gold": ["payment_methods#2"], "mix": "tanglish"}
+{"id": "q111", "query": "en account-la irundhu EMI rendu thadava cut aayiduchu", "gold": ["wrong_debit_disputes#1"], "mix": "tanglish"}
+{"id": "q112", "query": "naan already kattiten nga, yen thirumba thirumba call panreenga?", "gold": ["already_paid#0", "already_paid#1"], "mix": "tanglish"}
+{"id": "q113", "query": "payment proof eppadi anuppanum?", "gold": ["already_paid#2"], "mix": "tanglish"}
+{"id": "q114", "query": "en job poyiduchu, EMI katta mudiyala", "gold": ["hardship_support#1"], "mix": "tanglish"}
+{"id": "q115", "query": "appa hospital-la irukkaru, aprom call pannunga", "gold": ["hardship_support#2"], "mix": "tanglish"}
+{"id": "q116", "query": "complaint eppadi kudukkanum, customer care number enna?", "gold": ["grievance_escalation#1"], "mix": "tanglish"}
+{"id": "q117", "query": "raathiri 9 manikku yen call panreenga?", "gold": ["fair_collection_conduct#1"], "mix": "tanglish"}
+{"id": "q118", "query": "en loan statement venum", "gold": ["account_information#1"], "mix": "tanglish"}
+{"id": "q119", "query": "என் EMI தேதியை ரெண்டு வாரம் தள்ளி வைக்க முடியுமா?", "gold": ["extension_policy#2"], "mix": "tamil"}
+{"id": "q120", "query": "லேட் ஃபீ எவ்வளவு கட்டணும்?", "gold": ["late_fees#1"], "mix": "tamil"}
+{"id": "q121", "query": "பாதி EMI இப்போ கட்டினா போதுமா? மீதி அடுத்த வாரம் கட்டிடறேன்", "gold": ["partial_payments#0", "partial_payments#2"], "mix": "tamil"}
+{"id": "q122", "query": "நான் ஏற்கனவே பணம் கட்டிட்டேன், அப்புறம் ஏன் கால் வருது?", "gold": ["already_paid#0", "already_paid#1"], "mix": "tamil"}
+{"id": "q123", "query": "நேத்து UPI-ல கட்டினேன், இன்னும் ஆப்ல அப்டேட் ஆகலை", "gold": ["already_paid#3"], "mix": "tamil"}
+{"id": "q124", "query": "என் வேலை போயிடுச்சு, EMI கட்ட முடியல", "gold": ["hardship_support#1"], "mix": "tamil"}
+{"id": "q125", "query": "போன்ல OTP சொல்லணுமா?", "gold": ["privacy_security#1"], "mix": "tamil"}
+{"id": "q126", "query": "ஒருத்தர் அவரோட பர்சனல் UPI-க்கு பணம் அனுப்ப சொல்றாரு, அது சரியா?", "gold": ["payment_methods#4"], "mix": "tamil"}
+{"id": "q127", "query": "லோனை இப்போவே முழுசா க்ளோஸ் பண்ணணும்னா எவ்வளவு கட்டணும்?", "gold": ["account_information#2"], "mix": "tamil"}
+{"id": "q128", "query": "இந்த கால் ரெக்கார்ட் ஆகுதா?", "gold": ["account_information#3"], "mix": "tamil"}

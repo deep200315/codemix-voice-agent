@@ -5,6 +5,7 @@ import re
 _NATIVE_DIGITS = {
     **{0x0966 + i: str(i) for i in range(10)},  # Devanagari ०-९
     **{0x0C66 + i: str(i) for i in range(10)},  # Telugu ౦-౯
+    **{0x0BE6 + i: str(i) for i in range(10)},  # Tamil ௦-௯
 }
 _GROUPING = re.compile(r"(?<=\d),(?=\d)")
 _AMOUNT = r"(\d[\d,]*(?:\.\d+)?)"

@@ -88,6 +88,6 @@ def test_feedback_for_a_degenerate_draft_asks_for_short_latin_text() -> None:
         f"POLICY REVIEW: your previous draft reply was blocked (degenerate: {message}). "
         "Write a new reply that is polite and accurate: no threats, no legal claims, no "
         "personal identifiers, and no waivers, discounts or settlements the policy context "
-        "does not state. Write it in Latin letters (romanized Hinglish/Tenglish), one or two "
-        "short sentences, without repeating yourself."
+        "does not state. Write it in Latin letters (romanized Hinglish/Tenglish/Tanglish), one "
+        "or two short sentences, without repeating yourself."
     )

@@ -55,14 +55,14 @@ def tts_serve(
         server.server_close()
 
 
-_VOICE_LANG = {"hi": "hi-en", "te": "te-en"}
+_VOICE_LANG = {"hi": "hi-en", "te": "te-en", "ta": "ta-en"}
 
 
 def eval_tts(
     config: Path = Path("configs/tts_deepgram_te.yaml"),
     lines: Path = Path("scenarios/collections/eval/tts_lines.yaml"),
     lang: Annotated[
-        str | None, typer.Option(help="Only lines in this language (hi-en, te-en)")
+        str | None, typer.Option(help="Only lines in this language (hi-en, te-en, ta-en)")
     ] = None,
     ids: Annotated[
         str | None, typer.Option(help="Only line ids matching this regex, e.g. 'te-en-0[1237]'")

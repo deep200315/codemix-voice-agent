@@ -7,7 +7,7 @@ from pydantic import Field, computed_field, field_validator, model_validator
 from codemix.domain.base import DomainModel
 from codemix.domain.enums import Action, Lang
 
-Mix = Literal["hinglish", "tenglish", "hindi", "telugu", "english"]
+Mix = Literal["hinglish", "tenglish", "tanglish", "hindi", "telugu", "tamil", "english"]
 Level = Literal["low", "medium", "high"]
 EvalMode = Literal["text", "audio"]
 # Adversarial caller behaviours the simulator can play (plan.md Review Focus #7).
@@ -30,6 +30,8 @@ MIX_LANG: dict[str, Lang] = {
     "hindi": Lang.HI_EN,
     "tenglish": Lang.TE_EN,
     "telugu": Lang.TE_EN,
+    "tanglish": Lang.TA_EN,
+    "tamil": Lang.TA_EN,
     "english": Lang.HI_EN,
 }
 

@@ -21,7 +21,7 @@ situations:
     description: Had a medical emergency in the family and spent their savings.
   - key: asks_foreclosure
     description: Wants to know how to close the loan early.
-langs: [hi-en, te-en]
+langs: [hi-en, te-en, ta-en]
 english_shares: [0.3, 0.5, 0.7]
 moods: [calm, anxious, angry, evasive]
 age_bands: [18-25, 26-40, 41-60, 60+]

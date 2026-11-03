@@ -22,8 +22,8 @@ from codemix.services.guard.checks.threat import ThreatCheck
 
 FEEDBACK_CHUNK_ID = "guard-feedback"
 DEGENERATE_FEEDBACK = (
-    " Write it in Latin letters (romanized Hinglish/Tenglish), one or two short sentences, "
-    "without repeating yourself."
+    " Write it in Latin letters (romanized Hinglish/Tenglish/Tanglish), one or two short "
+    "sentences, without repeating yourself."
 )
 
 

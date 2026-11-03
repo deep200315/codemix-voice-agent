@@ -1,0 +1,18 @@
+# local_best_delivery without the LLM adapter: same guard, routes, retrieval and voices, so the
+# delivery agent evals isolate what the collections LoRA carries over to an unseen domain.
+name: local_best_delivery_base
+description: "local_best_delivery with the off-the-shelf 3B (no LoRA): isolates what the collections fine-tune carries over to a new domain."
+scenario: delivery
+vad: {kind: stub}
+asr:
+  kind: hf_whisper
+  model: openai/whisper-small
+  adapter: models/asr_lora_whisper_small/adapter
+  language: hi
+  tokens_per_s: 12.0
+  loop_guard: true
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/delivery/bge_m3, k: 6}
+tts: {kind: say, voices: {hi-en: Lekha, te-en: Geeta}, sample_rate: 24000, transliterate: true}
+routing: {kind: small_guarded, asr_confidence_tau: 0.5}

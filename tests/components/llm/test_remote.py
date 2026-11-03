@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 
 from codemix.components.factory import build_llm
-from codemix.components.llm.openai_client import OpenAIClient
+from codemix.components.llm.openai_client import HttpResponse, OpenAIClient
 from codemix.components.llm.remote import RemoteLLM
 from codemix.components.llm.scenario_prompt import ScenarioPrompt
 from codemix.config.stages import RemoteLLMConfig
@@ -77,3 +77,20 @@ def test_factory_builds_remote_with_default_scenario(
 
 def test_config_round_trips() -> None:
     assert RemoteLLMConfig.model_validate(json.loads(CFG.model_dump_json())) == CFG
+
+
+def test_remote_reply_carries_the_servers_finish_reason(
+    prompt: ScenarioPrompt, history: list[Turn], chunks: list[Chunk], make_transport: Any
+) -> None:
+    body = {
+        "choices": [
+            {
+                "message": {"role": "assistant", "content": '{"text": "Ji, extension'},
+                "finish_reason": "length",
+            }
+        ]
+    }
+    t = make_transport(HttpResponse(200, json.dumps(body).encode()))
+    llm = RemoteLLM(CFG, prompt=prompt, client=OpenAIClient(CFG.base_url or "", transport=t))
+    res = llm.reply_with_status(history, chunks)
+    assert res.finish_reason == "length" and res.reply.text == "Ji, extension"

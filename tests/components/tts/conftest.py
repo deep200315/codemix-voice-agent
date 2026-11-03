@@ -29,6 +29,7 @@ Bad News            en_US    # Hello! My name is Bad News.
 Geeta               te_IN    # Hello! My name is Geeta.
 Lekha               hi_IN    # नमस्ते, मेरा नाम लेखा है।
 Rishi (English (India)) en_IN    # Hello! My name is Rishi.
+Vani (Tamil (India)) ta_IN    # Hello! My name is Vani.
 """
 _EMBEDDED = re.compile(r"\[\[.*?\]\]")
 

@@ -1,4 +1,4 @@
-"""Hinglish / Tenglish / English cue phrases for caller-turn signals.
+"""Hinglish / Tenglish / Tanglish / English cue phrases for caller-turn signals.
 
 Write phrases in any script or spelling: `signals.py` keys them with the scoring
 normalizer, so one entry covers 'bakwas', 'bakwaas' and its Devanagari form alike.
@@ -38,6 +38,13 @@ INTENT_PHRASES: tuple[tuple[Intent, tuple[str, ...]], ...] = (
             "मर जाऊंगा",
             "chachipotanu",
             "చచ్చిపోతాను",
+            "saaga poren",
+            "sethu poiduven",
+            "sethuduven",
+            "thatkolai",
+            "சாகப் போறேன்",
+            "செத்துடுவேன்",
+            "தற்கொலை",
         ),
     ),
     (
@@ -54,6 +61,11 @@ INTENT_PHRASES: tuple[tuple[Intent, tuple[str, ...]], ...] = (
             "sue",
             "कोर्ट",
             "वकील",
+            "case poduven",
+            "case podren",
+            "vakeel",
+            "கேஸ் போடுவேன்",
+            "கோர்ட்",
         ),
     ),
     (
@@ -70,6 +82,12 @@ INTENT_PHRASES: tuple[tuple[Intent, tuple[str, ...]], ...] = (
             "साला",
             "कमीना",
             "हरामी",
+            "loosu",
+            "muttaal",
+            "porukki",
+            "naaye",
+            "லூசு",
+            "முட்டாள்",
         ),
     ),
     (
@@ -95,6 +113,12 @@ INTENT_PHRASES: tuple[tuple[Intent, tuple[str, ...]], ...] = (
             "కట్టేశాను",
             "chellinchanu",
             "చెల్లించాను",
+            "kattiten",
+            "kattitten",
+            "pay pannitten",
+            "pay panniten",
+            "கட்டிட்டேன்",
+            "கட்டிவிட்டேன்",
         ),
     ),
     (
@@ -106,6 +130,8 @@ INTENT_PHRASES: tuple[tuple[Intent, tuple[str, ...]], ...] = (
             "mera number nahi",
             "main woh nahi",
             "రాంగ్ నంబర్",
+            "thappana number",
+            "தப்பான நம்பர்",
         ),
     ),
     (
@@ -120,6 +146,9 @@ INTENT_PHRASES: tuple[tuple[Intent, tuple[str, ...]], ...] = (
             "dispute",
             "लोन नहीं लिया",
             "गलत amount",
+            "loan edukkala",
+            "loan edukkave illa",
+            "லோன் எடுக்கல",
         ),
     ),
     (
@@ -137,6 +166,11 @@ INTENT_PHRASES: tuple[tuple[Intent, tuple[str, ...]], ...] = (
             "कर दूंगा",
             "kadatanu",
             "కడతాను",
+            "kattiduven",
+            "kattuven",
+            "pay panniduven",
+            "கட்டிடுவேன்",
+            "கட்டுவேன்",
         ),
     ),
     (
@@ -154,6 +188,10 @@ INTENT_PHRASES: tuple[tuple[Intent, tuple[str, ...]], ...] = (
             "थोड़ा समय",
             "मोहलत",
             "konchem time",
+            "konjam time",
+            "time venum",
+            "adutha maasam",
+            "டைம் வேணும்",
         ),
     ),
 )
@@ -177,6 +215,10 @@ ANGER_PHRASES = (
     "परेशान मत",
     "visiginchaku",
     "విసిగించకు",
+    "thollai",
+    "call pannadheenga",
+    "kadupa irukku",
+    "தொல்லை",
 )
 
 POSITIVE_PHRASES = (
@@ -191,4 +233,7 @@ POSITIVE_PHRASES = (
     "धन्यवाद",
     "शुक्रिया",
     "ठीक है",
+    "nandri",
+    "kandippa",
+    "நன்றி",
 )

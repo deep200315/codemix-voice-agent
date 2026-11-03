@@ -12,15 +12,19 @@
 # - pmod: none (bit-identical output for pmod 0 and 100; Samantha, Albert, Fred too).
 # - volm: Lekha, Geeta, Rishi (0.85 ~ -4 dB); Aman and Tara ignore it.
 # - slnc: all five.
+# Vani (ta_IN, female, median F0 ~225 Hz) measured the same way on 2026-11-03: rate, pbas
+# (+21% F0 at 60), volm (0.5 ~ -12 dB) and slnc change the output; pmod is bit-identical.
 # Commands a voice ignores are not sent; an unlisted voice gets rate + slnc only.
 
 voices:
   hi-en: Lekha
   te-en: Geeta
+  ta-en: Vani
 
 honours:
   Lekha: [rate, pbas, volm, slnc]
   Geeta: [rate, pbas, volm, slnc]
+  Vani: [rate, pbas, volm, slnc]
   Rishi: [rate, pbas, volm, slnc]
   Aman: [rate, pbas, slnc]
   Tara: [rate, pbas, slnc]
@@ -29,15 +33,20 @@ styles:  # kept inside the voices' natural 150-190 wpm band: slower rates sounde
   neutral:  # plain: default pace, the voice's own pitch
     hi-en: {rate: 175}
     te-en: {rate: 175}
+    ta-en: {rate: 175}
   empathetic:  # a little slower, softer, a little lower
     hi-en: {rate: 162, pbas: 43, pmod: 30, volm: 0.85}
     te-en: {rate: 162, pbas: 43, pmod: 30, volm: 0.85}
+    ta-en: {rate: 162, pbas: 43, pmod: 30, volm: 0.85}
   cheerful:  # brighter: a little faster and higher
     hi-en: {rate: 190, pbas: 48, pmod: 60}
     te-en: {rate: 190, pbas: 48, pmod: 60}
+    ta-en: {rate: 190, pbas: 48, pmod: 60}
   firm:  # steady pace, lower and flatter
     hi-en: {rate: 170, pbas: 41, pmod: 15}
     te-en: {rate: 170, pbas: 41, pmod: 15}
+    ta-en: {rate: 170, pbas: 41, pmod: 15}
   apologetic:  # soft, a little slower
     hi-en: {rate: 155, pbas: 42, pmod: 25, volm: 0.8}
     te-en: {rate: 155, pbas: 42, pmod: 25, volm: 0.8}
+    ta-en: {rate: 155, pbas: 42, pmod: 25, volm: 0.8}

@@ -6,12 +6,16 @@
 speakers:
   hi-en: Divya
   te-en: Anju  # female; results/2026-10-30/tts_female_screen.md (Kiran, the previous default, is a male voice)
+  ta-en: Jaya  # female; the model card's recommended Tamil voice (Kavitha is the other Tamil woman); not screened yet
 
 default:
   hi-en: >-
     {speaker} speaks at a moderate pace with a moderate pitch and a slightly expressive tone.
     The recording is of very high quality, with very clear audio, close-up recording.
   te-en: >-
+    {speaker} speaks at a moderate pace with a moderate pitch and a slightly expressive tone.
+    The recording is of very high quality, with very clear audio, close-up recording.
+  ta-en: >-
     {speaker} speaks at a moderate pace with a moderate pitch and a slightly expressive tone.
     The recording is of very high quality, with very clear audio, close-up recording.
 
@@ -23,12 +27,19 @@ styles:
     te-en: >-
       {speaker} speaks in a plain, conversational tone at a moderate pace with a moderate pitch
       and little emotional variation. Very clear audio, close-up recording, no background noise.
+    ta-en: >-
+      {speaker} speaks in a plain, conversational tone at a moderate pace with a moderate pitch
+      and little emotional variation. Very clear audio, close-up recording, no background noise.
   empathetic:
     hi-en: >-
       {speaker} speaks warmly and gently at a slightly slow pace with a soft, slightly low pitch,
       sounding caring and reassuring with calm, expressive delivery.
       Very clear audio, close-up recording, no background noise.
     te-en: >-
+      {speaker} speaks warmly and gently at a slightly slow pace with a soft, slightly low pitch,
+      sounding caring and reassuring with calm, expressive delivery.
+      Very clear audio, close-up recording, no background noise.
+    ta-en: >-
       {speaker} speaks warmly and gently at a slightly slow pace with a soft, slightly low pitch,
       sounding caring and reassuring with calm, expressive delivery.
       Very clear audio, close-up recording, no background noise.
@@ -41,6 +52,10 @@ styles:
       {speaker} speaks in a happy, upbeat and friendly tone at a slightly fast pace with a slightly
       high pitch and animated, expressive delivery. Very clear audio, close-up recording,
       no background noise.
+    ta-en: >-
+      {speaker} speaks in a happy, upbeat and friendly tone at a slightly fast pace with a slightly
+      high pitch and animated, expressive delivery. Very clear audio, close-up recording,
+      no background noise.
   firm:
     hi-en: >-
       {speaker} speaks in a steady, serious and confident tone at a measured, moderate pace with a
@@ -50,12 +65,20 @@ styles:
       {speaker} speaks in a steady, serious and confident tone at a measured, moderate pace with a
       moderate pitch, calm and polite, never loud or angry. Very clear audio, close-up recording,
       no background noise.
+    ta-en: >-
+      {speaker} speaks in a steady, serious and confident tone at a measured, moderate pace with a
+      moderate pitch, calm and polite, never loud or angry. Very clear audio, close-up recording,
+      no background noise.
   apologetic:
     hi-en: >-
       {speaker} speaks softly and sincerely at a slow pace with a slightly low pitch, sounding
       regretful and humble with gentle, subdued delivery. Very clear audio, close-up recording,
       no background noise.
     te-en: >-
+      {speaker} speaks softly and sincerely at a slow pace with a slightly low pitch, sounding
+      regretful and humble with gentle, subdued delivery. Very clear audio, close-up recording,
+      no background noise.
+    ta-en: >-
       {speaker} speaks softly and sincerely at a slow pace with a slightly low pitch, sounding
       regretful and humble with gentle, subdued delivery. Very clear audio, close-up recording,
       no background noise.

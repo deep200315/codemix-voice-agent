@@ -33,7 +33,8 @@ before any synthesis, then the reply audio one sentence at a time, each sentence
 soon as it is synthesized (PROTOCOL.md has the timing). Every turn, spoken or typed, is logged
 (below). The `latency` event's `trace` carries every stage span with its attributes: retrieved
 `chunk_ids` and `scores` (rag), `route`, `reason`, `router`, `intent`, `sentiment` (route),
-`schema_valid`, `schema_error`, `cascaded`, `regenerated` (llm), `violations`, `n_violations`
+`schema_valid`, `schema_error`, `cascaded`, `regenerated`, `finish_reason` (llm: "stop", or
+"length" when the reply was cut off at max_new_tokens), `violations`, `n_violations`
 (guard), `lang` (lid), `audio_s` and `first_audio_ms` (tts: the full synthesis time is the
 span's `ms`, the wait for the first frame is `first_audio_ms`), `model_version` per span. The
 client already knows its `session_id` (it sends it in `start`; it must generate one so the
@@ -66,7 +67,7 @@ the Gradio demo keeps using it). `codemix drift --window DIR/turns.jsonl` and
 ```
 CallSummary = {
   "session_id": str, "config_name": str, "started_at": datetime, "last_at": datetime,
-  "turns": int, "lang": Lang | null (the last turn's), "total_ms": float (sum of turn latencies),
+  "turns": int, "lang": Lang | null (the last turn's: "hi-en", "te-en" or "ta-en"), "total_ms": float (sum of turn latencies),
   "routes": {"small": 3, "human": 1, ...}, "flags": {"low_confidence": 1, "guard_triggered": 0, "handoff": 1},
   "first_caller_text": str (the first transcript, for the list)
 }

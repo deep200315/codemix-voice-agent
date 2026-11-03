@@ -1,4 +1,4 @@
-"""Small lexicons of high-frequency romanized Hindi and Telugu words.
+"""Small lexicons of high-frequency romanized Hindi, Telugu and Tamil words.
 
 Script detection alone can't tell "kal payment karunga" from English: both are Latin script.
 These lists cover function words and common verbs, enough to estimate a language-mix ratio.
@@ -6,6 +6,7 @@ Words that are also common English ("to", "the", "me", "hi", "is") are left out 
 """
 
 from codemix.domain.enums import Lang
+from codemix.text.tamil_words import TANGLISH_SPELLINGS
 
 _HINDI = """
 aa aaj aap aapka aapke aapki aapko aayi aayega aayegi aaya abhi accha acha agar agla agle
@@ -42,9 +43,33 @@ paisalu nela nelalo varam rojulu roju ninna eroju ee lo tho nunchi varaku daaka 
 gurinchi bhayam pani chesi chusi chustanu chudandi matladandi matladutanu
 """
 
+# Tanglish as callers type it. The words `tamil_words` spells by hand are added below, so every
+# word the voice has a checked spelling for also counts as Tamil here.
+_TAMIL = """
+naan naane naanga nee neenga neengale unga ungalukku ungaloda ungakitta enakku ennoda en
+enkitta avanga ivanga avar yaaru yaar illa illai illanga aama aamanga sari seri saringa
+sariya vendam venum venam kandippa nandri vanakkam mannikkavum enna enga eppo eppadi yen
+evlo evvalavu edhu ethu ippo ippave appo naalaikku naalai inniki innikku innaikku nethu
+seekiram neram naal vaaram maasam thedhi thethi adutha munnadi appuram apram thirumba
+marupadiyum innum adhu athu idhu ithu thaan dhaan mattum kooda kitta oru ella ellam inga
+anga pathi romba konjam nalla kammi panam kaasu sambalam vatti kadan veedu veetla veetuku
+vela velai pirachanai prachanai kashtam udhavi thappu sollunga sollu solren sonnen
+sonnanga sollalam pannunga pannu panni pannalam panniten pannitten pannidunga pannuven
+pannanum panren theriyum theriyala theriyadhu theriyuma puriyudhu puriyala kattanum katta
+kattunga kattinen kattiten kattitten kattiduven kattuven kattalam mudiyala mudiyum mudiyuma
+mudiyadhu varum varala varuma vandhu vanthu vandhuchu vaanga vanga varen varuven ponga
+poren pogum poganum pochu irukku iruku irukken irukkanga irukkum aagum aachu aayiduchu
+nadakkum kidaikkum kidaikala paathukonga paarunga paathu kelunga ketten kekkuren pesunga
+pesuren pesalam anuppunga anuppuren anuppiten kudunga kodunga edunga seyyunga senju vachu
+kaathirunga maathunga onnu rendu moonu naalu paathukaren maasa
+innum thedhila nalaikku nalaiku inniku illaye illainga theriyalai sonna pannuren varuvaanga
+kaasu poduven podunga anuppi kattiruken kattirukken unmaiya nijama mani vari aam nga
+"""
+
 _LEXICONS: dict[Lang, frozenset[str]] = {
     Lang.HI_EN: frozenset(_HINDI.split()),
     Lang.TE_EN: frozenset(_TELUGU.split()),
+    Lang.TA_EN: frozenset(_TAMIL.split()) | frozenset(k for k in TANGLISH_SPELLINGS if len(k) > 2),
 }
 
 

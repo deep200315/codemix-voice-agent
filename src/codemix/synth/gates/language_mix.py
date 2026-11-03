@@ -7,7 +7,7 @@ from codemix.text.romanized import is_romanized_indic
 from codemix.text.script import Script, script_mix, token_script
 from codemix.text.unicode import nfc, strip_punctuation
 
-_NATIVE = {Lang.HI_EN: Script.DEVANAGARI, Lang.TE_EN: Script.TELUGU}
+_NATIVE = {Lang.HI_EN: Script.DEVANAGARI, Lang.TE_EN: Script.TELUGU, Lang.TA_EN: Script.TAMIL}
 
 # Reply-vs-caller thresholds shared by the dialogue eval and shadow replay. Checked on the gold
 # synthetic replies: 95% match their caller's mix within 0.3, and none is a pure-English reply
@@ -42,7 +42,7 @@ def indic_share(text: str, lang: Lang) -> float | None:
 
 def detect_lang(text: str, default: Lang) -> Lang:
     """The language pair whose Indic side covers more words; `default` on a tie."""
-    shares = {lang: indic_share(text, lang) or 0.0 for lang in (Lang.HI_EN, Lang.TE_EN)}
+    shares = {lang: indic_share(text, lang) or 0.0 for lang in Lang}
     best = max(shares, key=shares.__getitem__)
     return best if shares[best] > shares[default] else default
 

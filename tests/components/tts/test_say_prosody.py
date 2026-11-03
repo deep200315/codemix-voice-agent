@@ -13,12 +13,12 @@ from codemix.config.loader import ConfigError
 from codemix.domain.enums import Emotion, Lang
 
 
-def test_every_emotion_has_prosody_for_hi_and_te() -> None:
+def test_every_emotion_has_prosody_for_every_language() -> None:
     table = load_prosody()
     for emotion in Emotion:
         for lang in Lang:
             assert table.style(emotion, lang).rate > 0
-    assert table.voices == {Lang.HI_EN: "Lekha", Lang.TE_EN: "Geeta"}
+    assert table.voices == {Lang.HI_EN: "Lekha", Lang.TE_EN: "Geeta", Lang.TA_EN: "Vani"}
 
 
 def test_emotions_move_rate_and_pitch_the_intended_way() -> None:

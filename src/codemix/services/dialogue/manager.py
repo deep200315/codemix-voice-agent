@@ -2,17 +2,21 @@
 
 from dataclasses import dataclass
 
+from codemix.config.routing import DEFAULT_MAX_FALLBACKS
 from codemix.config.scenario import ScenarioConfig
 from codemix.domain.dialogue import SessionState, Turn
-from codemix.domain.enums import Action, Speaker
+from codemix.domain.enums import Action, Route, Speaker, StageName
 from codemix.domain.reply import AgentReply
 from codemix.domain.transcript import Transcript
 from codemix.interfaces.llm import LLM
 from codemix.interfaces.retriever import Retriever
-from codemix.services.dialogue.canned import handoff_reply
+from codemix.services.dialogue.canned import clarify_reply, handoff_reply
 from codemix.services.dialogue.escalation import (
     escalation_reason,
+    fallback_cap_reason,
+    is_fallback_reply,
     next_angry_streak,
+    next_fallback_streak,
     postprocess_reply,
 )
 from codemix.services.dialogue.responder import RagLLMResponder, Responder, TurnInput
@@ -37,6 +41,12 @@ class DialogueManager:
     reply with no retrieval or LLM call. Pass `responder=` to swap in the turn router.
     Caller turns enter the history romanized (`text.romanize`): the transcript as heard
     stays on the `Transcript` for logs and the console.
+
+    The fallback cap runs after the responder, so it covers every responder and the no-speech
+    path (`no_speech`) alike: once `max_fallbacks` turns in a row were answered "please say
+    that again" (`SessionState.fallback_streak`), the next such reply becomes a human handoff,
+    with a `route` span (route human, the cap as reason) and the cap as the escalation reason.
+    `max_fallbacks=None` turns the cap off.
     """
 
     def __init__(
@@ -48,10 +58,12 @@ class DialogueManager:
         k: int = DEFAULT_K,
         store: SessionStore | None = None,
         responder: Responder | None = None,
+        max_fallbacks: int | None = DEFAULT_MAX_FALLBACKS,
     ) -> None:
         self.scenario = scenario
         self.store: SessionStore = store if store is not None else InMemorySessionStore()
         self.responder: Responder = responder or RagLLMResponder(llm, retriever, k=k)
+        self.max_fallbacks = max_fallbacks
 
     def session(self, session_id: str) -> SessionState:
         """The stored state, or a fresh one for a new call."""
@@ -92,11 +104,15 @@ class DialogueManager:
         )
 
         reason = escalation_reason(state, signals, self.scenario.escalation)
-        if reason is not None:
-            reply = handoff_reply(state.lang)
-        else:
+        fallback = False
+        if reason is None:
             raw = self.responder.respond(TurnInput(state, transcript, signals), timer)
-            reply = postprocess_reply(raw, signals, self.scenario)
+            fallback = is_fallback_reply(raw, state.lang)
+            reason = self._fallback_cap(state, timer) if fallback else None
+            if reason is None:
+                reply = postprocess_reply(raw, signals, self.scenario)
+        if reason is not None:
+            reply, fallback = handoff_reply(state.lang), False
 
         agent_turn = Turn(
             speaker=Speaker.AGENT,
@@ -105,6 +121,34 @@ class DialogueManager:
             action=reply.action,
             lang=state.lang,
         )
-        escalated = state.escalated or reply.action is Action.ESCALATE_HUMAN
-        self.store.put(state.with_turn(agent_turn).model_copy(update={"escalated": escalated}))
+        self.store.put(self._after(state.with_turn(agent_turn), reply, fallback))
         return DialogueStep(reply, signals, reason)
+
+    def no_speech(self, session_id: str, *, timer: StageTimer = null_timer) -> AgentReply:
+        """VAD heard nothing: ask the caller to repeat, or hand off once the cap is reached.
+
+        Nothing enters the history (there was no caller turn); only the fallback streak moves.
+        """
+        state = self.session(session_id)
+        reason = self._fallback_cap(state, timer)
+        reply = handoff_reply(state.lang) if reason else clarify_reply(state.lang)
+        self.store.put(self._after(state, reply, fallback=reason is None))
+        return reply
+
+    def _fallback_cap(self, state: SessionState, timer: StageTimer) -> str | None:
+        """The cap's reason when one more fallback is one too many; records the route span."""
+        reason = fallback_cap_reason(state.fallback_streak, self.max_fallbacks)
+        if reason is not None:
+            with timer(StageName.ROUTE) as span:
+                span.set("route", Route.HUMAN.value)
+                span.set("reason", reason)
+        return reason
+
+    @staticmethod
+    def _after(state: SessionState, reply: AgentReply, fallback: bool) -> SessionState:
+        """`state` once `reply` is spoken: the escalation flag and the fallback streak."""
+        update = {
+            "escalated": state.escalated or reply.action is Action.ESCALATE_HUMAN,
+            "fallback_streak": next_fallback_streak(state.fallback_streak, fallback),
+        }
+        return state.model_copy(update=update)

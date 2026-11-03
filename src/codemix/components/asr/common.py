@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from codemix.components.asr.loop_guard import guard_loops
 from codemix.domain.enums import Lang
 
-_LANG_TAGS = {"hi": (Lang.HI_EN,), "te": (Lang.TE_EN,)}
+_LANG_TAGS = {"hi": (Lang.HI_EN,), "te": (Lang.TE_EN,), "ta": (Lang.TA_EN,)}
 
 
 def confidence_from_logprobs(segments: Iterable[tuple[float, float]]) -> float:

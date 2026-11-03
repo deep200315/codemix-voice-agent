@@ -19,6 +19,7 @@ class Action(StrEnum):
 class Lang(StrEnum):
     HI_EN = "hi-en"
     TE_EN = "te-en"
+    TA_EN = "ta-en"
 
 
 class Speaker(StrEnum):

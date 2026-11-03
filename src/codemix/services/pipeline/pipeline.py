@@ -8,6 +8,10 @@ the LLM replies in and TTS speaks) and, unless `routing.kind` is `always_small`,
 A caller may pass `events` (`PipelineEvents`) to hear the transcript, the reply and each
 synthesized sentence as they happen; TTS runs sentence by sentence (`stream_speech`), and the
 TTS span records `first_audio_ms`, the wait for the first of them.
+
+A turn with no speech is answered "please say that again" by the dialogue manager
+(`DialogueManager.no_speech`), which counts it toward the fallback cap
+(`routing.max_consecutive_fallbacks`) like every other clarify / rephrase reply.
 """
 
 from collections.abc import Sequence
@@ -20,14 +24,13 @@ from codemix.components.factory import PipelineComponents, build_pipeline_compon
 from codemix.components.tts.streaming import stream_speech
 from codemix.config.loader import load_scenario
 from codemix.config.pipeline import PipelineConfig
-from codemix.config.routing import LanguageRouterConfig
+from codemix.config.routing import DEFAULT_MAX_FALLBACKS, LanguageRouterConfig
 from codemix.config.scenario import ScenarioConfig
 from codemix.domain.enums import Lang, StageName
 from codemix.domain.reply import AgentReply
 from codemix.domain.speech import SpeechSegment
 from codemix.domain.trace import Trace
 from codemix.domain.transcript import Transcript
-from codemix.services.dialogue.canned import clarify_reply
 from codemix.services.dialogue.manager import DialogueManager
 from codemix.services.dialogue.responder import Responder
 from codemix.services.dialogue.retrieval_query import DEFAULT_K
@@ -67,13 +70,19 @@ class Pipeline:
         k: int = DEFAULT_K,
         observers: Sequence[PipelineObserver] = (),
         language: LanguageRouterConfig | None = None,
+        max_fallbacks: int | None = DEFAULT_MAX_FALLBACKS,
     ) -> None:
         self.observers = tuple(observers)
         self.components = components
         self.scenario = scenario
         self.tracer = tracer or Tracer()
         self.dialogue = DialogueManager(
-            scenario, components.llm_small, components.retriever, k=k, responder=responder
+            scenario,
+            components.llm_small,
+            components.retriever,
+            k=k,
+            responder=responder,
+            max_fallbacks=max_fallbacks,
         )
         self.language = language or LanguageRouterConfig()
         self._languages: dict[str, LanguageRouter] = {}  # one sticky router per call
@@ -93,6 +102,7 @@ class Pipeline:
             k=k,
             responder=build_routed_responder(cfg.routing, components, scenario, k=k),
             language=cfg.routing.language,
+            max_fallbacks=cfg.routing.max_consecutive_fallbacks,
         )
 
     def _update_language(self, session_id: str, transcript: Transcript) -> Lang:
@@ -160,7 +170,7 @@ class Pipeline:
             events = NullEvents()
         if transcript is None:
             events.on_transcript(None)
-            reply = clarify_reply(self.dialogue.session(session_id).lang)
+            reply = self.dialogue.no_speech(session_id, timer=rec.stage)
         else:
             transcript = transcript.model_copy(update={"text": normalize(transcript.text)})
             events.on_transcript(transcript)

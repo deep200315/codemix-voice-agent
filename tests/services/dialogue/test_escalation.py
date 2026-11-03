@@ -1,12 +1,17 @@
 from collections.abc import Callable
 
+from codemix.components.llm.reply_parser import FALLBACK_TEXT
 from codemix.config.scenario import ScenarioConfig
 from codemix.domain.dialogue import SessionState
-from codemix.domain.enums import Action, Emotion
+from codemix.domain.enums import Action, Emotion, Lang
 from codemix.domain.reply import AgentReply
+from codemix.services.dialogue.canned import clarify_reply, handoff_reply, rephrase_reply
 from codemix.services.dialogue.escalation import (
     escalation_reason,
+    fallback_cap_reason,
+    is_fallback_reply,
     next_angry_streak,
+    next_fallback_streak,
     postprocess_reply,
 )
 from codemix.services.dialogue.signals import Intent, TurnSignals
@@ -59,3 +64,25 @@ def test_disallowed_action_falls_back_to_continue(
     reply = AgentReply(text="Main kal call karungi.", action=Action.SCHEDULE_CALLBACK)
     assert postprocess_reply(reply, CALM, narrow).action is Action.CONTINUE
     assert postprocess_reply(reply, CALM, scenario).action is Action.SCHEDULE_CALLBACK
+
+
+def test_fallback_replies_are_the_canned_say_that_again_replies() -> None:
+    for lang in (Lang.HI_EN, Lang.TE_EN):
+        assert is_fallback_reply(clarify_reply(lang), lang)
+        assert is_fallback_reply(rephrase_reply(lang), lang)
+        assert not is_fallback_reply(handoff_reply(lang), lang)
+    assert is_fallback_reply(AgentReply(text=FALLBACK_TEXT), Lang.TE_EN)  # the parser's stand-in
+    assert not is_fallback_reply(AgentReply(text="Ji, kab tak pay kar payenge?"), Lang.HI_EN)
+
+
+def test_fallback_streak_counts_in_a_row_and_resets() -> None:
+    assert next_fallback_streak(0, True) == 1
+    assert next_fallback_streak(1, True) == 2
+    assert next_fallback_streak(2, False) == 0
+
+
+def test_fallback_cap_fires_once_the_cap_is_reached() -> None:
+    assert fallback_cap_reason(0, 2) is None and fallback_cap_reason(1, 2) is None
+    reason = fallback_cap_reason(2, 2)
+    assert reason is not None and reason.startswith("fallback_cap:2")
+    assert fallback_cap_reason(5, None) is None  # no cap

@@ -5,6 +5,9 @@ prompt shares with the anchor (`prefix_cache.split_point`), then the rest, which
 own `stream_generate` prefills before decoding. With `prefix_cache` on, the first chunk's
 KV is kept and copied into later calls instead of being recomputed. The schedule is the
 same either way, so greedy output with and without the cache is identical.
+
+`MlxGeneration.finish_reason` is the last streamed response's: "stop" when the model emitted
+EOS, "length" when it hit `max_tokens` (None from mlx-lm releases that do not report it).
 """
 
 import contextlib
@@ -15,7 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from codemix.components.llm.prefix_cache import PrefixKV
-from codemix.domain.llm import Message
+from codemix.domain.llm import Completion, Message
 
 Clock = Callable[[], float]
 
@@ -28,6 +31,7 @@ class MlxGeneration:
     reused_tokens: int  # prompt tokens whose KV was copied from the prefix cache
     prefill_ms: float  # until the first generated token
     decode_ms: float
+    finish_reason: str | None = None  # "stop" (EOS) or "length" (hit max_tokens)
 
     @property
     def total_ms(self) -> float:
@@ -35,7 +39,7 @@ class MlxGeneration:
 
 
 class MlxRunner:
-    """A `ChatFn` over a loaded mlx-lm model."""
+    """A `ChatFn` over a loaded mlx-lm model; `complete` is its `CompletionFn`."""
 
     def __init__(
         self,
@@ -62,6 +66,13 @@ class MlxRunner:
 
     def __call__(self, messages: Sequence[Message], max_tokens: int, temperature: float) -> str:
         return self.generate(messages, max_tokens, temperature).text
+
+    def complete(
+        self, messages: Sequence[Message], max_tokens: int, temperature: float
+    ) -> Completion:
+        """The text plus why generation stopped (for the LLM span's `finish_reason`)."""
+        out = self.generate(messages, max_tokens, temperature)
+        return Completion(text=out.text, finish_reason=out.finish_reason)
 
     def with_prefix_cache(
         self, on: bool, *, anchor: Sequence[Message] | None = None
@@ -103,6 +114,7 @@ class MlxRunner:
         pieces: list[str] = []
         ids: list[int] = []
         first: float | None = None
+        finish: str | None = None
         stream = self.mlx_lm.stream_generate(
             self.model, self.tokenizer, prompt=prompt[split:], max_tokens=max_tokens, **kwargs
         )
@@ -111,6 +123,7 @@ class MlxRunner:
                 first = self._clock() if first is None else first
                 pieces.append(response.text)
                 ids.append(int(response.token))
+                finish = getattr(response, "finish_reason", None) or finish
         end = self._clock()
         first = end if first is None else first
         return MlxGeneration(
@@ -120,6 +133,7 @@ class MlxRunner:
             reused_tokens=reused,
             prefill_ms=1000 * (first - start),
             decode_ms=1000 * (end - first),
+            finish_reason=finish,
         )
 
     def _prefix_kv(self) -> PrefixKV | None:

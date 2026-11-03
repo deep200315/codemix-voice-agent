@@ -16,7 +16,7 @@ PACKS = ("collections", "delivery")
 @pytest.mark.parametrize("name", PACKS)
 def test_every_pack_loads_with_its_synth_axes(repo_root: Path, name: str) -> None:
     scenario = load_scenario(name, repo_root / "scenarios")
-    assert scenario.name == name and set(scenario.languages) == {Lang.HI_EN, Lang.TE_EN}
+    assert scenario.name == name and set(scenario.languages) == set(Lang)
     assert set(scenario.allowed_actions) == set(Action)
     assert load_synth_spec(name, repo_root / "scenarios").situations
 

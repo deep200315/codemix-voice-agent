@@ -134,3 +134,21 @@ def test_urllib_transport_against_loopback_server(local_server: str) -> None:
     assert client.chat(MSGS, model="ok", max_tokens=4, temperature=0) == "pong"
     resp = urllib_transport(local_server + "/chat/completions", b'{"model": "x"}', {}, 5)
     assert resp.status == 400 and b"no" in resp.body
+
+
+def _choice(content: str, **extra: object) -> HttpResponse:
+    choice = {"index": 0, "message": {"role": "assistant", "content": content}, **extra}
+    return HttpResponse(200, json.dumps({"choices": [choice]}).encode())
+
+
+@pytest.mark.parametrize(
+    ("extra", "reason"),
+    [({"finish_reason": "length"}, "length"), ({"finish_reason": "stop"}, "stop"), ({}, None)],
+)
+def test_complete_reports_the_finish_reason(
+    make_transport: Any, extra: dict[str, object], reason: str | None
+) -> None:
+    t = make_transport(_choice("Ji, aap", **extra), _choice("Ji, aap", **extra))
+    done = _client(t).complete(MSGS, model="m", max_tokens=4, temperature=0)
+    assert done.text == "Ji, aap" and done.finish_reason == reason
+    assert _client(t).chat(MSGS, model="m", max_tokens=4, temperature=0) == "Ji, aap"

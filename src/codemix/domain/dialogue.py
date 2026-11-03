@@ -21,6 +21,9 @@ class SessionState(DomainModel):
     lang: Lang = Lang.HI_EN
     turns: tuple[Turn, ...] = ()
     angry_streak: int = Field(default=0, ge=0)
+    # Agent turns in a row answered with a "please say that again" fallback (clarify /
+    # rephrase) instead of a model reply; any other reply resets it.
+    fallback_streak: int = Field(default=0, ge=0)
     escalated: bool = False
 
     @property

@@ -384,3 +384,59 @@ def test_idempotent(lang: Lang, _: Lang, raw: str, __: str) -> None:
 @pytest.mark.parametrize(("lang", "raw", "_"), REAL_SENTENCES)
 def test_no_ascii_digits_survive_in_indic_sentences(lang: Lang, raw: str, _: str) -> None:
     assert not _ASCII_DIGIT.search(verbalize_numbers(raw, lang))
+
+
+TA = Lang.TA_EN
+
+
+@pytest.mark.parametrize(
+    ("n", "words"),
+    [
+        (0, "பூஜ்ஜியம்"),
+        (11, "பதினொன்று"),
+        (19, "பத்தொன்பது"),
+        (21, "இருபத்து ஒன்று"),
+        (99, "தொண்ணூற்று ஒன்பது"),
+        (100, "நூறு"),
+        (150, "நூற்று ஐம்பது"),
+        (500, "ஐந்நூறு"),
+        (999, "தொள்ளாயிரத்து தொண்ணூற்று ஒன்பது"),
+        (1000, "ஆயிரம்"),
+        (1500, "ஆயிரத்து ஐந்நூறு"),
+        (2000, "இரண்டாயிரம்"),
+        (2500, "இரண்டாயிரத்து ஐந்நூறு"),
+        (11000, "பதினோராயிரம்"),
+        (21000, "இருபத்து ஓராயிரம்"),
+        (100000, "ஒரு லட்சம்"),
+        (150000, "ஒரு லட்சத்து ஐம்பதாயிரம்"),
+        (2500000, "இருபத்து ஐந்து லட்சம்"),
+        (15000000, "ஒரு கோடியே ஐம்பது லட்சம்"),
+    ],
+)
+def test_tamil_cardinals_fuse_hundreds_and_thousands(n: int, words: str) -> None:
+    assert cardinal(n, TABLES[TA]) == words
+
+
+def test_tamil_ordinals_and_date_days() -> None:
+    assert ordinal(1, TABLES[TA]) == "முதல்"
+    assert ordinal(5, TABLES[TA]) == "ஐந்தாவது"
+    assert verbalize_numbers("5th EMI", TA) == "ஐந்தாவது EMI"
+    assert verbalize_numbers("18th ku kattunga", TA) == "பதினெட்டாம் தேதி ku kattunga"
+    assert verbalize_numbers("21st November", TA) == "இருபத்து ஒன்றாம் November"
+
+
+@pytest.mark.parametrize(
+    ("text", "spoken"),
+    [
+        ("EMI ₹2,500 due", "EMI இரண்டாயிரத்து ஐந்நூறு ரூபாய் due"),
+        ("₹2,500.50", "இரண்டாயிரத்து ஐந்நூறு ரூபாய் ஐம்பது பைசா"),
+        ("1 naal la", "ஒரு naal la"),  # one before a noun is ஒரு
+        ("10:30 ku call", "பத்து மணி முப்பது நிமிடம் ku call"),
+        ("2-3 days aagum", "இரண்டு முதல் மூன்று days aagum"),
+        ("2% interest", "இரண்டு பர்சென்ட் interest"),
+        ("௫௦௦ ரூபாய்", "ஐந்நூறு ரூபாய்"),  # Tamil digits
+        ("Your EMI of 4500 is due on the 5th.", "Your EMI of 4500 is due on the 5th."),
+    ],
+)
+def test_tamil_replies_speak_numbers_in_tamil(text: str, spoken: str) -> None:
+    assert verbalize_numbers(text, TA) == spoken

@@ -1,9 +1,9 @@
 # Agent lines for a TTS listening check of the delivery pack (same layout as
 # scenarios/collections/eval/tts_lines.yaml). Tokri Bazaar is a FICTIONAL marketplace; names,
 # amounts and dates are made up. No PII, no OTPs.
-# Code-mixed as an Indic TTS prompt expects: Telugu/Hindi in native script, English loanwords
-# in Latin. Per emotion: 3 Tenglish lines (one English-leaning) and 1 Hinglish line, so 4 per
-# emotion and 20 per system.
+# Code-mixed as an Indic TTS prompt expects: Telugu/Hindi/Tamil in native script, English
+# loanwords in Latin. Per emotion: 3 Tenglish lines (one English-leaning), 1 Hinglish line and
+# 2 Tanglish lines (ta-en), so 6 per emotion and 30 per system.
 # Loaded by codemix.evals.stage.tts_samples.load_tts_lines (domain.tts_eval.TtsLineBank).
 
 lines:
@@ -14,6 +14,9 @@ lines:
       - "Your refund will reach your UPI account in one to three working days."
     hi-en:
       - "नमस्ते, मैं Tokri Bazaar से Asha बोल रही हूँ, आपके COD order के बारे में।"
+    ta-en:
+      - "வணக்கம், நான் Tokri Bazaar-ல இருந்து Asha பேசறேன், உங்க COD order பத்தி."
+      - "உங்க order நாளைக்கு சாயங்காலம் அஞ்சு மணியில இருந்து ஒன்பது மணிக்குள்ள deliver ஆகும்."
   empathetic:
     te-en:
       - "అర్థమైంది, parcel పగిలిపోయి రావడం నిజంగా బాధగా ఉంటుంది."
@@ -21,6 +24,9 @@ lines:
       - "I understand, waiting this long for an order is frustrating."
     hi-en:
       - "मैं समझ सकती हूँ, गलत item आना सच में परेशान करने वाला है।"
+    ta-en:
+      - "புரியுதுங்க, parcel உடைஞ்சு வந்தா ரொம்ப கஷ்டமா தான் இருக்கும்."
+      - "பரவாயில்லைங்க, உங்களுக்கு வசதியான நாளுக்கு delivery-ஐ மாத்திடலாம்."
   cheerful:
     te-en:
       - "చాలా బాగుంది! మీ COD order confirm అయింది."
@@ -28,6 +34,9 @@ lines:
       - "Great news, your refund has been credited to your Tokri Wallet!"
     hi-en:
       - "बहुत बढ़िया! आपकी delivery कल सुबह के slot में तय हो गई है।"
+    ta-en:
+      - "சூப்பர்! உங்க COD order confirm ஆயிடுச்சு."
+      - "நல்ல செய்திங்க, உங்க replacement இன்னைக்கே ship ஆயிடுச்சு!"
   firm:
     te-en:
       - "క్షమించండి, order details నేను customer తో మాత్రమే మాట్లాడగలను."
@@ -35,6 +44,9 @@ lines:
       - "I'm sorry, I can't approve any compensation beyond the refund policy."
     hi-en:
       - "माफ़ कीजिए, ship होने के बाद pincode नहीं बदला जा सकता।"
+    ta-en:
+      - "மன்னிக்கணும், order details-ஐ customer கிட்ட மட்டும் தான் பேச முடியும்."
+      - "Tokri Bazaar எப்பவும் உங்க OTP-யோ UPI PIN-ஓ கேட்காது, யார்கிட்டயும் சொல்லாதீங்க."
   apologetic:
     te-en:
       - "క్షమించండి, మీ delivery ఆలస్యం అయినందుకు మేము sorry."
@@ -42,3 +54,6 @@ lines:
       - "I'm really sorry, the wrong item should never have reached you."
     hi-en:
       - "माफ़ी चाहती हूँ, आपका refund थोड़ा late हो गया है।"
+    ta-en:
+      - "மன்னிச்சிடுங்க, உங்க delivery late ஆனதுக்கு நாங்க ரொம்ப sorry."
+      - "Sorry ங்க, நேத்து delivery attempt fail ஆயிடுச்சு."

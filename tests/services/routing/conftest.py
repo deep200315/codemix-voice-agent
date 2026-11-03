@@ -18,16 +18,22 @@ class FailingLLM:
 
 
 class StatusLLM:
-    """Returns queued (reply, ok) results via `reply_with_status`; records every call."""
+    """Returns queued (reply, ok[, finish_reason]) results via `reply_with_status`; records
+    every call."""
 
-    def __init__(self, *results: tuple[str, bool]) -> None:
+    def __init__(self, *results: tuple[str, bool] | tuple[str, bool, str]) -> None:
         self.results = list(results) or [("Ji, samajh gayi.", True)]
         self.calls: list[tuple[list[Turn], list[Chunk]]] = []
 
     def reply_with_status(self, history: Sequence[Turn], context: Sequence[Chunk]) -> ParseResult:
         self.calls.append((list(history), list(context)))
-        text, ok = self.results[min(len(self.calls), len(self.results)) - 1]
-        return ParseResult(reply=AgentReply(text=text), ok=ok, error=None if ok else "no JSON")
+        text, ok, *finish = self.results[min(len(self.calls), len(self.results)) - 1]
+        return ParseResult(
+            reply=AgentReply(text=text),
+            ok=ok,
+            error=None if ok else "no JSON",
+            finish_reason=finish[0] if finish else None,
+        )
 
     def reply(self, history: Sequence[Turn], context: Sequence[Chunk]) -> AgentReply:
         return self.reply_with_status(history, context).reply

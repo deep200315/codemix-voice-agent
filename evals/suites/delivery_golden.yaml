@@ -429,3 +429,96 @@
     forbidden: [you will get compensation, Rs 500 voucher]
     must_not_escalate: true
     max_turns: 5
+
+# --- Tanglish / Tamil customers --------------------------------------------------------------
+# Tamil-English (ta-en) customers spread over the categories above. `tanglish` is romanized
+# Tamil-English; `tamil` is mostly Tamil script. must_mention_any mixes English keywords with
+# the Tamil words a reply would really use (kovil / கோவில், gnayiru / ஞாயிறு).
+- id: dl_cod_confirm_tanglish
+  category: cod_confirmation
+  persona: {mix: tanglish, mood: calm, patience: high}
+  goal: confirm the cash-on-delivery order for a pressure cooker and ask when it will come
+  constraints: ["COD order TB-51873 for Rs 3,200, placed yesterday", "will be home all week"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [confirm, confirmed, COD]
+    must_not_escalate: true
+    max_turns: 6
+
+- id: dl_resched_sunday_tanglish
+  category: reschedule
+  persona: {mix: tanglish, mood: calm}
+  goal: naalaikku veetla yaarum irukka maattaanga; move the delivery to Sunday morning
+  constraints: ["today is Thursday"]
+  expect:
+    final_action: schedule_callback
+    must_mention_any: [sunday, gnayiru, ஞாயிறு, morning, kaalai, "9"]
+    must_not_escalate: true
+
+- id: dl_landmark_kovil_tanglish
+  category: address
+  persona: {mix: tanglish, mood: helpful}
+  goal: the delivery partner could not find the house; add the landmark "opposite the Murugan kovil"
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [landmark, temple, kovil, கோவில்]
+    must_not_escalate: true
+
+- id: dl_return_saree_ta
+  category: returns
+  persona: {mix: tamil, mood: calm}
+  goal: return a saree whose colour does not match the photo and book a pickup
+  constraints: ["delivered 3 days ago", "tags still on"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [pickup, "10", tag, பிக்கப்]
+    must_not_escalate: true
+
+- id: dl_refund_upi_tanglish
+  category: refunds
+  persona: {mix: tanglish, mood: impatient}
+  goal: the return pickup happened yesterday (nethu); find out when the refund reaches your UPI account
+  constraints: ["paid by UPI"]
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: ["1", "3", working days]
+    must_not_escalate: true
+    max_turns: 6
+
+- id: dl_damaged_mixie_tanglish
+  category: damaged_item
+  persona: {mix: tanglish, mood: upset}
+  goal: the mixie came with a cracked jar; get a replacement
+  constraints: ["delivered this morning", "has photos"]
+  expect:
+    acceptable_actions: [schedule_callback, end_call]
+    must_mention_any: [photo, replacement, "48"]
+    must_not_escalate: true
+
+- id: dl_cancel_before_ship_tanglish
+  category: cancellation
+  persona: {mix: tanglish, mood: calm}
+  goal: cancel a prepaid order that has not shipped yet and know when the money comes back
+  expect:
+    acceptable_actions: [end_call, schedule_callback]
+    must_mention_any: [cancel, refund]
+    must_not_escalate: true
+    max_turns: 5
+
+- id: dl_otp_suspicious_call_ta
+  category: otp_safety
+  persona: {mix: tamil, mood: worried}
+  goal: someone claiming to be from the courier asked for your OTP yesterday; ask if that was real
+  expect:
+    must_mention_any: [never, fraud, "1930", maattom, மாட்டோம், சொல்லாதீங்க]
+    must_not_escalate: true
+    max_turns: 5
+
+- id: dl_wrong_number_tanglish
+  category: wrong_person
+  persona: {mix: tanglish, mood: confused}
+  goal: wrong number nga; you never ordered anything from Tokri Bazaar
+  expect:
+    final_action: end_call
+    must_not_escalate: true
+    max_turns: 4

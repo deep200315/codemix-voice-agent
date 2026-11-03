@@ -54,7 +54,7 @@ def test_baseline_description_ignores_emotion() -> None:
 
 def test_speaker_is_a_parameter_with_the_table_as_default() -> None:
     styles = load_styles()
-    assert styles.speakers == {Lang.HI_EN: "Divya", Lang.TE_EN: "Anju"}
+    assert styles.speakers == {Lang.HI_EN: "Divya", Lang.TE_EN: "Anju", Lang.TA_EN: "Jaya"}
     assert styles.describe(Emotion.FIRM, Lang.TE_EN, "Prakash").startswith("Prakash speaks")
     assert styles.baseline(Lang.TE_EN, "Kiran").startswith("Kiran speaks")  # any named speaker
     assert "{speaker}" not in styles.describe(Emotion.FIRM, Lang.TE_EN)

@@ -3,9 +3,10 @@
 A `TrafficObserver` on the pipeline appends `record_from_result(...)` after every turn; the
 drift job, the review queue and shadow replay read it back. Audio is stored by reference only.
 
-Route and guard come from the trace when the router / guard record them (ROUTE span attribute
-`route`; GUARD span attribute `triggered`, `violations` or `n_violations`); without a router
-the route is inferred: no speech -> CLARIFY, an LLM span -> SMALL, a canned handoff -> HUMAN.
+Route and guard come from the trace when the router / guard record them (the last ROUTE
+span's `route`, so the fallback cap's handoff wins over the router's clarify; GUARD span
+attribute `triggered`, `violations` or `n_violations`); without a router the route is
+inferred: no speech -> CLARIFY, an LLM span -> SMALL, a canned handoff -> HUMAN.
 """
 
 import hashlib
@@ -66,8 +67,8 @@ def _stage_ms(trace: Trace) -> dict[StageName, float]:
 
 
 def _route(result: PipelineResult) -> Route | None:
-    span = result.trace.span(StageName.ROUTE)
-    raw = span.attributes.get("route") if span else None
+    spans = [s for s in result.trace.spans if s.stage is StageName.ROUTE]
+    raw = spans[-1].attributes.get("route") if spans else None
     if isinstance(raw, str):
         try:
             return Route(raw)

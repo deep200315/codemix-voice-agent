@@ -36,3 +36,14 @@ def test_canary_ratio_bounded(ratio: float) -> None:
         PipelineConfig.model_validate(
             {**BASE, "routing": {"kind": "always_small"}, "canary_ratio": ratio}
         )
+
+
+def test_fallback_cap_defaults_to_two_and_can_be_turned_off() -> None:
+    def routing(**kw: object) -> dict[str, object]:
+        return {**BASE, "routing": {"kind": "always_small", **kw}}
+
+    assert PipelineConfig.model_validate(routing()).routing.max_consecutive_fallbacks == 2
+    off = PipelineConfig.model_validate(routing(max_consecutive_fallbacks=None))
+    assert off.routing.max_consecutive_fallbacks is None
+    with pytest.raises(ValidationError):
+        PipelineConfig.model_validate(routing(max_consecutive_fallbacks=0))

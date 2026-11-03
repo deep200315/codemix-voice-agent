@@ -22,9 +22,9 @@ def test_every_gold_id_exists_in_the_kb(repo_root: Path) -> None:
 
 def test_hundred_queries_covering_every_mix(repo_root: Path) -> None:
     queries = read_queries(_paths(repo_root)[1])
-    assert len(queries) == 100
+    assert len(queries) == 128
     counts = Counter(q.mix for q in queries)
-    assert set(counts) == {"hinglish", "devanagari", "tenglish", "english"}
+    assert set(counts) == {"hinglish", "devanagari", "tenglish", "tanglish", "tamil", "english"}
     assert min(counts.values()) >= 10
 
 
@@ -32,3 +32,5 @@ def test_mix_labels_match_the_script(repo_root: Path) -> None:
     for q in read_queries(_paths(repo_root)[1]):
         deva = script_mix(q.query).get(Script.DEVANAGARI, 0.0)
         assert (deva >= 0.5) if q.mix == "devanagari" else (deva == 0.0), q
+        tamil = script_mix(q.query).get(Script.TAMIL, 0.0)
+        assert (tamil >= 0.5) if q.mix == "tamil" else (tamil == 0.0), q

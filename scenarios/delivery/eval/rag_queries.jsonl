@@ -81,3 +81,30 @@
 {"id": "d081", "query": "Will the agent read out my address or phone number?", "gold": ["privacy_verification#3", "address_changes#3"], "mix": "english"}
 {"id": "d082", "query": "How long does the grievance officer take to resolve a complaint?", "gold": ["grievance_escalation#3"], "mix": "english"}
 {"id": "d083", "query": "I want compensation for the late delivery, what can you give me?", "gold": ["late_delivery_compensation#3"], "mix": "english"}
+{"id": "d084", "query": "COD order confirm pannanum, eppadi?", "gold": ["cash_on_delivery#2"], "mix": "tanglish"}
+{"id": "d085", "query": "COD-ku extra evlo charge pannuveenga?", "gold": ["cash_on_delivery#1"], "mix": "tanglish"}
+{"id": "d086", "query": "delivery boy kitta UPI-la pay pannalama?", "gold": ["cash_on_delivery#3"], "mix": "tanglish"}
+{"id": "d087", "query": "naalaikku veetla yaarum irukka maattaanga, delivery-a saayangaalam vachukonga", "gold": ["delivery_attempts#2"], "mix": "tanglish"}
+{"id": "d088", "query": "delivery boy-ku address kandupidikka mudiyala, landmark solren", "gold": ["delivery_attempts#3", "address_changes#3"], "mix": "tanglish"}
+{"id": "d089", "query": "order ship aayiduchu, ippo pincode maatha mudiyuma?", "gold": ["address_changes#2"], "mix": "tanglish"}
+{"id": "d090", "query": "kurta size chinnadha irukku, evlo naalukulla return pannalam?", "gold": ["returns_policy#1"], "mix": "tanglish"}
+{"id": "d091", "query": "return pickup eppo varum?", "gold": ["returns_policy#3"], "mix": "tanglish"}
+{"id": "d092", "query": "refund wallet-la eduthaa evlo time aagum?", "gold": ["refund_timelines#2"], "mix": "tanglish"}
+{"id": "d093", "query": "COD order-ku refund bank account-ku eppadi varum?", "gold": ["refund_timelines#3"], "mix": "tanglish"}
+{"id": "d094", "query": "wrong item vandhirukku, replace pannuveengala?", "gold": ["damaged_wrong_item#2"], "mix": "tanglish"}
+{"id": "d095", "query": "order cancel pannanum, innum ship aagala", "gold": ["cancellation#1"], "mix": "tanglish"}
+{"id": "d096", "query": "yaaro phone panni UPI PIN kettaanga, Tokri Bazaar-la irundhu nu sonnanga", "gold": ["otp_fraud_safety#2", "otp_fraud_safety#3"], "mix": "tanglish"}
+{"id": "d097", "query": "delivery OTP yaarukku kudukkanum?", "gold": ["otp_fraud_safety#1"], "mix": "tanglish"}
+{"id": "d098", "query": "parcel late-a vandhuchu, delivery fee thirumba tharuveengala?", "gold": ["late_delivery_compensation#2"], "mix": "tanglish"}
+{"id": "d099", "query": "en amma order status sollunga", "gold": ["privacy_verification#1"], "mix": "tanglish"}
+{"id": "d100", "query": "supervisor kitta pesanum", "gold": ["grievance_escalation#1"], "mix": "tanglish"}
+{"id": "d101", "query": "என் பார்சல் டெலிவரியை நாளைக்கு மாத்துங்க", "gold": ["delivery_attempts#2"], "mix": "tamil"}
+{"id": "d102", "query": "கேஷ் ஆன் டெலிவரிக்கு எவ்வளவு சார்ஜ் ஆகும்?", "gold": ["cash_on_delivery#1"], "mix": "tamil"}
+{"id": "d103", "query": "கார்டுல பணம் கட்டினேன், ரீஃபண்ட் எத்தனை நாள்ல வரும்?", "gold": ["refund_timelines#1"], "mix": "tamil"}
+{"id": "d104", "query": "மொபைல் போனை ரிட்டர்ன் பண்ண முடியுமா?", "gold": ["returns_policy#1"], "mix": "tamil"}
+{"id": "d105", "query": "பார்சல் உடைஞ்சு வந்திருக்கு, வாங்கணுமா வேண்டாமா?", "gold": ["damaged_wrong_item#0", "damaged_wrong_item#4"], "mix": "tamil"}
+{"id": "d106", "query": "ஆர்டர் கேன்சல் பண்ணா பணம் எப்போ திரும்ப வரும்?", "gold": ["cancellation#1", "cancellation#2"], "mix": "tamil"}
+{"id": "d107", "query": "டெலிவரி OTP-யை போன்ல யாருக்காவது சொல்லலாமா?", "gold": ["otp_fraud_safety#1"], "mix": "tamil"}
+{"id": "d108", "query": "அட்ரஸ் மாத்தணும், ஆர்டர் இன்னும் பேக் தான் ஆகியிருக்கு", "gold": ["address_changes#1"], "mix": "tamil"}
+{"id": "d109", "query": "ஆர்டர் ரொம்ப லேட்டா வந்துச்சு, அதுக்கு ஏதாவது காம்பென்சேஷன் தருவீங்களா?", "gold": ["late_delivery_compensation#3"], "mix": "tamil"}
+{"id": "d110", "query": "என் கம்ப்ளைன்ட்டுக்கு இன்னும் தீர்வு கிடைக்கல, அடுத்து யார்கிட்ட போகணும்?", "gold": ["grievance_escalation#3"], "mix": "tamil"}

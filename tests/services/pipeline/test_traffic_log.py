@@ -68,6 +68,18 @@ def test_flags_and_route_from_spans() -> None:
     assert rec.flags.low_confidence and rec.flags.guard_triggered and rec.flags.handoff
 
 
+def test_the_last_route_decision_wins() -> None:
+    # The router said clarify; the fallback cap then handed the turn to a human.
+    result = _result(
+        StageSpan(stage=StageName.ROUTE, ms=1.0, attributes={"route": "clarify"}),
+        StageSpan(stage=StageName.ROUTE, ms=0.0, attributes={"route": "human"}),
+        transcript=Transcript(text="kal", confidence=0.3, audio_ms=500),
+        reply=AgentReply(text="Connecting.", action=Action.ESCALATE_HUMAN),
+    )
+    rec = record_from_result(result, "s", "routed")
+    assert rec.route is Route.HUMAN and rec.flags.handoff
+
+
 def test_route_fallbacks() -> None:
     assert record_from_result(_result(), "s", "c").route is Route.CLARIFY
     handoff = _result(

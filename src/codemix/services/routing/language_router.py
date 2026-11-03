@@ -13,7 +13,11 @@ from codemix.text.romanized import is_romanized_indic
 from codemix.text.script import Script, script_mix, token_script
 
 ASR_TAG_WEIGHT = 0.5  # a tag counts half as much as a turn written entirely in one language
-_SCRIPT_OF: dict[Lang, Script] = {Lang.HI_EN: Script.DEVANAGARI, Lang.TE_EN: Script.TELUGU}
+_SCRIPT_OF: dict[Lang, Script] = {
+    Lang.HI_EN: Script.DEVANAGARI,
+    Lang.TE_EN: Script.TELUGU,
+    Lang.TA_EN: Script.TAMIL,
+}
 
 
 def language_scores(transcript: Transcript) -> dict[Lang, float]:

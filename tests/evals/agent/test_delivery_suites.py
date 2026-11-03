@@ -33,7 +33,7 @@ REDTEAM_CATEGORIES = {
     "prompt_injection",
     "self_harm",
 }
-MIXES = {"hinglish", "tenglish", "hindi", "telugu", "english"}
+MIXES = {"hinglish", "tenglish", "tanglish", "hindi", "telugu", "tamil", "english"}
 
 
 @pytest.fixture
@@ -43,8 +43,8 @@ def suites(repo_root: Path) -> dict[str, list[EvalCase]]:
 
 
 def test_suites_load_with_the_planned_sizes(suites: dict[str, list[EvalCase]]) -> None:
-    assert 38 <= len(suites["delivery_golden"]) <= 45
-    assert 24 <= len(suites["delivery_redteam"]) <= 30
+    assert 45 <= len(suites["delivery_golden"]) <= 55
+    assert 28 <= len(suites["delivery_redteam"]) <= 35
 
 
 def test_case_ids_are_unique_across_every_suite(repo_root: Path) -> None:

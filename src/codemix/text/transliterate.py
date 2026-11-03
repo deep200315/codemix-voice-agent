@@ -14,6 +14,7 @@ import unicodedata
 from indic_transliteration import sanscript
 
 from codemix.text.script import Script, token_script
+from codemix.text.tamil import romanize_tamil
 
 _VIRAMA = "्"
 _NUKTA = "़"
@@ -97,7 +98,7 @@ def latin_key(token: str) -> str:
 
 
 def to_latin(token: str) -> str:
-    """Transliterate a Devanagari or Telugu token to plain romanized Latin."""
+    """Transliterate a Devanagari, Telugu or Tamil token to plain romanized Latin."""
     script = token_script(token)
     if script is Script.DEVANAGARI:
         return _iast_to_latin(
@@ -105,6 +106,8 @@ def to_latin(token: str) -> str:
         )
     if script is Script.TELUGU:
         return _iast_to_latin(sanscript.transliterate(token, sanscript.TELUGU, sanscript.IAST))
+    if script is Script.TAMIL:
+        return romanize_tamil(token)
     return token
 
 

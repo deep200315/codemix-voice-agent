@@ -33,7 +33,7 @@ def test_export_then_ingest(tmp_path: Path, repo_root: Path) -> None:
     paths = export_batches(scenario, spec, tmp_path / "in", n_batches=4, seed=0)
     assert len(paths) == 4
     jobs = [json.loads(line) for p in paths for line in p.read_text().splitlines()]
-    assert len({j["template_id"] for j in jobs}) == len(jobs) == 960
+    assert len({j["template_id"] for j in jobs}) == len(jobs) == 1440
     assert "prompt" in jobs[0] and 4 <= jobs[0]["n_turns"] <= 8
 
     out = tmp_path / "out.jsonl"

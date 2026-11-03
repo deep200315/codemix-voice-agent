@@ -54,3 +54,25 @@ def test_mixed_script_tokens_are_romanized_piecewise_and_nothing_native_survives
     assert romanize("నేను\u200c రవి") == "nenu ravi"  # joiners are dropped
     out = romanize("ఈ\u0c4d weird")  # a vowel with a stray virama: the fallback still clears it
     assert not has_native_script(out)
+
+
+def test_tamil_words_are_romanized_by_their_own_rules() -> None:
+    # sanscript would read every Tamil stop as voiced and aspirated ("bhaṇṇuṅgha")
+    assert romanize("எனக்கு கொஞ்சம் டைம் வேணும், சம்பளம் இன்னும் வரல.") == (
+        "enakku konjam time venum, sambalam innum varala."
+    )
+    assert romanize("நான் நாளைக்கு பத்து மணிக்கு EMI கட்டிடுவேன்") == (
+        "naan naalaikku patthu manikku EMI kattiduven"
+    )
+    assert has_native_script("சரி ok") and not has_native_script("sari ok")
+
+
+def test_tamil_loanwords_come_back_as_english_even_in_other_spellings() -> None:
+    assert romanize("பேமெண்ட் பண்ணிட்டேன், யூபிஐ நம்பர் இருக்கு") == (
+        "payment pannitten, UPI number irukku"
+    )
+    # ASR spells loanwords many ways; the consonant skeleton finds the lexicon entry
+    assert romanize("பேமென்ட் ரெஃபரன்ஸ் கம்ப்ளெயின்ட்") == "payment reference complaint"
+    # but a Tamil word is never read as an English one: மணி is "o'clock", not "money"
+    assert romanize("பத்து மணி") == "patthu mani"
+    assert romanize("சூப்பர்") == "sooppar"  # not the name Subbarao (ஸுப்பாராவ்)

@@ -322,3 +322,59 @@ def test_learned_router_with_embeddings_needs_an_embedder(
     assert model.seen[-1].shape == (1, len(FEATURE_NAMES) + 2)
     assert responder.last_decision is not None
     assert responder.last_decision.route is Route.LARGE
+
+
+def test_unheard_turns_and_unusable_drafts_share_one_fallback_cap(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
+) -> None:
+    # Two low-confidence turns (clarify, no LLM), then a draft that cannot be parsed: three
+    # "please say that again" in a row, so the third becomes a handoff in the call's language.
+    small = make_status_llm((FALLBACK_TEXT, False))
+    responder = _responder(small, small, retriever, scenario, kind="small_guarded")
+    dm = DialogueManager(scenario, small, retriever, responder=responder)
+    dm.store.put(SessionState(session_id="te", scenario="collections", lang=Lang.TE_EN))
+    unclear = Transcript(text="kal ... payment", confidence=0.3, audio_ms=900)
+    assert dm.step("te", unclear) == clarify_reply(Lang.TE_EN)
+    assert dm.step("te", unclear) == clarify_reply(Lang.TE_EN)
+    assert small.calls == []
+    rec = Tracer().trace()
+    step = dm.run_turn("te", TELUGU_CALLER, timer=rec.stage)
+
+    assert step.reply == handoff_reply(Lang.TE_EN) and step.reply.action is Action.ESCALATE_HUMAN
+    assert step.escalation is not None and step.escalation.startswith("fallback_cap:2")
+    routes = [s.attributes for s in rec.build().spans if s.stage is StageName.ROUTE]
+    assert [r["route"] for r in routes] == ["small", "human"]  # the router, then the cap
+    assert routes[-1]["reason"] == step.escalation
+    assert len(small.calls) == 2  # the draft and its schema retry: tried before it failed
+
+
+def test_a_clean_reply_between_clarifies_resets_the_cap(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM
+) -> None:
+    small = make_status_llm(("Ji, kab tak pay kar payenge?", True))
+    responder = _responder(small, small, retriever, scenario, kind="small_guarded")
+    dm = DialogueManager(scenario, small, retriever, responder=responder)
+    unclear = Transcript(text="kal ... payment", confidence=0.3, audio_ms=900)
+    turns = [unclear, unclear, "salary late aayi hai", unclear, unclear]
+    replies = [dm.step("s1", t) for t in turns]
+    assert all(r.action is Action.CONTINUE for r in replies)
+    assert dm.session("s1").fallback_streak == 2
+    assert dm.step("s1", unclear).action is Action.ESCALATE_HUMAN
+
+
+def test_llm_spans_carry_the_finish_reason(
+    scenario: ScenarioConfig, retriever: Any, make_status_llm: MakeLLM, failing_llm: Any
+) -> None:
+    small = make_status_llm((LOOP, True, "length"), (CLEAN, True, "stop"))
+    responder = _responder(small, small, retriever, scenario, kind="small_guarded")
+    rec = Tracer().trace()
+    assert responder.respond(_turn(TELUGU_CALLER, lang=Lang.TE_EN), rec.stage).text == CLEAN
+    llm = [s.attributes for s in rec.build().spans if s.stage is StageName.LLM]
+    assert [a["finish_reason"] for a in llm] == ["length", "stop"]  # draft cut off, retry not
+
+    silent = make_status_llm(("Ji, kab tak pay kar payenge?", True))  # cannot tell
+    plain = _responder(silent, failing_llm, retriever, scenario)
+    rec = Tracer().trace()
+    plain.respond(_turn("salary late aayi hai"), rec.stage)
+    [span] = [s for s in rec.build().spans if s.stage is StageName.LLM]
+    assert "finish_reason" not in span.attributes

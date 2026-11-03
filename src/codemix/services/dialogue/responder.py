@@ -55,6 +55,8 @@ class RagLLMResponder:
             span.set("schema_valid", result.ok)
             if result.error:
                 span.set("schema_error", result.error)
+            if result.finish_reason:  # "length": cut off at max_new_tokens
+                span.set("finish_reason", result.finish_reason)
             span.set("emotion", str(reply.emotion))
             span.set("action", str(reply.action))
         return reply

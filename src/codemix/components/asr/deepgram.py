@@ -58,7 +58,7 @@ def _base_code(code: str) -> str:
 def lang_tags(detected: list[str], language: str) -> tuple[Lang, ...]:
     """Call languages from `multi`'s detected languages (most words first), else the request's.
 
-    Only Hindi and Telugu map to a call language; English alone says nothing about which.
+    Only Hindi, Telugu and Tamil map to a call language; English alone says nothing about which.
     """
     codes = detected if detected else [language]
     tags: list[Lang] = []

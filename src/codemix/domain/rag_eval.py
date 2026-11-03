@@ -8,7 +8,7 @@ from pydantic import Field
 from codemix.domain.base import DomainModel
 
 # Hand-labelled: romanized Hinglish and English share a script, so this can't be detected.
-QueryMix = Literal["hinglish", "devanagari", "tenglish", "telugu", "english"]
+QueryMix = Literal["hinglish", "devanagari", "tenglish", "telugu", "tanglish", "tamil", "english"]
 
 
 class RagQuery(DomainModel):

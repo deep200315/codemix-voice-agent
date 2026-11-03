@@ -10,6 +10,9 @@ from codemix.services.pipeline.pipeline import PipelineResult
 
 ROUTE = "route"  # route span: the Route value decided for this turn
 SCHEMA_VALID = "schema_valid"  # llm span: False when the reply failed schema validation
+# llm span: why generation stopped, "stop" (natural end) or "length" (hit max_new_tokens,
+# a truncated reply); unset when the backend cannot tell (transformers Qwen, plain fakes)
+FINISH_REASON = "finish_reason"
 N_VIOLATIONS = "n_violations"  # guard span: number of policy violations found
 VIOLATIONS = "violations"  # guard span: their kinds, comma-joined (older traces: the count)
 LANG = "lang"  # lid span: Lang of the turn

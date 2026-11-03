@@ -39,7 +39,7 @@ def test_collections_line_bank_covers_every_emotion(repo_root: Path) -> None:
 
 def test_delivery_line_bank_covers_every_emotion_and_language(repo_root: Path) -> None:
     lines = load_tts_lines(repo_root / "scenarios" / "delivery" / "eval" / "tts_lines.yaml")
-    assert len(lines) == 20
+    assert len(lines) == 30
     assert set(Counter(line.emotion for line in lines)) == set(Emotion)
     assert {line.lang for line in lines} == set(Lang)
     assert not any("Priya" in line.text or "EMI" in line.text for line in lines)

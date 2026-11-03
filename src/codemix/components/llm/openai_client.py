@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from codemix.config.settings import AppSettings
-from codemix.domain.llm import Message
+from codemix.domain.llm import Completion, Message
 
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 _RETRY_STATUS = frozenset({408, 409, 425, 429, 500, 502, 503, 504})
@@ -86,6 +86,24 @@ class OpenAIClient:
         response_format: dict[str, Any] | None = None,
     ) -> str:
         """Content of the first choice. Retries connection errors, timeouts, 429 and 5xx."""
+        return self.complete(
+            messages,
+            model=model,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            response_format=response_format,
+        ).text
+
+    def complete(
+        self,
+        messages: Sequence[Message],
+        *,
+        model: str,
+        max_tokens: int,
+        temperature: float,
+        response_format: dict[str, Any] | None = None,
+    ) -> Completion:
+        """Like `chat`, plus the first choice's `finish_reason` ("stop", "length", ...)."""
         payload: dict[str, Any] = {
             "model": model,
             "messages": [m.as_dict() for m in messages],
@@ -95,7 +113,8 @@ class OpenAIClient:
         }
         if response_format is not None:
             payload["response_format"] = response_format
-        return _content(self._post(json.dumps(payload, ensure_ascii=False).encode()))
+        data = self._post(json.dumps(payload, ensure_ascii=False).encode())
+        return Completion(text=_content(data), finish_reason=_finish_reason(data))
 
     def _post(self, body: bytes) -> dict[str, Any]:
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -134,3 +153,12 @@ def _content(data: dict[str, Any]) -> str:
     if isinstance(content, list):  # content parts: [{"type": "text", "text": "..."}]
         return "".join(p.get("text", "") for p in content if isinstance(p, dict))
     return str(content)
+
+
+def _finish_reason(data: dict[str, Any]) -> str | None:
+    """The first choice's `finish_reason`; None when the server leaves it out."""
+    try:
+        reason = data["choices"][0].get("finish_reason")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        return None
+    return reason if isinstance(reason, str) and reason else None

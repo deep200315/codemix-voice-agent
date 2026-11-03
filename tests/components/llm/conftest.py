@@ -161,9 +161,13 @@ class FakeMlxLM:
         feed(cache, len(prompt))
         if self.fail:
             raise RuntimeError("generation failed")
-        for ch in self.reply[:max_tokens]:
+        # Like mlx-lm, only the last response says why it stopped: EOS, or max_tokens reached.
+        out = self.reply[:max_tokens]
+        finish = "length" if len(self.reply) >= max_tokens else "stop"
+        for i, ch in enumerate(out):
             feed(cache, 1)
-            yield SimpleNamespace(text=ch, token=ord(ch))
+            last = i == len(out) - 1
+            yield SimpleNamespace(text=ch, token=ord(ch), finish_reason=finish if last else None)
 
 
 class FakeSampleUtils:

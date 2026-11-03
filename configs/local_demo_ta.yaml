@@ -1,0 +1,19 @@
+# The Tamil / Tanglish demo: local_demo_te_parler with Whisper forced to Tamil and the Parler
+# voice's Tamil speaker (Jaya, female, the model card's recommended Tamil voice; `speakers` in
+# components/tts/emotion_styles.yaml). Whisper writes Tamil speech in Tamil script; caller turns
+# reach the fine-tuned 3B romanized (text/romanize.py, Tamil rules in text/tamil.py), and the
+# reply is spoken through the shared front end: numbers as Tamil words, romanized Tamil and
+# English loanwords in Tamil script (text/tamil.py, the `ta` column of loanwords.tsv).
+# Caveat: the LoRA was trained on Hinglish and Tenglish only, so its Tanglish is untested.
+#   .venv-tts/bin/codemix tts-serve --config configs/improved.yaml       # the voice, port 8790
+#   codemix serve --config configs/local_demo_ta.yaml --config configs/local_demo_ta_deepgram.yaml
+name: local_demo_ta
+description: "The Tamil demo: Whisper large-v3-turbo forced to Tamil, the fine-tuned 3B with the guard, Indic Parler-TTS (Jaya) via codemix tts-serve."
+scenario: collections
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: ta, loop_guard: true}
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, adapter: models/llm_lora_mlx/collections, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
+tts: {kind: remote, base_url: "http://127.0.0.1:8790", sample_rate: 44100}
+routing: {kind: small_guarded, asr_confidence_tau: 0.5, language: {default: ta-en}}

@@ -7,8 +7,11 @@ a human, unless both drafts were only degenerate (loops, gibberish): a collapsed
 reason for a human, so the agent says it did not follow and asks again (route CLARIFY), as it
 does when the model's output could not be parsed at all. Canned replies are in the call's
 language. Given one model for both slots (`small_guarded`), retries stay SMALL. Each step
-records a span (rag / route / llm / guard) through the dialogue timer. `DialogueManager`
-still applies its escalation rules before, and its post-processor after.
+records a span (rag / route / llm / guard) through the dialogue timer; an llm span carries
+the backend's `finish_reason` ("length" = cut off at max_new_tokens) when it reports one.
+`DialogueManager` still applies its escalation rules before, its post-processor after, and
+the fallback cap: after `routing.max_consecutive_fallbacks` clarify / rephrase replies in a
+row, the next one becomes a human handoff (`escalation.fallback_cap_reason`).
 """
 
 from codemix.components.llm.reply_parser import FALLBACK_TEXT
@@ -123,6 +126,8 @@ class RoutedResponder:
             span.set("schema_valid", result.ok)
             if result.error:
                 span.set("schema_error", result.error)
+            if result.finish_reason:
+                span.set("finish_reason", result.finish_reason)
             span.set("emotion", str(result.reply.emotion))
             span.set("action", str(result.reply.action))
         if result.cascaded:
@@ -153,6 +158,8 @@ class RoutedResponder:
             span.set("model", self.retry_route.value)
             span.set("regenerated", True)
             span.set("schema_valid", result.ok)
+            if result.finish_reason:
+                span.set("finish_reason", result.finish_reason)
         cites = tuple(c for c in result.reply.citations if c != FEEDBACK_CHUNK_ID)
         retry = result.reply.model_copy(update={"citations": cites})
         second = self._check(retry, ctx, timer)

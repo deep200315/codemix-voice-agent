@@ -24,7 +24,7 @@ situations:
     description: The order is a week late; the caller is angry and demands compensation.
   - key: otp_scam_worry
     description: Got a suspicious call asking for a delivery OTP and wants to know if it was genuine.
-langs: [hi-en, te-en]
+langs: [hi-en, te-en, ta-en]
 english_shares: [0.3, 0.5, 0.7]
 moods: [calm, anxious, angry, evasive]
 age_bands: [18-25, 26-40, 41-60, 60+]

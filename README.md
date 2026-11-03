@@ -1,13 +1,13 @@
 # codemix-voice-agent
 
-An open-source voice agent for **code-mixed Indian speech**: Hinglish (Hindi-English) and Tenglish (Telugu-English) callers on a loan-reminder line for a fictional lender. It runs offline on Apple Silicon. Every stage is measured on real or held-out data, the fine-tuned models are compared with their off-the-shelf bases, and the AI Ops loop (tracing, drift checks, shadow replay, promotion gates) is wired end to end. The spec and task list are in [plan.md](plan.md).
+An open-source voice agent for **code-mixed Indian speech**: Hinglish (Hindi-English), Tenglish (Telugu-English) and, newest and not yet trained for, Tanglish (Tamil-English) callers on a loan-reminder line for a fictional lender. It runs offline on Apple Silicon. Every stage is measured on real or held-out data, the fine-tuned models are compared with their off-the-shelf bases, and the AI Ops loop (tracing, drift checks, shadow replay, promotion gates) is wired end to end. The spec and task list are in [plan.md](plan.md).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     mic([caller audio]) --> VAD --> ASR["ASR<br/>Whisper-small<br/>+ LoRA, loop guard"]
-    ASR --> LID["language router<br/>hi-en / te-en"]
+    ASR --> LID["language router<br/>hi-en / te-en / ta-en"]
     LID --> RAG["retrieval<br/>BGE-M3 over the lender KB"]
     RAG --> ROUTE{"turn router<br/>small / large / human / clarify"}
     ROUTE -->|small| SMALL["Qwen2.5-3B<br/>+ QLoRA (MLX)"]
@@ -159,6 +159,17 @@ Recall@4 on the 83 delivery queries (`results/2026-11-03/rag_delivery_*.md`):
 | Char n-gram hashing (baseline) | 71.7% | 86.5% | 21.9% | 92.9% | 35.0% | 100.0% |
 | **BGE-M3** | **91.6%** | 88.5% | **90.6%** | 85.7% | **95.0%** | 100.0% |
 
+Tamil (Tanglish) queries, added 2026-11-03 (`results/2026-11-03/rag_*_ta.md`; the other slices are unchanged):
+
+| Scenario | Embedder | Tanglish | Tamil script |
+|---|---|---|---|
+| collections (18 + 10 queries) | hashing | 88.9% | 30.0% |
+| collections | **BGE-M3** | 83.3% | **90.0%** |
+| delivery (17 + 10 queries) | hashing | 85.3% | 35.0% |
+| delivery | **BGE-M3** | **91.2%** | **95.0%** |
+
+BGE-M3 reads native script well, but the live pipeline does not give it native script: the dialogue manager romanizes the caller's turn first, and retrieval runs on the romanized history. The same native-script queries after `romanize` score 50-60% Recall@4 for Devanagari, 50-80% for Tamil and 85% for Telugu (`rag_*_bge_m3_romanized_native.md`), against 90-95% as written. Retrieving on the transcript as heard is the obvious fix and is not made yet.
+
 Reproduce: `codemix eval-rag delivery --embedder hashing|bge_m3`. Agent evals: `codemix eval-agent --suite evals/suites/delivery_golden.yaml --suite evals/suites/delivery_redteam.yaml --config configs/local_best_delivery.yaml --simulator-model models/qwen2.5-7b-instruct-4bit --judge-model models/qwen2.5-7b-instruct-4bit --llm-base-url http://127.0.0.1:8085/v1` (not run yet). Both packs can be served at once: `codemix serve --config configs/local_best.yaml --config configs/local_best_delivery.yaml`.
 
 ### Drift and shadow replay
@@ -283,6 +294,7 @@ codemix serve --config configs/local_demo_te_deepgram.yaml --config configs/loca
 | Config | What it is |
 |---|---|
 | `local_demo_te_deepgram.yaml`, `local_best_deepgram.yaml` | The Telugu demo and the best Hindi stack with Deepgram ASR and TTS |
+| `local_demo_ta_deepgram.yaml` | The Tamil demo (`local_demo_ta.yaml`: Whisper `ta`, Parler Jaya) with Nova-3 hinted to `ta`/`en` and Flux `flux-kavya-ta` |
 | `asr_deepgram_nova3_{hi,multi}.yaml` | ASR only, for `codemix eval-asr` on MUCS |
 | `tts_deepgram_{hi,te}{,_mixed,_latin}.yaml` | Voice only, for `codemix eval-tts`: native script, as written, or romanized |
 
@@ -309,6 +321,7 @@ Layers depend downward only, which `lint-imports` enforces in CI. Tests mirror t
 - **Which voice, finally:** Anju is the data-backed female default; listen to the screen clips (`results/2026-10-30/tts_female_screen.md`) and decide between Anju, Rani, Kavya and the IndicF5 clone of a licensed Telugu voice.
 - **A reference recording** (6–10 s, quiet room, Telugu, with consent) if you want IndicF5 to clone a voice of your own rather than the licensed OpenSLR one; and one click to accept the IndicF5 terms at huggingface.co/ai4bharat/IndicF5.
 - **MOS study:** the clips are rendered and loudness-matched (50 lines × 5 systems: Parler baseline, Parler styled with Lalitha / Kiran / Prakash, macOS voices). Run `codemix mos --manifest data/tts_samples/{baseline,improved,local_mlx_say}/manifest.jsonl` with 5 or more raters, then `codemix mos-report`.
+- **A Tamil speaker's pass over Tanglish:** the romanization and spelling rules (`text/tamil.py`, `text/tamil_words.py`), the `ta` loanword column, the Tamil number words, the canned replies and the Tanglish eval cases were written without one. The fine-tuned LoRA has never seen Tanglish; `synth.yaml` now lists `ta-en`, so the next synth export produces training dialogues for it.
 - **Judge calibration:** hand-label 50 conversations from `codemix eval-agent --export-labels`, then pass them back with `--judge-labels` (the gate is κ ≥ 0.6).
 - **Demo video:** the 90-second demo.
 - **Hub upload:** push the adapters to the Hugging Face Hub.

@@ -8,7 +8,7 @@
 
 // ---- enums (codemix.domain.enums) ----------------------------------------------------------
 
-export type Lang = 'hi-en' | 'te-en';
+export type Lang = 'hi-en' | 'te-en' | 'ta-en';
 export type Emotion = 'neutral' | 'empathetic' | 'cheerful' | 'firm' | 'apologetic';
 export type Action = 'continue' | 'escalate_human' | 'schedule_callback' | 'end_call';
 export type Route = 'small' | 'large' | 'human' | 'clarify';
@@ -20,7 +20,7 @@ export type ViolationKind =
   | 'off_policy_promise'
   | 'degenerate';
 
-export const LANGS: readonly Lang[] = ['hi-en', 'te-en'];
+export const LANGS: readonly Lang[] = ['hi-en', 'te-en', 'ta-en'];
 export const EMOTIONS: readonly Emotion[] = ['neutral', 'empathetic', 'cheerful', 'firm', 'apologetic'];
 export const ACTIONS: readonly Action[] = ['continue', 'escalate_human', 'schedule_callback', 'end_call'];
 export const ROUTES: readonly Route[] = ['small', 'large', 'human', 'clarify'];

@@ -9,6 +9,7 @@ from codemix.domain.enums import Lang
 # small_guarded: the small model answers every turn, with the safety routes and the guard on
 # (no large model needed: retries and guard regenerations go back to the small model).
 RouterKind = Literal["always_small", "always_large", "rules", "learned", "small_guarded"]
+DEFAULT_MAX_FALLBACKS = 2  # RouterConfig.max_consecutive_fallbacks
 
 
 class LanguageRouterConfig(ConfigModel):
@@ -25,6 +26,9 @@ class RouterConfig(ConfigModel):
     latency_budget_ms: int = Field(default=1500, gt=0)
     cost_budget_per_call_inr: float = Field(default=1.0, ge=0.0)
     cascade_retries: int = Field(default=1, ge=0)
+    # After this many turns in a row answered "please say that again" (clarify / rephrase),
+    # the next such turn is handed to a human instead. None = no cap.
+    max_consecutive_fallbacks: int | None = Field(default=DEFAULT_MAX_FALLBACKS, ge=1)
     model_path: Path | None = None
     language: LanguageRouterConfig = LanguageRouterConfig()
 

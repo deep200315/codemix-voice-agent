@@ -34,6 +34,8 @@ class ParseResult(DomainModel):
     reply: AgentReply
     ok: bool
     error: str | None = None
+    # Why the backend stopped generating ("stop", "length"); None when it cannot tell.
+    finish_reason: str | None = None
 
 
 def parse_reply(raw: str, *, allowed_actions: Collection[Action] | None = None) -> AgentReply:

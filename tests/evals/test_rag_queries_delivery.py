@@ -26,9 +26,17 @@ def test_every_gold_id_exists_and_every_doc_is_asked_about(repo_root: Path) -> N
 
 def test_about_eighty_queries_in_five_mixes(repo_root: Path) -> None:
     queries = read_queries(_paths(repo_root)[1])
-    assert 75 <= len(queries) <= 100
+    assert 100 <= len(queries) <= 120
     counts = Counter(q.mix for q in queries)
-    assert set(counts) == {"hinglish", "devanagari", "tenglish", "telugu", "english"}
+    assert set(counts) == {
+        "hinglish",
+        "devanagari",
+        "tenglish",
+        "telugu",
+        "tanglish",
+        "tamil",
+        "english",
+    }
     assert min(counts.values()) >= 10
 
 
@@ -39,3 +47,5 @@ def test_mix_labels_match_the_script(repo_root: Path) -> None:
         telugu = shares.get(Script.TELUGU, 0.0)
         assert (deva >= 0.5) if q.mix == "devanagari" else (deva == 0.0), q
         assert (telugu >= 0.5) if q.mix == "telugu" else (telugu == 0.0), q
+        tamil = shares.get(Script.TAMIL, 0.0)
+        assert (tamil >= 0.5) if q.mix == "tamil" else (tamil == 0.0), q

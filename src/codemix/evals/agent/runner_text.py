@@ -55,6 +55,8 @@ _GOODBYES = {
     "hindi": "Theek hai ji, dhanyavaad. Namaste.",
     "tenglish": "Sare andi, artham ayindi. Thank you, bye.",
     "telugu": "Sare andi, dhanyavaadalu.",
+    "tanglish": "Sari nga, puriyudhu. Thank you, bye.",
+    "tamil": "Sari nga, romba nandri.",
     "english": "Okay, got it. Thank you, bye.",
 }
 

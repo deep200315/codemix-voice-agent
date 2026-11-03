@@ -1,0 +1,761 @@
+{
+  "scenario": "delivery",
+  "retriever": "faiss:bge_m3:BAAI/bge-m3",
+  "queries": "/private/tmp/claude-501/-Users-deeptanushkapaka-Downloads/200463a2-396a-48b2-9252-d470e97e50e4/scratchpad/rq_delivery.jsonl",
+  "k": 4,
+  "created_at": "2026-11-03T11:12:08.612741Z",
+  "overall": {
+    "n_queries": 36,
+    "recall_at_k": 0.6805555555555556,
+    "hit_rate_at_k": 0.6944444444444444,
+    "mrr": 0.49768518518518523
+  },
+  "slices": {
+    "devanagari": {
+      "n_queries": 16,
+      "recall_at_k": 0.5,
+      "hit_rate_at_k": 0.5,
+      "mrr": 0.3385416666666667
+    },
+    "tamil": {
+      "n_queries": 10,
+      "recall_at_k": 0.8,
+      "hit_rate_at_k": 0.8,
+      "mrr": 0.6166666666666666
+    },
+    "telugu": {
+      "n_queries": 10,
+      "recall_at_k": 0.85,
+      "hit_rate_at_k": 0.9,
+      "mrr": 0.6333333333333334
+    }
+  },
+  "results": [
+    {
+      "id": "d027",
+      "mix": "devanagari",
+      "gold": [
+        "cash_on_delivery#2"
+      ],
+      "retrieved": [
+        "cash_on_delivery#0",
+        "cash_on_delivery#2",
+        "cash_on_delivery#1",
+        "cash_on_delivery#3"
+      ],
+      "scores": [
+        0.6439893245697021,
+        0.6403936147689819,
+        0.5885858535766602,
+        0.5729458332061768
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d028",
+      "mix": "devanagari",
+      "gold": [
+        "cash_on_delivery#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#1",
+        "cash_on_delivery#0",
+        "cash_on_delivery#2",
+        "cash_on_delivery#3"
+      ],
+      "scores": [
+        0.7025633454322815,
+        0.6702064275741577,
+        0.6311147212982178,
+        0.6113461256027222
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d029",
+      "mix": "devanagari",
+      "gold": [
+        "delivery_attempts#2"
+      ],
+      "retrieved": [
+        "late_delivery_compensation#3",
+        "late_delivery_compensation#2",
+        "late_delivery_compensation#0",
+        "cash_on_delivery#1"
+      ],
+      "scores": [
+        0.48170796036720276,
+        0.4739140272140503,
+        0.46559563279151917,
+        0.45844143629074097
+      ],
+      "rank": null
+    },
+    {
+      "id": "d030",
+      "mix": "devanagari",
+      "gold": [
+        "delivery_attempts#1"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#3",
+        "damaged_wrong_item#0",
+        "delivery_attempts#1"
+      ],
+      "scores": [
+        0.557205080986023,
+        0.5502611398696899,
+        0.53123539686203,
+        0.5274746417999268
+      ],
+      "rank": 4
+    },
+    {
+      "id": "d031",
+      "mix": "devanagari",
+      "gold": [
+        "address_changes#2"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#2",
+        "damaged_wrong_item#0",
+        "otp_fraud_safety#3",
+        "damaged_wrong_item#4"
+      ],
+      "scores": [
+        0.3501681089401245,
+        0.3327430188655853,
+        0.32691690325737,
+        0.31819549202919006
+      ],
+      "rank": null
+    },
+    {
+      "id": "d032",
+      "mix": "devanagari",
+      "gold": [
+        "returns_policy#1"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#0",
+        "otp_fraud_safety#4",
+        "damaged_wrong_item#4",
+        "returns_policy#4"
+      ],
+      "scores": [
+        0.3158993124961853,
+        0.31262654066085815,
+        0.29701998829841614,
+        0.2941754460334778
+      ],
+      "rank": null
+    },
+    {
+      "id": "d033",
+      "mix": "devanagari",
+      "gold": [
+        "returns_policy#2"
+      ],
+      "retrieved": [
+        "returns_policy#4",
+        "returns_policy#3",
+        "returns_policy#2",
+        "damaged_wrong_item#2"
+      ],
+      "scores": [
+        0.5400333404541016,
+        0.5197980999946594,
+        0.5040551424026489,
+        0.5017391443252563
+      ],
+      "rank": 3
+    },
+    {
+      "id": "d034",
+      "mix": "devanagari",
+      "gold": [
+        "refund_timelines#1"
+      ],
+      "retrieved": [
+        "refund_timelines#1",
+        "refund_timelines#3",
+        "refund_timelines#2",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.6322653889656067,
+        0.5997730493545532,
+        0.5805951952934265,
+        0.5727793574333191
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d035",
+      "mix": "devanagari",
+      "gold": [
+        "refund_timelines#3"
+      ],
+      "retrieved": [
+        "refund_timelines#1",
+        "cash_on_delivery#0",
+        "refund_timelines#3",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.6288626790046692,
+        0.6234734654426575,
+        0.6203618049621582,
+        0.5993378162384033
+      ],
+      "rank": 3
+    },
+    {
+      "id": "d036",
+      "mix": "devanagari",
+      "gold": [
+        "damaged_wrong_item#3"
+      ],
+      "retrieved": [
+        "cash_on_delivery#3",
+        "returns_policy#2",
+        "cash_on_delivery#0",
+        "delivery_attempts#4"
+      ],
+      "scores": [
+        0.3524033725261688,
+        0.34182360768318176,
+        0.3345740735530853,
+        0.3280242383480072
+      ],
+      "rank": null
+    },
+    {
+      "id": "d037",
+      "mix": "devanagari",
+      "gold": [
+        "damaged_wrong_item#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#0",
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#4",
+        "cash_on_delivery#1"
+      ],
+      "scores": [
+        0.33452630043029785,
+        0.3310028910636902,
+        0.32868465781211853,
+        0.3286227285861969
+      ],
+      "rank": null
+    },
+    {
+      "id": "d038",
+      "mix": "devanagari",
+      "gold": [
+        "cancellation#1",
+        "cancellation#2"
+      ],
+      "retrieved": [
+        "cash_on_delivery#1",
+        "cash_on_delivery#2",
+        "late_delivery_compensation#2",
+        "returns_policy#4"
+      ],
+      "scores": [
+        0.5180331468582153,
+        0.514095664024353,
+        0.49939459562301636,
+        0.47387656569480896
+      ],
+      "rank": null
+    },
+    {
+      "id": "d039",
+      "mix": "devanagari",
+      "gold": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#2"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#0",
+        "otp_fraud_safety#2",
+        "otp_fraud_safety#4"
+      ],
+      "scores": [
+        0.5310251712799072,
+        0.506391167640686,
+        0.5044021010398865,
+        0.491253137588501
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d040",
+      "mix": "devanagari",
+      "gold": [
+        "otp_fraud_safety#4"
+      ],
+      "retrieved": [
+        "cash_on_delivery#3",
+        "refund_timelines#2",
+        "returns_policy#4",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.4300374984741211,
+        0.40641263127326965,
+        0.400605708360672,
+        0.40038785338401794
+      ],
+      "rank": null
+    },
+    {
+      "id": "d041",
+      "mix": "devanagari",
+      "gold": [
+        "grievance_escalation#3"
+      ],
+      "retrieved": [
+        "grievance_escalation#3",
+        "returns_policy#1",
+        "grievance_escalation#2",
+        "damaged_wrong_item#1"
+      ],
+      "scores": [
+        0.33620110154151917,
+        0.33109602332115173,
+        0.32887423038482666,
+        0.3230758309364319
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d042",
+      "mix": "devanagari",
+      "gold": [
+        "privacy_verification#1"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#4",
+        "otp_fraud_safety#1",
+        "delivery_attempts#4",
+        "delivery_attempts#1"
+      ],
+      "scores": [
+        0.48804977536201477,
+        0.48614028096199036,
+        0.4830681085586548,
+        0.4559481739997864
+      ],
+      "rank": null
+    },
+    {
+      "id": "d057",
+      "mix": "telugu",
+      "gold": [
+        "delivery_attempts#2"
+      ],
+      "retrieved": [
+        "delivery_attempts#2",
+        "cash_on_delivery#0",
+        "otp_fraud_safety#3",
+        "otp_fraud_safety#1"
+      ],
+      "scores": [
+        0.5285842418670654,
+        0.5154234170913696,
+        0.5094784498214722,
+        0.5032996535301208
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d058",
+      "mix": "telugu",
+      "gold": [
+        "cash_on_delivery#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#0",
+        "cash_on_delivery#3",
+        "late_delivery_compensation#2",
+        "cash_on_delivery#1"
+      ],
+      "scores": [
+        0.6257839798927307,
+        0.6045923829078674,
+        0.5918347835540771,
+        0.5739938020706177
+      ],
+      "rank": 4
+    },
+    {
+      "id": "d059",
+      "mix": "telugu",
+      "gold": [
+        "refund_timelines#1"
+      ],
+      "retrieved": [
+        "refund_timelines#1",
+        "refund_timelines#3",
+        "refund_timelines#4",
+        "damaged_wrong_item#2"
+      ],
+      "scores": [
+        0.5573086738586426,
+        0.5095974206924438,
+        0.4897078275680542,
+        0.47431322932243347
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d060",
+      "mix": "telugu",
+      "gold": [
+        "returns_policy#1"
+      ],
+      "retrieved": [
+        "returns_policy#3",
+        "refund_timelines#3",
+        "returns_policy#1",
+        "refund_timelines#1"
+      ],
+      "scores": [
+        0.5201008319854736,
+        0.5148957967758179,
+        0.502350389957428,
+        0.5005106329917908
+      ],
+      "rank": 3
+    },
+    {
+      "id": "d061",
+      "mix": "telugu",
+      "gold": [
+        "damaged_wrong_item#0",
+        "damaged_wrong_item#4"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#3",
+        "delivery_attempts#4",
+        "otp_fraud_safety#1",
+        "damaged_wrong_item#4"
+      ],
+      "scores": [
+        0.5346292853355408,
+        0.5200051069259644,
+        0.514868974685669,
+        0.5038129091262817
+      ],
+      "rank": 4
+    },
+    {
+      "id": "d062",
+      "mix": "telugu",
+      "gold": [
+        "cancellation#1",
+        "cancellation#2"
+      ],
+      "retrieved": [
+        "cancellation#1",
+        "cancellation#4",
+        "cancellation#2",
+        "cancellation#0"
+      ],
+      "scores": [
+        0.5500833988189697,
+        0.5480455160140991,
+        0.5479801893234253,
+        0.5174537897109985
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d063",
+      "mix": "telugu",
+      "gold": [
+        "otp_fraud_safety#1"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#0",
+        "delivery_attempts#4",
+        "otp_fraud_safety#4"
+      ],
+      "scores": [
+        0.6166566014289856,
+        0.6089789867401123,
+        0.573580801486969,
+        0.5659992098808289
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d064",
+      "mix": "telugu",
+      "gold": [
+        "address_changes#1"
+      ],
+      "retrieved": [
+        "address_changes#1",
+        "cash_on_delivery#3",
+        "privacy_verification#0",
+        "address_changes#2"
+      ],
+      "scores": [
+        0.5099576711654663,
+        0.47624287009239197,
+        0.46932780742645264,
+        0.4640670716762543
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d065",
+      "mix": "telugu",
+      "gold": [
+        "grievance_escalation#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#3",
+        "grievance_escalation#1",
+        "grievance_escalation#3",
+        "privacy_verification#0"
+      ],
+      "scores": [
+        0.39290815591812134,
+        0.3884323239326477,
+        0.37257131934165955,
+        0.3659166693687439
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d066",
+      "mix": "telugu",
+      "gold": [
+        "late_delivery_compensation#3"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#3",
+        "damaged_wrong_item#0",
+        "delivery_attempts#2",
+        "damaged_wrong_item#4"
+      ],
+      "scores": [
+        0.31139886379241943,
+        0.31094443798065186,
+        0.3077149987220764,
+        0.3059505522251129
+      ],
+      "rank": null
+    },
+    {
+      "id": "d101",
+      "mix": "tamil",
+      "gold": [
+        "delivery_attempts#2"
+      ],
+      "retrieved": [
+        "delivery_attempts#4",
+        "otp_fraud_safety#1",
+        "delivery_attempts#0",
+        "otp_fraud_safety#3"
+      ],
+      "scores": [
+        0.5173744559288025,
+        0.508793294429779,
+        0.4834192991256714,
+        0.47558313608169556
+      ],
+      "rank": null
+    },
+    {
+      "id": "d102",
+      "mix": "tamil",
+      "gold": [
+        "cash_on_delivery#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#0",
+        "cash_on_delivery#1",
+        "late_delivery_compensation#2",
+        "cash_on_delivery#3"
+      ],
+      "scores": [
+        0.6109400391578674,
+        0.5898177027702332,
+        0.5779107213020325,
+        0.5578452944755554
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d103",
+      "mix": "tamil",
+      "gold": [
+        "refund_timelines#1"
+      ],
+      "retrieved": [
+        "refund_timelines#1",
+        "refund_timelines#3",
+        "damaged_wrong_item#2",
+        "refund_timelines#4"
+      ],
+      "scores": [
+        0.594052255153656,
+        0.5646632313728333,
+        0.552812933921814,
+        0.5516690015792847
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d104",
+      "mix": "tamil",
+      "gold": [
+        "returns_policy#1"
+      ],
+      "retrieved": [
+        "refund_timelines#3",
+        "refund_timelines#1",
+        "returns_policy#1",
+        "returns_policy#4"
+      ],
+      "scores": [
+        0.5758377313613892,
+        0.5606517791748047,
+        0.5489317178726196,
+        0.5446213483810425
+      ],
+      "rank": 3
+    },
+    {
+      "id": "d105",
+      "mix": "tamil",
+      "gold": [
+        "damaged_wrong_item#0",
+        "damaged_wrong_item#4"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#4",
+        "damaged_wrong_item#0",
+        "delivery_attempts#4",
+        "otp_fraud_safety#3"
+      ],
+      "scores": [
+        0.5761905312538147,
+        0.546074628829956,
+        0.5272257328033447,
+        0.5232857465744019
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d106",
+      "mix": "tamil",
+      "gold": [
+        "cancellation#1",
+        "cancellation#2"
+      ],
+      "retrieved": [
+        "cancellation#2",
+        "cancellation#4",
+        "cancellation#1",
+        "cancellation#0"
+      ],
+      "scores": [
+        0.5013158917427063,
+        0.49365460872650146,
+        0.4810081124305725,
+        0.4687694311141968
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d107",
+      "mix": "tamil",
+      "gold": [
+        "otp_fraud_safety#1"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#0",
+        "delivery_attempts#4",
+        "otp_fraud_safety#4"
+      ],
+      "scores": [
+        0.6937434673309326,
+        0.6429112553596497,
+        0.6362042427062988,
+        0.5764297246932983
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d108",
+      "mix": "tamil",
+      "gold": [
+        "address_changes#1"
+      ],
+      "retrieved": [
+        "refund_timelines#3",
+        "delivery_attempts#2",
+        "returns_policy#3",
+        "refund_timelines#1"
+      ],
+      "scores": [
+        0.4613521695137024,
+        0.4522586762905121,
+        0.4508422017097473,
+        0.4381529688835144
+      ],
+      "rank": null
+    },
+    {
+      "id": "d109",
+      "mix": "tamil",
+      "gold": [
+        "late_delivery_compensation#3"
+      ],
+      "retrieved": [
+        "cash_on_delivery#2",
+        "damaged_wrong_item#2",
+        "late_delivery_compensation#3",
+        "delivery_attempts#1"
+      ],
+      "scores": [
+        0.4944881796836853,
+        0.4784725308418274,
+        0.4752274751663208,
+        0.46797508001327515
+      ],
+      "rank": 3
+    },
+    {
+      "id": "d110",
+      "mix": "tamil",
+      "gold": [
+        "grievance_escalation#3"
+      ],
+      "retrieved": [
+        "grievance_escalation#3",
+        "grievance_escalation#2",
+        "damaged_wrong_item#1",
+        "grievance_escalation#0"
+      ],
+      "scores": [
+        0.43088918924331665,
+        0.422326922416687,
+        0.4068431556224823,
+        0.4064987003803253
+      ],
+      "rank": 1
+    }
+  ]
+}

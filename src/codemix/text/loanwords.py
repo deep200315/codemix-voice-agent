@@ -1,16 +1,18 @@
-"""English loanwords -> Telugu / Devanagari spellings, for the Indic TTS voices.
+"""English loanwords -> Telugu / Devanagari / Tamil spellings, for the Indic TTS voices.
 
 The dialogue LLM writes code-mixed text with English words in Latin ("payment", "EMI"). Indic
 Parler-TTS and IndicF5 read those far better when they are spelled the way an Indian-English
 speaker says them (payment -> పేమెంట్): on the 2026-10-30 study this lifted the Telugu voice by
 about half a MOS point and halved the round-trip CER (results/2026-10-30/tts_candidates_te.md).
 
-The lexicon (`lexicons/loanwords.tsv`: word, te, hi, kind, note) covers every English word,
-acronym and name in the agent's data (2,153 entries). It is applied AFTER `native_script`
-turned romanized Hindi/Telugu words into their script, so only genuinely English tokens are
-left in Latin by then; a token the lexicon does not know stays as it is (and is counted, so a
-later pass can add it). Acronyms match case-sensitively ("EMI" -> ఈఎంఐ, read letter by
-letter); words and names match case-insensitively.
+The lexicon (`lexicons/loanwords.tsv`: word, te, hi, ta, kind, note) covers every English word,
+acronym and name in the agent's data (2,212 entries). The `ta` (Tamil) column was derived from
+the Telugu spellings by script conversion with Tamil loanword conventions (பேங்க், ப்ளீஸ்,
+அமவுண்ட், -ிங்), then the months, acronyms and frequent words were set by hand. It is applied
+AFTER `native_script` turned romanized Hindi/Telugu/Tamil words into their script, so only
+genuinely English tokens are left in Latin by then; a token the lexicon does not know stays as
+it is (and is counted, so a later pass can add it). Acronyms match case-sensitively ("EMI" ->
+ఈఎంఐ, read letter by letter); words and names match case-insensitively.
 """
 
 import csv
@@ -25,7 +27,7 @@ from codemix.domain.enums import Lang
 log = logging.getLogger(__name__)
 
 LOANWORDS_PATH = Path(__file__).with_name("lexicons") / "loanwords.tsv"
-_COLUMN = {Lang.TE_EN: "te", Lang.HI_EN: "hi"}
+_COLUMN = {Lang.TE_EN: "te", Lang.HI_EN: "hi", Lang.TA_EN: "ta"}
 
 # Leading punctuation, one ASCII token (letters, internal hyphens / apostrophes), trailing
 # punctuation: "payment," -> ("", "payment", ","); "auto-debit" and "don't" are one token.
@@ -38,6 +40,7 @@ class Loanwords:
 
     words: dict[str, dict[Lang, str]]
     acronyms: dict[str, dict[Lang, str]]
+    names: frozenset[str] = frozenset()  # the keys of `words` that are proper names
 
     def __len__(self) -> int:
         return len(self.words) + len(self.acronyms)
@@ -46,9 +49,9 @@ class Loanwords:
         """The native-script spelling of one Latin token, or None when the lexicon lacks it."""
         if _is_acronym(token):
             hit = self.acronyms.get(token)
-            return hit[lang] if hit else None
+            return hit.get(lang) if hit else None
         hit = self.words.get(token.lower())
-        return hit[lang] if hit else None
+        return hit.get(lang) if hit else None
 
 
 @dataclass
@@ -64,12 +67,20 @@ def _is_acronym(token: str) -> bool:
 
 
 def load_loanwords(path: str | Path | None = None) -> Loanwords:
-    """Read a loanword TSV (word, te, hi, kind, ...); validates scripts and duplicates."""
+    """Read a loanword TSV (word, te, hi, [ta,] kind, ...); validates spellings and duplicates.
+
+    `te` and `hi` are required; a `ta` column, when the file has one, must be filled too.
+    """
     words: dict[str, dict[Lang, str]] = {}
     acronyms: dict[str, dict[Lang, str]] = {}
+    names: set[str] = set()
     with Path(path or LOANWORDS_PATH).open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f, delimiter="\t"):
-            spellings = {Lang.TE_EN: row["te"].strip(), Lang.HI_EN: row["hi"].strip()}
+            spellings = {
+                lang: (row.get(column) or "").strip()
+                for lang, column in _COLUMN.items()
+                if column in row
+            }
             if not all(spellings.values()):
                 raise ValueError(f"loanword {row['word']!r} is missing a spelling")
             target = acronyms if row["kind"] == "acronym" else words
@@ -77,7 +88,9 @@ def load_loanwords(path: str | Path | None = None) -> Loanwords:
             if key in target:
                 raise ValueError(f"duplicate loanword {key!r}")
             target[key] = spellings
-    return Loanwords(words=words, acronyms=acronyms)
+            if row["kind"] == "name":
+                names.add(key)
+    return Loanwords(words=words, acronyms=acronyms, names=frozenset(names))
 
 
 @lru_cache(maxsize=4)

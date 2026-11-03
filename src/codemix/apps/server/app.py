@@ -106,7 +106,9 @@ def create_app(
     agents = {name: _agent_name(cfg.scenario, scenarios_dir) for name, cfg in configs.items()}
     stream = StreamSettings(paths[0].stem, max_utterance_s=max_utterance_s, frame_ms=frame_ms)
 
-    app = FastAPI(title="codemix voice agent", summary="Code-mixed Hinglish/Tenglish voice agent")
+    app = FastAPI(
+        title="codemix voice agent", summary="Code-mixed Hinglish/Tenglish/Tanglish voice agent"
+    )
     app.state.pipelines = pipelines
     app.state.turn_log = turn_log
     app.state.knowledge = knowledge

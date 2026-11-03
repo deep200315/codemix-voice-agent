@@ -4,7 +4,7 @@ A collapsed dialogue model still returns valid JSON whose text breaks no policy,
 stops the voice from speaking it. From a live Telugu call: "మేన్మీ మేము మేటాం, మేచా మేటాం. ఇటే
 మే మే మే." and, with that in the history, "Malli cheppina adi adi, adi adi, adi adi."
 The dialogue model writes in Latin letters (its SFT data is romanized Hinglish / Tenglish and
-the TTS front end converts it), so a reply mostly in Telugu or Devanagari script from it has
+the TTS front end converts it), so a reply mostly in Telugu, Tamil or Devanagari script has
 always been gibberish. Messages are quoted back to the model when the turn is regenerated, so
 each one says what to write instead.
 """
@@ -22,7 +22,11 @@ from codemix.text.unicode import lower_latin, nfc, strip_punctuation, strip_zero
 MAX_PHRASE_WORDS = 3  # longest phrase checked for back-to-back repeats
 _EXCERPT_WORDS = 8
 _FRESH = "write a fresh, short reply with no repetition"
-_ROMANIZED = {Script.TELUGU: ("Telugu", "Tenglish"), Script.DEVANAGARI: ("Hindi", "Hinglish")}
+_ROMANIZED = {
+    Script.TELUGU: ("Telugu", "Tenglish"),
+    Script.DEVANAGARI: ("Hindi", "Hinglish"),
+    Script.TAMIL: ("Tamil", "Tanglish"),
+}
 
 
 def _words(text: str) -> list[str]:

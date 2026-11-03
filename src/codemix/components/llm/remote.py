@@ -8,7 +8,7 @@ from codemix.components.llm.openai_client import DEFAULT_BASE_URL, OpenAIClient,
 from codemix.components.llm.scenario_prompt import ScenarioPrompt
 from codemix.components.llm.schema import reply_schema
 from codemix.config.stages import RemoteLLMConfig
-from codemix.domain.llm import Message
+from codemix.domain.llm import Completion, Message
 
 
 class RemoteLLM(ChatLLM):
@@ -32,8 +32,10 @@ class RemoteLLM(ChatLLM):
             self._complete, prompt, max_tokens=cfg.max_new_tokens, temperature=cfg.temperature
         )
 
-    def _complete(self, messages: Sequence[Message], max_tokens: int, temperature: float) -> str:
-        return self.client.chat(
+    def _complete(
+        self, messages: Sequence[Message], max_tokens: int, temperature: float
+    ) -> Completion:
+        return self.client.complete(
             messages,
             model=self.cfg.model,
             max_tokens=max_tokens,

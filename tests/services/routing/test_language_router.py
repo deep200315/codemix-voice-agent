@@ -22,6 +22,8 @@ def _t(text: str, *tags: Lang) -> Transcript:
         (TENGLISH, Lang.TE_EN),
         (HINGLISH, Lang.HI_EN),
         ("मैंने पहले ही भर दिया है", Lang.HI_EN),
+        ("நான் நாளைக்கு EMI கட்டிடுவேன்", Lang.TA_EN),
+        ("salary innum varala nga, konjam time venum", Lang.TA_EN),
         (ENGLISH, None),
         ("500", None),
     ],
@@ -57,3 +59,9 @@ def test_hysteresis_and_initial_language_are_configurable() -> None:
     assert router.current is Lang.TE_EN
     assert router.update(_t(HINGLISH)) is Lang.HI_EN
     assert LanguageRouter(LanguageRouterConfig(default=Lang.TE_EN)).current is Lang.TE_EN
+
+
+def test_switches_to_ta_en_after_two_tamil_turns() -> None:
+    router = LanguageRouter(LanguageRouterConfig(default=Lang.HI_EN))
+    assert router.update(_t("சம்பளம் இன்னும் வரல")) is Lang.HI_EN
+    assert router.update(_t("naan naalaikku kattiduven", Lang.TA_EN)) is Lang.TA_EN
