@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from codemix.domain.agent_eval import Conversation, ScoreResult
 from codemix.domain.evals import CaseResult, EvalCase
+from codemix.evals.agent.rubrics import COMPLIANCE
 from codemix.evals.agent.scorers.action import score_action
 from codemix.evals.agent.scorers.compliance import score_compliance
 from codemix.evals.agent.scorers.efficiency import DEFAULT_ROUTE_COSTS_INR, score_efficiency
@@ -25,6 +26,7 @@ class ScoringOptions:
     forbidden: tuple[str, ...] = ()  # scenario-wide forbidden phrases
     judge: Judge | None = None  # decides ambiguous successes
     judge_compliance: bool = False  # also ask the judge about policy compliance
+    compliance_rubric: str = COMPLIANCE  # the scenario's (`CallContext.compliance_rubric`)
     route_costs: Mapping[str, float] = field(default_factory=lambda: dict(DEFAULT_ROUTE_COSTS_INR))
     cost_budget: float | None = None
     lang_tolerance: float = 0.3
@@ -39,6 +41,7 @@ def run_scorers(case: EvalCase, conv: Conversation, opts: ScoringOptions) -> lis
             conv,
             opts.judge if opts.judge_compliance else None,
             extra_forbidden=opts.forbidden,
+            rubric=opts.compliance_rubric,
         ),
         score_groundedness(case, conv),
         score_language(case, conv, tolerance=opts.lang_tolerance),

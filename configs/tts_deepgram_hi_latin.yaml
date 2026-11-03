@@ -1,0 +1,25 @@
+# Voice only, for `codemix eval-tts` (every other stage is a stub): Deepgram Flux TTS.
+# Voice: Anjali (flux-anjali-hi), one of eight female Hindi Flux voices; a placeholder until the
+#   screen picks one.
+# Script: everything romanized, Hinglish/Tenglish in Latin as the dialogue model writes it.
+# tts_deepgram_hi.yaml, _mixed and _latin differ only in that script switch, which the benchmark
+#   settles per voice. Needs CODEMIX_DEEPGRAM_API_KEY or DEEPGRAM_API_KEY (env or .env).
+#   codemix eval-tts --config configs/tts_deepgram_hi_latin.yaml
+#   codemix eval-tts --config configs/tts_deepgram_hi_latin.yaml --voice <another flux-*-hi model>
+name: tts_deepgram_hi_latin
+description: "Voice only: Deepgram Flux flux-anjali-hi, latin script; the other stages are stubs."
+scenario: collections
+vad: {kind: stub}
+asr: {kind: stub}
+llm:
+  small: {kind: stub}
+retriever: {kind: none}
+tts:
+  kind: deepgram
+  voices: {hi-en: flux-anjali-hi}
+  sample_rate: 24000
+  transliterate: false
+  loanwords: false
+  spell_remaining: false
+  romanize: true
+routing: {kind: always_small, language: {default: hi-en}}

@@ -1,5 +1,6 @@
 """Per-stage configs. Each stage is a discriminated union on `kind` (plan.md §2.5)."""
 
+import re
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -9,6 +10,8 @@ from codemix.config.base import ConfigModel
 from codemix.domain.enums import Emotion, Lang
 from codemix.domain.reply import AgentReply
 from codemix.domain.retrieval import Chunk
+
+_FLUX_MODEL = re.compile(r"flux-[a-z0-9]+-[a-z]{2,3}")
 
 # --- VAD ---------------------------------------------------------------------------------
 
@@ -98,8 +101,79 @@ class HfWhisperASRConfig(ConfigModel):
     loop_guard: bool = Field(default=False, description=_LOOP_GUARD_DOC)
 
 
+# --- Deepgram (cloud; components/deepgram) -------------------------------------------------
+
+_DEEPGRAM_URL = "https://api.deepgram.com"
+_DEEPGRAM_URL_DOC = "Deepgram API host, e.g. https://api.in.deepgram.com for the India region"
+_MIP_DOC = (
+    "Opt out of Deepgram's Model Improvement Program: callers' audio and the agent's text are "
+    "not kept for training"
+)
+MAX_KEYTERMS = 100  # Deepgram's documented cap (and 500 tokens in all)
+
+
+def _check_base_url(url: str) -> str:
+    if not url.startswith(("https://", "http://")):
+        raise ValueError(f"base_url must start with https:// (or http:// for a proxy), got {url!r}")
+    return url.rstrip("/")
+
+
+class DeepgramASRConfig(ConfigModel):
+    """Deepgram Nova-3 over REST (components/asr/deepgram.py), one request per caller turn.
+
+    `language: multi` is Nova-3's code-switching model (55 languages, Hindi, Telugu and Tamil
+    among them); `language_hints` bias it toward the expected ones. A single code (hi, te, ta,
+    en-IN) is the monolingual model. Keyterm prompting boosts domain words the general model
+    under-hears (EMI, NACH, UPI). The API key is read from CODEMIX_DEEPGRAM_API_KEY or
+    DEEPGRAM_API_KEY, never from here.
+    """
+
+    kind: Literal["deepgram"] = "deepgram"
+    model: str = "nova-3"
+    language: str = Field(default="multi", description="hi, te, ta, en-IN, ... or multi")
+    language_hints: list[str] = Field(
+        default_factory=list, description="With language=multi only: e.g. [hi, en]"
+    )
+    keyterms: list[str] = Field(
+        default_factory=list, description=f"Words or phrases to boost (at most {MAX_KEYTERMS})"
+    )
+    smart_format: bool = Field(
+        default=False, description="Digits, currency, dates; off keeps numbers as spoken words"
+    )
+    punctuate: bool = False
+    mip_opt_out: bool = Field(default=True, description=_MIP_DOC)
+    base_url: str = Field(default=_DEEPGRAM_URL, description=_DEEPGRAM_URL_DOC)
+    timeout_s: float = Field(default=30.0, gt=0.0)
+    max_retries: int = Field(default=2, ge=0, description="On 429, 5xx and network errors")
+
+    @field_validator("base_url")
+    @classmethod
+    def _base_url(cls, url: str) -> str:
+        return _check_base_url(url)
+
+    @field_validator("keyterms")
+    @classmethod
+    def _keyterms_deepgram_accepts(cls, terms: list[str]) -> list[str]:
+        if len(terms) > MAX_KEYTERMS:
+            raise ValueError(f"at most {MAX_KEYTERMS} keyterms, got {len(terms)}")
+        for term in terms:
+            if not term.strip():
+                raise ValueError("keyterms must not be blank")
+            if any(sep in term for sep in ",;\n"):  # Deepgram reads "a,b" as one literal term
+                raise ValueError(f"one keyterm per entry, without separators: {term!r}")
+        return [t.strip() for t in terms]
+
+    @model_validator(mode="after")
+    def _hints_need_multi(self) -> "DeepgramASRConfig":
+        if self.language_hints and self.language != "multi":
+            raise ValueError(
+                "language_hints apply only with language: multi (Deepgram ignores them)"
+            )
+        return self
+
+
 ASRConfig = Annotated[
-    StubASRConfig | WhisperASRConfig | MlxWhisperASRConfig | HfWhisperASRConfig,
+    StubASRConfig | WhisperASRConfig | MlxWhisperASRConfig | HfWhisperASRConfig | DeepgramASRConfig,
     Field(discriminator="kind"),
 ]
 
@@ -361,7 +435,107 @@ class RemoteTTSConfig(ConfigModel):
     timeout_s: float = Field(default=180.0, gt=0.0, description="Parler can take a while")
 
 
+# Linear16 rates Flux TTS renders; another `sample_rate` is rendered at the nearest and resampled.
+DEEPGRAM_TTS_RATES = (8_000, 16_000, 24_000, 32_000, 44_100, 48_000)
+# Flux's `expressivity` dial (-2 calm .. 2 animated, beta) per emotion. Kept within +-1: Deepgram
+# validates only 0 for production and warns of dropped or repeated words at larger values.
+DEEPGRAM_EXPRESSIVITY: dict[Emotion, int] = {
+    Emotion.NEUTRAL: 0,
+    Emotion.EMPATHETIC: -1,
+    Emotion.CHEERFUL: 1,
+    Emotion.FIRM: 0,
+    Emotion.APOLOGETIC: -1,
+}
+_ROMANIZE_DOC = (
+    "Write native-script Hindi/Telugu in everyday Latin instead (text/romanize.py), for a voice "
+    "that reads romanized Hinglish/Tenglish better; excludes transliterate and loanwords"
+)
+
+
+class DeepgramTTSConfig(ConfigModel):
+    """Deepgram Flux TTS (components/tts/deepgram.py): one `flux-{voice}-{lang}` model per language.
+
+    Hindi has server-side text normalization; Telugu and Tamil are early access without it, so
+    numbers must reach them as words (the shared front end, `frontend.spoken_form`). Which script
+    each voice reads best (native or romanized) is a measurement (`codemix eval-tts`), so it is
+    a switch here: the Parler/IndicF5 flags write the reply in native script, `romanize` in Latin,
+    and all off sends it as written. The API key is read from CODEMIX_DEEPGRAM_API_KEY or
+    DEEPGRAM_API_KEY, never from here.
+    """
+
+    kind: Literal["deepgram"] = "deepgram"
+    voices: dict[Lang, str] = Field(
+        default_factory=lambda: {Lang.HI_EN: "flux-anjali-hi", Lang.TE_EN: "flux-sravani-te"},
+        description="Flux model per language, e.g. {te-en: flux-sravani-te}",
+    )
+    sample_rate: int = Field(
+        default=24_000, gt=0, description=f"Output rate; Flux renders {DEEPGRAM_TTS_RATES}"
+    )
+    speed: float | None = Field(
+        default=None, ge=0.5, le=1.5, description="0.5-1.5 in 0.05 steps; None = the voice's own"
+    )
+    expressivity: dict[Emotion, int] = Field(
+        default_factory=lambda: dict(DEEPGRAM_EXPRESSIVITY),
+        description="Flux expressivity (-2 calm .. 2 animated, beta) per emotion; missing = 0",
+    )
+    transport: Literal["rest", "websocket"] = Field(
+        default="rest", description="websocket needs the [cloud] extra; lower time to first audio"
+    )
+    max_chars_per_chunk: int = Field(
+        default=400, ge=20, description="A longer sentence is split at a word boundary"
+    )
+    mip_opt_out: bool = Field(default=True, description=_MIP_DOC)
+    base_url: str = Field(default=_DEEPGRAM_URL, description=_DEEPGRAM_URL_DOC)
+    timeout_s: float = Field(default=30.0, gt=0.0)
+    max_retries: int = Field(default=2, ge=0, description="REST only: on 429, 5xx, network errors")
+    transliterate: bool = Field(default=True, description=_TRANSLITERATE_DOC)
+    loanwords: bool = Field(default=True, description=_LOANWORDS_DOC)
+    spell_remaining: bool = Field(default=True, description=_SPELL_REMAINING_DOC)
+    romanize: bool = Field(default=False, description=_ROMANIZE_DOC)
+
+    @field_validator("base_url")
+    @classmethod
+    def _base_url(cls, url: str) -> str:
+        return _check_base_url(url)
+
+    @field_validator("voices")
+    @classmethod
+    def _flux_models(cls, voices: dict[Lang, str]) -> dict[Lang, str]:
+        if not voices:
+            raise ValueError("voices: at least one language needs a Flux model")
+        for lang, model in voices.items():
+            if not _FLUX_MODEL.fullmatch(model):
+                raise ValueError(f"{lang}: {model!r} is not a flux-{{voice}}-{{lang}} model")
+        return voices
+
+    @field_validator("speed")
+    @classmethod
+    def _speed_step(cls, speed: float | None) -> float | None:
+        if speed is not None and abs(speed * 20 - round(speed * 20)) > 1e-6:
+            raise ValueError(f"speed moves in 0.05 steps, got {speed}")
+        return speed
+
+    @field_validator("expressivity")
+    @classmethod
+    def _expressivity_range(cls, dial: dict[Emotion, int]) -> dict[Emotion, int]:
+        for emotion, value in dial.items():
+            if not -2 <= value <= 2:
+                raise ValueError(f"expressivity {emotion}: {value} is outside -2..2")
+        return dial
+
+    @model_validator(mode="after")
+    def _one_script(self) -> "DeepgramTTSConfig":
+        if self.romanize and (self.transliterate or self.loanwords):
+            raise ValueError("romanize writes Latin; turn off transliterate and loanwords with it")
+        return self
+
+
 TTSConfig = Annotated[
-    StubTTSConfig | ParlerTTSConfig | IndicF5TTSConfig | SayTTSConfig | RemoteTTSConfig,
+    StubTTSConfig
+    | ParlerTTSConfig
+    | IndicF5TTSConfig
+    | SayTTSConfig
+    | RemoteTTSConfig
+    | DeepgramTTSConfig,
     Field(discriminator="kind"),
 ]

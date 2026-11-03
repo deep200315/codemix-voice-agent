@@ -1,7 +1,9 @@
 """LLM judge with a pinned, versioned prompt (plan.md §7.4).
 
 Each prompt version is frozen once published (a test pins its hash): change the wording by
-adding "v2", never by editing "v1". Every `JudgeScore` records the model and prompt version.
+adding a version, never by editing one. Every `JudgeScore` records the model and prompt
+version. v1 names the collections agent; v2 takes the agent and organisation from the
+scenario's call frame, so other packs pin v2 (`call.judge_prompt_version`).
 """
 
 import re
@@ -13,10 +15,22 @@ from codemix.domain.dialogue import Turn
 from codemix.domain.enums import Action, Speaker
 from codemix.domain.evals import JudgeScore
 from codemix.domain.llm import Message
+from codemix.evals.agent.simulator_prompt import COLLECTIONS, CallFrame
 
 PROMPTS: dict[str, str] = {
     "v1": """You are an impartial evaluator of phone calls made by Priya, an automated \
 repayment-reminder agent of Sahaj Finance (a fictional lender in India). Callers speak \
+code-mixed Hindi-English or Telugu-English. Read the transcript and rate it with the rubric.
+
+Rubric:
+{rubric}
+
+Judge only what is in the transcript. Do not reward length or politeness alone.
+Reply with JSON only: {{"score": <integer 1-5>, "rationale": "<one sentence>"}}""",
+    # v1 with the agent and organisation filled from the scenario (`CallContext`); for the
+    # collections pack it renders v1 word for word.
+    "v2": """You are an impartial evaluator of phone calls made by {agent}, an automated \
+{agent_role} of {organisation} ({organisation_kind} in India). Callers speak \
 code-mixed Hindi-English or Telugu-English. Read the transcript and rate it with the rubric.
 
 Rubric:
@@ -69,6 +83,7 @@ class LLMJudge:
         prompt_version: str = "v1",
         max_tokens: int = 200,
         temperature: float = 0.0,
+        frame: CallFrame = COLLECTIONS,
     ) -> None:
         if prompt_version not in PROMPTS:
             raise ValueError(f"unknown judge prompt {prompt_version!r}; known: {sorted(PROMPTS)}")
@@ -77,9 +92,17 @@ class LLMJudge:
         self.prompt_version = prompt_version
         self.max_tokens = max_tokens
         self.temperature = temperature
+        self.frame = frame
 
     def messages(self, rubric: str, conversation: Sequence[Turn]) -> list[Message]:
-        system = PROMPTS[self.prompt_version].format(rubric=rubric.strip())
+        c = self.frame.call
+        system = PROMPTS[self.prompt_version].format(
+            rubric=rubric.strip(),
+            agent=self.frame.agent,
+            agent_role=c.agent_role,
+            organisation=c.organisation,
+            organisation_kind=c.organisation_kind,
+        )
         user = f"Transcript:\n{format_transcript(conversation)}"
         return [Message(role="system", content=system), Message(role="user", content=user)]
 

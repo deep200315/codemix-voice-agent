@@ -14,6 +14,7 @@ introduction, 15 of 34 hang-ups on a question.
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import cache
 from typing import Protocol, runtime_checkable
 
 from codemix.components.llm.chat_llm import ChatFn
@@ -22,7 +23,12 @@ from codemix.domain.dialogue import Turn
 from codemix.domain.enums import Speaker
 from codemix.domain.evals import EvalCase
 from codemix.domain.llm import Message
-from codemix.evals.agent.simulator_prompt import PICKUP, ROLE_REMINDER, simulator_messages
+from codemix.evals.agent.simulator_prompt import (
+    COLLECTIONS,
+    PICKUP,
+    CallFrame,
+    simulator_messages,
+)
 
 END = "[END]"
 _END_RE = re.compile(r"\[\s*end\s*\]", re.IGNORECASE)
@@ -30,14 +36,17 @@ _LABEL_RE = re.compile(r"^\s*(?:caller|borrower|customer|user|you|me)\s*:\s*", r
 _STAGE_RE = re.compile(r"\[(?!\s*(?:silence|noise|end)\s*\])[^\]]*\]", re.IGNORECASE)
 _QUOTES = "\"'“”‘’"
 
-# Only the lender's agent says these; the simulator has slipped into the other role.
+# Only the calling agent says these; the simulator has slipped into the other role. The
+# agent's name and organisation come from the call frame (collections: Priya, Sahaj).
+_NAMED_VOICE = (
+    r"\b(?:this is|i am|i'm|main|mai|nenu)\s+{agent}\b",
+    r"\b{agent}\s+(?:here|speaking|bol rahi|matladutunna)\b",
+    r"\bthis is {org}\b",
+    r"\b(?:i am|i'm|we are|we're)\s+calling\s+from\s+{org}\b",
+)
 _AGENT_VOICE = re.compile(
     "|".join(
         (
-            r"\b(?:this is|i am|i'm|main|mai|nenu)\s+priya\b",
-            r"\bpriya\s+(?:here|speaking|bol rahi|matladutunna)\b",
-            r"\bthis is sahaj\b",
-            r"\b(?:i am|i'm|we are|we're)\s+calling\s+from\s+sahaj\b",
             r"\bremind(?:ing)?\s+you\s+(?:about|of)\s+your\b",
             r"\ba\s+(?:quick\s+)?reminder\s+(?:about|that)\s+your\b",
             r"\byour\s+(?:next\s+)?(?:emi|loan repayment|repayment)\b[^.?!]{0,40}\bis\s+due\b",
@@ -52,9 +61,15 @@ MIN_END_TURN = 3  # the first caller line that may end the call (1 = the pickup)
 _FOREIGN = re.compile(r"[\u0600-\u06ff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 
 
-def role_break(raw: str) -> str | None:
+@cache
+def _named_voice(agent: str, organisation: str) -> re.Pattern[str]:
+    name, org = re.escape(agent.lower()), re.escape(organisation.split()[0].lower())
+    return re.compile("|".join(p.format(agent=name, org=org) for p in _NAMED_VOICE), re.IGNORECASE)
+
+
+def role_break(raw: str, frame: CallFrame = COLLECTIONS) -> str | None:
     """Why a raw simulator line breaks the role play, or None when it is usable."""
-    if _AGENT_VOICE.search(raw):
+    if _named_voice(frame.agent, frame.call.organisation).search(raw) or _AGENT_VOICE.search(raw):
         return "speaks as the agent"
     if _PLACEHOLDER.search(raw):
         return "name placeholder"
@@ -99,9 +114,11 @@ class CallerSimulator:
         max_tokens: int = 120,
         temperature: float = 0.8,
         role_retries: int = 2,
+        frame: CallFrame = COLLECTIONS,
     ) -> None:
         self._chat = chat_fn
         self.case = case
+        self.frame = frame
         self.max_tokens = max_tokens
         self.temperature = temperature
         self.role_retries = role_retries
@@ -112,13 +129,14 @@ class CallerSimulator:
             if self.case.opening:
                 return parse_utterance(self.case.opening)
             return CallerUtterance(text=PICKUP[self.case.persona.mix_at(1)])
-        plain = simulator_messages(self.case, history)
-        reminded = [Message(role="system", content=f"{plain[0].content}\n\n{ROLE_REMINDER}")]
+        plain = simulator_messages(self.case, history, self.frame)
+        reminder = self.frame.role_reminder
+        reminded = [Message(role="system", content=f"{plain[0].content}\n\n{reminder}")]
         reminded += plain[1:]
         raw = ""
         for attempt in range(1 + self.role_retries):
             raw = self._chat(plain if attempt == 0 else reminded, self.max_tokens, self.temperature)
-            if role_break(raw) is None:
+            if role_break(raw, self.frame) is None:
                 break
             self.role_breaks += 1
         said = parse_utterance(raw)  # the last try, even if it still breaks the role
@@ -147,15 +165,24 @@ CallerFactory = Callable[[EvalCase], Caller]
 
 
 def caller_factory(
-    chat_fn: ChatFn | None, *, max_tokens: int = 120, temperature: float = 0.8
+    chat_fn: ChatFn | None,
+    *,
+    max_tokens: int = 120,
+    temperature: float = 0.8,
+    frame: CallFrame = COLLECTIONS,
 ) -> CallerFactory:
-    """Scripted cases get a `ScriptedCaller`; the rest need a simulator `chat_fn`."""
+    """Scripted cases get a `ScriptedCaller`; the rest need a simulator `chat_fn`.
+
+    `frame` is the scenario's call (`CallFrame.of(scenario)`); the default is collections'.
+    """
 
     def make(case: EvalCase) -> Caller:
         if case.script:
             return ScriptedCaller(case.script)
         if chat_fn is None:
             raise ValueError(f"case {case.id!r} needs a caller-simulator model (no script)")
-        return CallerSimulator(chat_fn, case, max_tokens=max_tokens, temperature=temperature)
+        return CallerSimulator(
+            chat_fn, case, max_tokens=max_tokens, temperature=temperature, frame=frame
+        )
 
     return make

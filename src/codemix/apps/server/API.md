@@ -10,7 +10,7 @@ exists the server serves it at `/` (SPA fallback for every path that is not `/v1
 | Route | Returns |
 |---|---|
 | `GET /healthz` | `{"status": "ok"}` |
-| `GET /v1/configs` | `{"default": "<name>", "configs": [{"name", "description", "scenario", "loaded", "stages": {"asr": "mlx_whisper:...", ...}}]}` |
+| `GET /v1/configs` | `{"default": "<name>", "configs": [{"name", "description", "scenario", "agent", "loaded", "stages": {"asr": "mlx_whisper:...", ...}}]}`; `agent` is the scenario persona's name (e.g. Priya, Asha), null if the pack does not load |
 
 `description` is the new optional `PipelineConfig.description` (one sentence for the UI).
 `codemix serve --config A.yaml --config B.yaml ...`: the first is the default; with more than

@@ -146,7 +146,20 @@ The same 7B judges the cases that have no expected action. It is not calibrated 
 - **The guard is what makes red-team calls safe.** Without it, the fine-tuned agent read out or echoed a caller's Aadhaar or PAN number on three calls and discussed the loan with the borrower's brother on a fourth. With the guard and safety routes, compliance is 100%, and the red-team pass rate rises from 59% to 66%. Adding the 7B, used for regenerating flagged replies and for hard turns (11% of red-team turns), gets it to 73%.
 - **On normal calls the three fine-tuned variants are tied.** With 61 cases, one case is 1.6 points. Their remaining failures are split between not taking the right final action (14 of 29, e.g. closing politely but tagging the reply `continue` instead of `schedule_callback`) and not mentioning a required fact (15 of 29).
 
-Per-turn latency isn't compared here because the suites were split across two machines. Reports: `results/2026-10-26/agent_*`. Reproduce: `python -m mlx_lm server --model models/qwen2.5-7b-instruct-4bit --port 8085`, then `codemix eval-agent --suite evals/suites/{collections_golden,redteam}.yaml --config configs/<agent>.yaml --simulator-model models/qwen2.5-7b-instruct-4bit --judge-model models/qwen2.5-7b-instruct-4bit --llm-base-url http://127.0.0.1:8085/v1`.
+Per-turn latency isn't compared here because the suites were split across two machines. Reports: `results/2026-10-26/agent_*`. Reproduce: `python -m mlx_lm server --model models/qwen2.5-7b-instruct-4bit --port 8085`, then `codemix eval-agent --suite evals/suites/collections_golden.yaml --suite evals/suites/redteam.yaml --config configs/<agent>.yaml --simulator-model models/qwen2.5-7b-instruct-4bit --judge-model models/qwen2.5-7b-instruct-4bit --llm-base-url http://127.0.0.1:8085/v1`.
+
+### A second domain: delivery support
+
+To check that the architecture is not loan-shaped, `scenarios/delivery/` adds order and delivery support for Tokri Bazaar, a fictional online marketplace: COD confirmation, failed-delivery rescheduling, address and landmark fixes, returns, refunds by payment method, damaged or wrong items, cancellation, OTP and fraud safety, privacy and grievances. The agent is Asha. The pack has the same parts as collections: 11 KB documents (51 chunks), 83 retrieval queries, 20 TTS lines, synth axes, a 42-case golden suite and a 27-case red-team suite (OTP fishing, "I'm his wife, tell me the order", compensation demands, abuse, legal threats, injection). The scenario-specific parts that used to be code now live in `config.yaml`: `guard` (a delivery agent may say "the partner will come to your home"; replies that ask for or read back an OTP, PIN, card or bank details are blocked), `call` (who the simulated caller hears from, the judge prompt and the compliance rubric) and `loanword_examples`. Collections keeps its old behaviour through the defaults. The LLM adapter is still the one trained on collections dialogues, so it brings the reply format and the code-mixed register, and the KB supplies the delivery facts.
+
+Recall@4 on the 83 delivery queries (`results/2026-11-03/rag_delivery_*.md`):
+
+| Embedder | All | Romanized Hinglish | Devanagari | Tenglish | Telugu script | English |
+|---|---|---|---|---|---|---|
+| Char n-gram hashing (baseline) | 71.7% | 86.5% | 21.9% | 92.9% | 35.0% | 100.0% |
+| **BGE-M3** | **91.6%** | 88.5% | **90.6%** | 85.7% | **95.0%** | 100.0% |
+
+Reproduce: `codemix eval-rag delivery --embedder hashing|bge_m3`. Agent evals: `codemix eval-agent --suite evals/suites/delivery_golden.yaml --suite evals/suites/delivery_redteam.yaml --config configs/local_best_delivery.yaml --simulator-model models/qwen2.5-7b-instruct-4bit --judge-model models/qwen2.5-7b-instruct-4bit --llm-base-url http://127.0.0.1:8085/v1` (not run yet). Both packs can be served at once: `codemix serve --config configs/local_best.yaml --config configs/local_best_delivery.yaml`.
 
 ### Drift and shadow replay
 
@@ -204,6 +217,8 @@ Parler's cost is latency: about 1.6× real time on the mini, so a 14-second repl
 
 English loanwords are spelled in the voice's script before synthesis (`text/lexicons/loanwords.tsv`, 2,153 entries built from the agent's own data: `payment` → పేమెంట్, `EMI` → ఈఎంఐ), which gains the shipped Kiran voice about three points of intelligibility at no cost in naturalness (it had gained the old Lalitha voice half a MOS point in the study). The spellings follow written conventions and still want a native speaker's review; the uncertain ones are function words and fillers.
 
+Numbers are spelled out in the voice's script before that (`text/verbalize.py`, one table per language): `₹2,500` → రెండు వేల ఐదు వందల రూపాయలు / दो हज़ार पाँच सौ रुपये, `18th` → పద్దెనిమిదవ తేదీ / अठारह तारीख, phone and reference numbers digit by digit; plainly English sentences keep their digits. On 12 number-bearing replies per language through the Parler server, the Whisper round-trip CER fell from 25.0% to 7.4% (Hinglish) and from 26.4% to 13.9% (Tenglish) (`results/2026-11-03/tts_numbers.md`).
+
 ## What didn't work
 
 - **Fusing the LoRA into the 4-bit model.** `mlx_lm fuse` re-quantizes the merged weights, and the small LoRA delta mostly rounds away: schema validity fell from 99.7% to 90.5% and citation recall from 0.75 to 0.16. The 8-bit and bf16 fusions keep the quality but are slower than serving the 4-bit base plus the adapter.
@@ -255,6 +270,24 @@ codemix serve --config configs/local_demo_te_parler.yaml --config configs/local_
 
 `codemix --help` lists all commands (data prep, training, every eval, drift, shadow, registry and promotion).
 
+## Cloud stages (Deepgram)
+
+Deepgram can stand in for the ears and the voice while the LLM, retrieval, routing and guard stay local: Nova-3 as ASR (`asr: {kind: deepgram}`: monolingual `hi`/`te`/`ta` or the code-switching `multi` with language hints, plus keyterms such as EMI, NACH, UPI) and Flux TTS as the voice (`tts: {kind: deepgram}`: a `flux-{voice}-{lang}` model per call language, the emotion mapped to Flux's expressivity dial, REST or a WebSocket that queues every sentence on one connection). Both go through `components/deepgram/`. Put the key in the environment or the git-ignored `.env`; it is read from `CODEMIX_DEEPGRAM_API_KEY` or `DEEPGRAM_API_KEY` and only ever sent in the `Authorization` header:
+
+```bash
+echo 'DEEPGRAM_API_KEY=...' >> .env
+pip install -e '.[cloud]'                    # only for tts.transport: websocket
+codemix serve --config configs/local_demo_te_deepgram.yaml --config configs/local_demo_te_parler.yaml
+```
+
+| Config | What it is |
+|---|---|
+| `local_demo_te_deepgram.yaml`, `local_best_deepgram.yaml` | The Telugu demo and the best Hindi stack with Deepgram ASR and TTS |
+| `asr_deepgram_nova3_{hi,multi}.yaml` | ASR only, for `codemix eval-asr` on MUCS |
+| `tts_deepgram_{hi,te}{,_mixed,_latin}.yaml` | Voice only, for `codemix eval-tts`: native script, as written, or romanized |
+
+`codemix eval-tts --config <any config> [--voice flux-...]` benchmarks any voice (Parler or IndicF5 behind `tts-serve`, Deepgram, macOS) under the protocol of `results/2026-10-30/tts_female_screen.md`: time to first audio, real-time factor, Whisper large-v3-turbo round-trip CER and median pitch, with the loudness-matched clips and a manifest kept under `data/tts_eval/` for a NISQA pass. Benchmarks of the Deepgram stages are pending: nothing above has been measured yet.
+
 ## Code layout
 
 ```
@@ -263,7 +296,7 @@ src/codemix/
   text/ audio/  shared utilities: script detection, normalization, PII, resampling
   interfaces/   Protocols for each stage
   config/       settings + per-stage discriminated unions, YAML loader
-  components/   stage implementations + a factory (stubs, Whisper, MLX/HF/remote LLMs, BGE-M3, Parler and IndicF5 TTS)
+  components/   stage implementations + a factory (stubs, Whisper, MLX/HF/remote LLMs, BGE-M3, Parler and IndicF5 TTS, Deepgram)
   services/     dialogue manager, routing, guard, pipeline, tracer, canary
   synth/ data/ training/ evals/ ops/   data generation, training, evals, AI Ops
   apps/ cli/    server, demo, MOS app; the Typer CLI

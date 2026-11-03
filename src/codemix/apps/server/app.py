@@ -25,7 +25,7 @@ from codemix.apps.server.schemas import (
 from codemix.apps.server.session import DEFAULT_MAX_UTTERANCE_S
 from codemix.apps.server.websocket import DEFAULT_FRAME_MS, StreamSettings, serve_connection
 from codemix.apps.turn_log import Clip, TurnLog
-from codemix.config.loader import ConfigError, load_pipeline_config
+from codemix.config.loader import ConfigError, load_pipeline_config, load_scenario
 from codemix.config.pipeline import PipelineConfig
 from codemix.domain.traffic import TrafficRecord
 from codemix.services.pipeline.versions import stage_versions
@@ -72,6 +72,15 @@ def console_file(web_dir: Path, path: str) -> Path:
     return root / "index.html"
 
 
+def _agent_name(scenario: str, scenarios_dir: str | Path) -> str | None:
+    """The persona name of a config's scenario pack, for the console's call thread."""
+    try:
+        return load_scenario(scenario, scenarios_dir).persona.name
+    except ConfigError as e:
+        log.warning("scenario %r of a config does not load: %s", scenario, e)
+        return None
+
+
 def create_app(
     config_paths: Sequence[str | Path],
     scenarios_dir: str | Path = "scenarios",
@@ -94,6 +103,7 @@ def create_app(
     pipelines = PipelineCache(configs, scenarios_dir)
     turn_log = TurnLog(log_dir) if log_dir is not None else None
     knowledge = KnowledgeBase(pipelines)
+    agents = {name: _agent_name(cfg.scenario, scenarios_dir) for name, cfg in configs.items()}
     stream = StreamSettings(paths[0].stem, max_utterance_s=max_utterance_s, frame_ms=frame_ms)
 
     app = FastAPI(title="codemix voice agent", summary="Code-mixed Hinglish/Tenglish voice agent")
@@ -120,6 +130,7 @@ def create_app(
                 name=name,
                 description=cfg.description,
                 scenario=cfg.scenario,
+                agent=agents[name],
                 loaded=pipelines.is_loaded(name),
                 stages={str(stage): v for stage, v in stage_versions(cfg).items()},
             )

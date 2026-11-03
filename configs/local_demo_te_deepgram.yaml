@@ -1,0 +1,27 @@
+# local_demo_te_parler with Deepgram for the ears and the voice: Nova-3 multilingual hinted
+# toward Telugu and English, with the lender's vocabulary as keyterms, and Flux TTS (Sravani,
+# the one female Telugu voice). The LLM, retrieval, routing and guard stay local.
+# Needs CODEMIX_DEEPGRAM_API_KEY or DEEPGRAM_API_KEY (env or .env). Not benchmarked yet:
+# `codemix eval-tts` picks the voice and its script, and Nova-3's confidence is not Whisper's,
+# so asr_confidence_tau wants recalibrating. `tts.transport: websocket` (the [cloud] extra)
+# streams on one connection for a shorter wait to first audio.
+#   codemix serve --config configs/local_demo_te_deepgram.yaml --config configs/local_demo_te_parler.yaml
+name: local_demo_te_deepgram
+description: "The Telugu demo with Deepgram Nova-3 (multilingual) as ASR and Flux TTS (Sravani) as the voice; the LLM stays local."
+scenario: collections
+vad: {kind: stub}
+asr:
+  kind: deepgram
+  model: nova-3
+  language: multi
+  language_hints: [te, en]
+  keyterms: [EMI, UPI, NACH, auto-debit, KYC, CIBIL, foreclosure, DemoLend, Sahaj Finance]
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, adapter: models/llm_lora_mlx/collections, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/collections/bge_m3, k: 6}
+tts:
+  kind: deepgram
+  voices: {te-en: flux-sravani-te, hi-en: flux-anjali-hi}
+  sample_rate: 24000
+  transport: rest
+routing: {kind: small_guarded, asr_confidence_tau: 0.5, language: {default: te-en}}

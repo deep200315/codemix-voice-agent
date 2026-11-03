@@ -130,6 +130,8 @@ export interface ConfigInfo {
   /** One sentence for the UI; may be empty or null for configs without one. */
   description: string | null;
   scenario: string;
+  /** The scenario persona's name (e.g. Priya, Asha); null if the pack does not load. */
+  agent?: string | null;
   /** The pipeline (and its models) is built and resident. */
   loaded: boolean;
   /** Stage name -> model version string (`"mlx_whisper:..."`). */

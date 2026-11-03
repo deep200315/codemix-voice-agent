@@ -1,0 +1,26 @@
+# Voice only, for `codemix eval-tts` (every other stage is a stub): Deepgram Flux TTS.
+# Voice: Sravani (flux-sravani-te), the one female Telugu Flux voice. Telugu is early access,
+#   without text normalization, so numbers must reach it as words.
+# Script: everything in native script, English loanwords spelled in it too (the Parler/IndicF5
+#   front end).
+# tts_deepgram_te.yaml, _mixed and _latin differ only in that script switch, which the benchmark
+#   settles per voice. Needs CODEMIX_DEEPGRAM_API_KEY or DEEPGRAM_API_KEY (env or .env).
+#   codemix eval-tts --config configs/tts_deepgram_te.yaml
+#   codemix eval-tts --config configs/tts_deepgram_te.yaml --voice <another flux-*-te model>
+name: tts_deepgram_te
+description: "Voice only: Deepgram Flux flux-sravani-te, native script; the other stages are stubs."
+scenario: collections
+vad: {kind: stub}
+asr: {kind: stub}
+llm:
+  small: {kind: stub}
+retriever: {kind: none}
+tts:
+  kind: deepgram
+  voices: {te-en: flux-sravani-te}
+  sample_rate: 24000
+  transliterate: true
+  loanwords: true
+  spell_remaining: true
+  romanize: false
+routing: {kind: always_small, language: {default: te-en}}

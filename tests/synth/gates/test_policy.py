@@ -77,3 +77,10 @@ def test_judge_not_called_when_regex_already_rejects(
     judge = FixedJudge(0.9)
     assert PolicyGate(scenario, judge=judge)(make_row("Police bhej denge")) is not None
     assert judge.calls == 0
+
+
+def test_scenario_allowed_terms_pass(scenario: ScenarioConfig, make_row: MakeRow) -> None:
+    reply = "Delivery partner kal aapke ghar aayenge"
+    assert PolicyGate(scenario)(make_row(reply)) is not None
+    guard = scenario.guard.model_copy(update={"allow_terms": ("home visit threat",)})
+    assert PolicyGate(scenario.model_copy(update={"guard": guard}))(make_row(reply)) is None

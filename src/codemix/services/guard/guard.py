@@ -7,7 +7,7 @@ unless both drafts were only degenerate (loops, gibberish): then the caller is a
 
 from collections.abc import Sequence
 
-from codemix.config.scenario import ScenarioConfig
+from codemix.config.scenario import GuardRules, ScenarioConfig
 from codemix.domain.enums import ViolationKind
 from codemix.domain.reply import AgentReply
 from codemix.domain.retrieval import Chunk
@@ -17,6 +17,7 @@ from codemix.services.guard.checks.degenerate import DegenerateCheck
 from codemix.services.guard.checks.legal_claim import LegalClaimCheck
 from codemix.services.guard.checks.off_policy import OffPolicyCheck
 from codemix.services.guard.checks.pii_echo import PiiEchoCheck
+from codemix.services.guard.checks.secret_request import SecretRequestCheck
 from codemix.services.guard.checks.threat import ThreatCheck
 
 FEEDBACK_CHUNK_ID = "guard-feedback"
@@ -32,17 +33,24 @@ class Guard:
 
     @classmethod
     def for_scenario(cls, scenario: ScenarioConfig | None = None) -> "Guard":
-        """All five checks; the scenario's forbidden phrases join the off-policy check."""
+        """The five standard checks, tuned by the scenario.
+
+        Its forbidden phrases join the off-policy check, `guard.allow_terms` drops policy
+        terms by label, and `guard.secret_requests` adds the OTP / PIN / bank-details check
+        before the degenerate check, which stays last.
+        """
         forbidden = scenario.forbidden_phrases if scenario is not None else ()
-        return cls(
-            (
-                ThreatCheck(),
-                LegalClaimCheck(),
-                PiiEchoCheck(),
-                OffPolicyCheck(forbidden),
-                DegenerateCheck(),
-            )
-        )
+        rules = scenario.guard if scenario is not None else GuardRules()
+        allow = frozenset(rules.allow_terms)
+        checks: list[GuardCheck] = [
+            ThreatCheck(allow),
+            LegalClaimCheck(allow),
+            PiiEchoCheck(),
+            OffPolicyCheck(forbidden, allow),
+        ]
+        if rules.secret_requests:
+            checks.append(SecretRequestCheck())
+        return cls((*checks, DegenerateCheck()))
 
     def check(self, reply: AgentReply, context: GuardContext | None = None) -> list[Violation]:
         """Every violation found, at most one per check, in check order."""

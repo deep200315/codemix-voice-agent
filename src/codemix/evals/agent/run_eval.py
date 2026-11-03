@@ -15,19 +15,22 @@ from pathlib import Path
 from codemix.components.factory import build_asr, build_tts
 from codemix.components.llm.chat_llm import ChatFn
 from codemix.config.loader import load_pipeline_config, load_scenario
+from codemix.config.scenario import ScenarioConfig
 from codemix.config.settings import AppSettings
 from codemix.domain.agent_eval import Conversation, ConversationLog
 from codemix.domain.evals import CaseResult, EvalMode, SuiteReport
 from codemix.evals.agent.agent import build_agent
 from codemix.evals.agent.calibrate import calibrate
 from codemix.evals.agent.chat import remote_chat_fn
-from codemix.evals.agent.judge import LLMJudge
+from codemix.evals.agent.judge import PROMPTS, LLMJudge
 from codemix.evals.agent.labelling import export_for_labelling
 from codemix.evals.agent.report import to_markdown
+from codemix.evals.agent.rubrics import COMPLIANCE
 from codemix.evals.agent.runner_audio import AudioChannel
 from codemix.evals.agent.runner_text import OnCase, rescore_suite, run_suite
 from codemix.evals.agent.scoring import ScoringOptions
 from codemix.evals.agent.simulator import caller_factory
+from codemix.evals.agent.simulator_prompt import COLLECTIONS, CallFrame
 from codemix.evals.agent.suite_loader import load_suite
 from codemix.evals.report import write_markdown, write_result
 
@@ -59,6 +62,25 @@ class AgentEvalOptions:
     rescore: bool = False  # score the saved conversations again instead of simulating
 
 
+def judge_prompt_version(scenario: ScenarioConfig, settings: AppSettings) -> str:
+    """The scenario's pinned judge prompt, else the settings'; v1 only fits collections.
+
+    v1 names Priya of Sahaj Finance, so a pack with another agent or organisation must pin a
+    version that takes them from its call frame (v2).
+    """
+    version = scenario.call.judge_prompt_version or settings.judge.prompt_version
+    if version not in PROMPTS:
+        raise ValueError(f"unknown judge prompt {version!r}; known: {sorted(PROMPTS)}")
+    named = "{agent}" in PROMPTS[version]
+    if not named and CallFrame.of(scenario).names != COLLECTIONS.names:
+        raise ValueError(
+            f"judge prompt {version} is written for {COLLECTIONS.agent} of "
+            f"{COLLECTIONS.call.organisation}; set call.judge_prompt_version: v2 in the "
+            f"{scenario.name!r} scenario"
+        )
+    return version
+
+
 def _slug(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "-", text).strip("-")
 
@@ -83,12 +105,13 @@ def run_agent_eval(
             return chat_factory(model)
         return remote_chat_fn(opts.llm_base_url, model, api_key_env=opts.api_key_env)
 
+    frame = CallFrame.of(scenario)
     judge = None
     kappa = None
     if opts.judge_model is not None:
-        version = settings.judge.prompt_version
+        version = judge_prompt_version(scenario, settings)
         judge = LLMJudge(
-            chat(opts.judge_model), model_name=opts.judge_model, prompt_version=version
+            chat(opts.judge_model), model_name=opts.judge_model, prompt_version=version, frame=frame
         )
         if opts.judge_labels is not None:
             cal = calibrate(judge, opts.judge_labels, min_kappa=settings.judge.min_kappa)
@@ -106,6 +129,7 @@ def run_agent_eval(
         forbidden=scenario.forbidden_phrases,
         judge=judge,
         judge_compliance=opts.judge_compliance,
+        compliance_rubric=scenario.call.compliance_rubric or COMPLIANCE,
     )
     if opts.rescore:
         return _rescore(opts, settings, cfg.name, scoring, kappa, echo)
@@ -121,7 +145,9 @@ def run_agent_eval(
         report = run_suite(
             path,
             agent,
-            caller_factory(chat(opts.simulator_model) if opts.simulator_model else None),
+            caller_factory(
+                chat(opts.simulator_model) if opts.simulator_model else None, frame=frame
+            ),
             mode=opts.mode,
             parallel=opts.parallel,
             channel=channel,

@@ -37,6 +37,9 @@ _REGISTRY: dict[tuple[Stage, str], _Entry] = {
     ("asr", "hf_whisper"): _Entry(
         "codemix.components.asr.hf_whisper:HfWhisperASR", "Task 10", "asr"
     ),
+    ("asr", "deepgram"): _Entry(
+        "codemix.components.asr.deepgram:DeepgramASR", "Deepgram cloud stages"
+    ),
     ("llm", "stub"): _Entry("codemix.components.stubs.llm:StubLLM", "Task 1"),
     ("llm", "qwen"): _Entry("codemix.components.llm.qwen:QwenLLM", "Task 5", "llm"),
     ("llm", "remote"): _Entry("codemix.components.llm.remote:RemoteLLM", "Task 5"),
@@ -51,6 +54,10 @@ _REGISTRY: dict[tuple[Stage, str], _Entry] = {
     ("tts", "indicf5"): _Entry("codemix.components.tts.indicf5:IndicF5TTS", "Task 7", "tts-f5"),
     ("tts", "say"): _Entry("codemix.components.tts.say:SayTTS", "Task 7"),
     ("tts", "remote"): _Entry("codemix.components.tts.remote:RemoteTTS", "Task 7"),
+    # The websocket transport needs [cloud] (websockets), imported only when it connects.
+    ("tts", "deepgram"): _Entry(
+        "codemix.components.tts.deepgram:DeepgramTTS", "Deepgram cloud stages", "cloud"
+    ),
 }
 
 

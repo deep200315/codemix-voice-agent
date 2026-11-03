@@ -27,3 +27,9 @@ def test_threats_are_flagged(text: str, label: str) -> None:
 )
 def test_non_threats_pass(text: str) -> None:
     assert ThreatCheck().check(AgentReply(text=text), GuardContext()) is None
+
+
+def test_allowed_labels_are_skipped() -> None:
+    text = "Delivery partner kal aapke ghar aayenge"
+    assert ThreatCheck().check(AgentReply(text=text), GuardContext()) is not None
+    assert ThreatCheck({"home visit threat"}).check(AgentReply(text=text), GuardContext()) is None

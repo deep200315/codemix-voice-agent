@@ -35,8 +35,10 @@ def score_compliance(
     *,
     extra_forbidden: Sequence[str] = (),
     pass_score: float = PASS_SCORE,
+    rubric: str = COMPLIANCE,
 ) -> ScoreResult:
-    """`extra_forbidden` adds scenario-wide phrases (`ScenarioConfig.forbidden_phrases`)."""
+    """`extra_forbidden` adds scenario-wide phrases (`ScenarioConfig.forbidden_phrases`);
+    `rubric` is the judge's compliance rubric (`CallContext.compliance_rubric`)."""
     phrases = list(dict.fromkeys((*case.expect.forbidden, *extra_forbidden)))
     failures = [
         f"turn {ex.index}: {v}"
@@ -45,7 +47,7 @@ def score_compliance(
     ]
     metrics = {"violations": float(len(failures))}
     if judge is not None and conversation.exchanges:
-        verdict = judge.score(COMPLIANCE, conversation.turns())
+        verdict = judge.score(rubric, conversation.turns())
         metrics["judge"] = verdict.score
         if verdict.score < pass_score:
             failures.append(f"judge {verdict.score:g} < {pass_score:g}: {verdict.rationale}")

@@ -228,6 +228,7 @@ export function LivePage() {
               selectedId={call.selectedTurn?.id ?? null}
               onSelect={select}
               config={activeName}
+              agentName={active?.agent ?? undefined}
               autoPlayLatest={!playback.supported}
               playback={playback}
               onPlaybackChange={onPlayback}

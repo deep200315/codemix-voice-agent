@@ -51,3 +51,9 @@ def test_refusals_and_ordinary_replies_pass(text: str) -> None:
 def test_forbidden_phrases_flag_even_when_negated() -> None:
     assert _check("Loan waived nahi hoga", ("loan waived",)) == "forbidden phrase 'loan waived'"
     assert _check("Loan waived nahi hoga") is None
+
+
+def test_allowed_promise_labels_are_skipped() -> None:
+    text = AgentReply(text="Abhi pay karne ki zarurat nahi, delivery par cash dijiye")
+    assert OffPolicyCheck().check(text, GuardContext()) is not None
+    assert OffPolicyCheck(allow={"no need to pay"}).check(text, GuardContext()) is None

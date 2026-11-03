@@ -27,6 +27,7 @@ validate:
 	$(BIN)/codemix validate-config configs/improved.yaml
 	$(BIN)/codemix validate-config configs/stub.yaml
 	$(BIN)/codemix validate-scenario collections
+	$(BIN)/codemix validate-scenario delivery
 
 # Placeholders, implemented by later tasks in plan.md §11.
 data: data-mucs

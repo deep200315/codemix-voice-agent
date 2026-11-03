@@ -45,5 +45,5 @@ def test_pipelines_load_lazily(repo_root: Path) -> None:
 def test_build_demo_validates_inputs(repo_root: Path, tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         build_demo({}, repo_root / "scenarios")
-    assert list_scenarios(repo_root / "scenarios") == ["collections"]
+    assert list_scenarios(repo_root / "scenarios") == ["collections", "delivery"]
     assert list_scenarios(tmp_path) == []

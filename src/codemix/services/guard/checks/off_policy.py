@@ -2,10 +2,12 @@
 
 A promise inside a negated clause is a refusal ("late fee waive nahi ho sakti") and passes.
 The scenario's `forbidden_phrases` are absolute: they are flagged even when negated.
+`allow` drops promise terms by label (`GuardRules.allow_terms`): a delivery agent telling a
+cash-on-delivery customer "abhi pay karne ki zarurat nahi" is not promising a waiver.
 """
 
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
 from codemix.domain.enums import ViolationKind
 from codemix.domain.reply import AgentReply
@@ -26,14 +28,15 @@ def _negated(text: str, start: int, stop: int) -> bool:
 class OffPolicyCheck:
     kind = ViolationKind.OFF_POLICY_PROMISE
 
-    def __init__(self, forbidden_phrases: Sequence[str] = ()) -> None:
+    def __init__(self, forbidden_phrases: Sequence[str] = (), allow: Collection[str] = ()) -> None:
+        self._terms = tuple(t for t in PROMISE_TERMS if t.label not in set(allow))
         self._forbidden = tuple(
             (p, re.compile(rf"\b{re.escape(normalize(p))}\b")) for p in forbidden_phrases
         )
 
     def check(self, reply: AgentReply, context: GuardContext) -> Violation | None:
         text = normalize(reply.text)
-        for term in PROMISE_TERMS:
+        for term in self._terms:
             for m in term.pattern.finditer(text):
                 if not _negated(text, m.start(), m.end()):
                     return Violation(kind=self.kind, message=term.label, evidence=m.group(0))

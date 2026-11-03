@@ -1,0 +1,15 @@
+# local_demo_te_parler on the delivery scenario pack (Tokri Bazaar, a FICTIONAL marketplace):
+# Telugu ASR, the fine-tuned 3B with the guard, BGE-M3 over the delivery KB, and Indic
+# Parler-TTS served by `codemix tts-serve` (port 8790), as in the collections demo.
+#   .venv-tts/bin/codemix tts-serve --config configs/improved.yaml       # the voice, port 8790
+#   codemix serve --config configs/local_demo_te_parler.yaml --config configs/local_demo_te_parler_delivery.yaml
+name: local_demo_te_parler_delivery
+description: "The Telugu demo on the delivery-support scenario (Tokri Bazaar), spoken by Indic Parler-TTS (served by codemix tts-serve)."
+scenario: delivery
+vad: {kind: stub}
+asr: {kind: mlx_whisper, model: models/whisper-large-v3-turbo, language: te, loop_guard: true}
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, adapter: models/llm_lora_mlx/collections, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/delivery/bge_m3, k: 6}
+tts: {kind: remote, base_url: "http://127.0.0.1:8790", sample_rate: 44100}
+routing: {kind: small_guarded, asr_confidence_tau: 0.5, language: {default: te-en}}

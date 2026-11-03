@@ -1,0 +1,14 @@
+# Deepgram Nova-3 multilingual (`language: multi`, Deepgram's code-switching model) hinted toward
+# Hindi and English, and nothing else: the MUCS Hindi-English number for the code-switching
+# model, against asr_deepgram_nova3_hi.yaml's monolingual one. No keyterms (general speech).
+# Needs CODEMIX_DEEPGRAM_API_KEY or DEEPGRAM_API_KEY (env or .env); every clip is one request.
+#   codemix eval-asr data/manifests/mucs_hi-en_test_every10.jsonl --config configs/asr_deepgram_nova3_multi.yaml
+name: asr_deepgram_nova3_multi
+scenario: collections
+vad: {kind: stub}
+asr: {kind: deepgram, model: nova-3, language: multi, language_hints: [hi, en]}
+llm:
+  small: {kind: stub}
+retriever: {kind: none}
+tts: {kind: stub}
+routing: {kind: always_small}

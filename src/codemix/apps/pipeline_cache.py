@@ -12,7 +12,7 @@ from threading import Lock
 import numpy as np
 
 from codemix.config.pipeline import PipelineConfig
-from codemix.config.stages import LLMConfig
+from codemix.config.stages import LLMConfig, RetrieverConfig
 from codemix.services.pipeline.events import PipelineEvents
 from codemix.services.pipeline.pipeline import Pipeline, PipelineResult
 
@@ -27,10 +27,20 @@ def _rescope(llm: LLMConfig, scenario: str) -> LLMConfig:
     return llm.model_copy(update={"scenario": scenario}) if hasattr(llm, "scenario") else llm
 
 
-def with_scenario(cfg: PipelineConfig, scenario: str) -> PipelineConfig:
-    """Point the pipeline and its LLM prompts at another scenario pack.
+def _reindex(retriever: RetrieverConfig, old: str, new: str) -> RetrieverConfig:
+    """A conventional index path (data/indexes/<scenario>/<embedder>) moved to `new`."""
+    index_dir = getattr(retriever, "index_dir", None)
+    if not isinstance(index_dir, Path) or len(index_dir.parts) < 2 or index_dir.parts[-2] != old:
+        return retriever
+    moved = index_dir.parent.parent / new / index_dir.name
+    return retriever.model_copy(update={"index_dir": moved})
 
-    The retriever is left alone: its index is built per scenario and named in the config.
+
+def with_scenario(cfg: PipelineConfig, scenario: str) -> PipelineConfig:
+    """Point the pipeline, its LLM prompts and its index at another scenario pack.
+
+    An index at the conventional data/indexes/<scenario>/<embedder> path follows the
+    scenario, so the prompt and the KB it cites match; any other retriever is left alone.
     """
     if scenario == cfg.scenario:
         return cfg
@@ -41,7 +51,8 @@ def with_scenario(cfg: PipelineConfig, scenario: str) -> PipelineConfig:
             "large": _rescope(large, scenario) if large is not None else None,
         }
     )
-    return cfg.model_copy(update={"scenario": scenario, "llm": llm})
+    retriever = _reindex(cfg.retriever, cfg.scenario, scenario)
+    return cfg.model_copy(update={"scenario": scenario, "llm": llm, "retriever": retriever})
 
 
 class PipelineCache:

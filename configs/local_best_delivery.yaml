@@ -1,0 +1,22 @@
+# local_best on the delivery scenario pack (scenarios/delivery: Tokri Bazaar, a FICTIONAL
+# marketplace): the same Whisper-small LoRA, fine-tuned 3B with the safety routes and guard,
+# BGE-M3 retrieval and macOS voices. Only the scenario and its retrieval index change.
+# The LLM adapter was trained on collections dialogues only: it carries the reply format and
+# the code-mixed register; the delivery facts come from the delivery KB at inference.
+# Build the index once: codemix build-index delivery --embedder bge_m3
+name: local_best_delivery
+description: "The best measured local stack on the delivery-support scenario (Tokri Bazaar): Whisper-small LoRA, the fine-tuned 3B with the safety routes and guard, BGE-M3 over the delivery KB, macOS voices."
+scenario: delivery
+vad: {kind: stub}
+asr:
+  kind: hf_whisper
+  model: openai/whisper-small
+  adapter: models/asr_lora_whisper_small/adapter
+  language: hi
+  tokens_per_s: 12.0
+  loop_guard: true
+llm:
+  small: {kind: mlx, model: mlx-community/Qwen2.5-3B-Instruct-4bit, adapter: models/llm_lora_mlx/collections, max_new_tokens: 200, temperature: 0.3}
+retriever: {kind: faiss, embedder: BAAI/bge-m3, embedder_kind: bge_m3, index_dir: data/indexes/delivery/bge_m3, k: 6}
+tts: {kind: say, voices: {hi-en: Lekha, te-en: Geeta}, sample_rate: 24000, transliterate: true}
+routing: {kind: small_guarded, asr_confidence_tau: 0.5}

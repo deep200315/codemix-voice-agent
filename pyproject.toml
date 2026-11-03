@@ -29,6 +29,8 @@ rag = ["faiss-cpu>=1.8", "FlagEmbedding>=1.2"]
 tts = ["parler-tts @ git+https://github.com/huggingface/parler-tts.git@d108732cd57788ec86bc857d99a6cabd66663d68", "transformers>=4.44", "torch>=2.3", "soundfile>=0.12"]
 # IndicF5 voice cloning (components/tts/f5_backend.py), served from its own venv like Parler.
 tts-f5 = ["f5-tts>=1.1.22,<1.2", "torch>=2.3", "torchaudio>=2.3", "soundfile>=0.12", "safetensors>=0.4", "soxr>=0.3"]
+# Deepgram's streaming TTS transport (components/deepgram/speak_ws.py); REST needs nothing extra.
+cloud = ["websockets>=13"]
 ops = ["opentelemetry-sdk>=1.26", "opentelemetry-exporter-otlp>=1.26", "prometheus-client>=0.20", "mlflow>=2.15", "argilla>=2.0"]
 serve = ["fastapi>=0.112", "uvicorn[standard]>=0.30", "gradio>=4.40"]
 router = ["scikit-learn>=1.4"]

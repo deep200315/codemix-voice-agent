@@ -6,7 +6,7 @@ import pytest
 from codemix.apps.pipeline_cache import PipelineCache, UnknownConfigError, with_scenario
 from codemix.config.loader import ConfigError, load_pipeline_config
 from codemix.config.pipeline import PipelineConfig
-from codemix.config.stages import QwenLLMConfig
+from codemix.config.stages import FaissRetrieverConfig, QwenLLMConfig
 from codemix.services.pipeline.pipeline import Pipeline
 
 
@@ -78,3 +78,13 @@ def test_with_scenario_rescopes_llm_prompts(stub_cfg: PipelineConfig) -> None:
     assert moved.retriever == cfg.retriever
     no_large = cfg.model_copy(update={"llm": cfg.llm.model_copy(update={"large": None})})
     assert with_scenario(no_large, "appointments").llm.large is None
+
+
+def test_with_scenario_moves_a_conventional_index(stub_cfg: PipelineConfig) -> None:
+    faiss = FaissRetrieverConfig(index_dir=Path("data/indexes/collections/bge_m3"))
+    cfg = stub_cfg.model_copy(update={"retriever": faiss})
+    moved = with_scenario(cfg, "delivery").retriever
+    assert isinstance(moved, FaissRetrieverConfig)
+    assert moved.index_dir == Path("data/indexes/delivery/bge_m3")
+    custom = cfg.model_copy(update={"retriever": FaissRetrieverConfig(index_dir=Path("my/idx"))})
+    assert with_scenario(custom, "delivery").retriever == custom.retriever

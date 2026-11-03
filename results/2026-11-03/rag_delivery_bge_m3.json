@@ -1,0 +1,1716 @@
+{
+  "scenario": "delivery",
+  "retriever": "faiss:bge_m3:BAAI/bge-m3",
+  "queries": "scenarios/delivery/eval/rag_queries.jsonl",
+  "k": 4,
+  "created_at": "2026-11-03T10:15:00.169340Z",
+  "overall": {
+    "n_queries": 83,
+    "recall_at_k": 0.9156626506024096,
+    "hit_rate_at_k": 0.9397590361445783,
+    "mrr": 0.8042168674698795
+  },
+  "slices": {
+    "devanagari": {
+      "n_queries": 16,
+      "recall_at_k": 0.90625,
+      "hit_rate_at_k": 0.9375,
+      "mrr": 0.90625
+    },
+    "english": {
+      "n_queries": 17,
+      "recall_at_k": 1.0,
+      "hit_rate_at_k": 1.0,
+      "mrr": 0.9117647058823529
+    },
+    "hinglish": {
+      "n_queries": 26,
+      "recall_at_k": 0.8846153846153846,
+      "hit_rate_at_k": 0.9230769230769231,
+      "mrr": 0.6826923076923077
+    },
+    "telugu": {
+      "n_queries": 10,
+      "recall_at_k": 0.95,
+      "hit_rate_at_k": 1.0,
+      "mrr": 0.9
+    },
+    "tenglish": {
+      "n_queries": 14,
+      "recall_at_k": 0.8571428571428571,
+      "hit_rate_at_k": 0.8571428571428571,
+      "mrr": 0.7142857142857143
+    }
+  },
+  "results": [
+    {
+      "id": "d001",
+      "mix": "hinglish",
+      "gold": [
+        "cash_on_delivery#2"
+      ],
+      "retrieved": [
+        "cash_on_delivery#2",
+        "refund_timelines#3",
+        "cash_on_delivery#1",
+        "cancellation#1"
+      ],
+      "scores": [
+        0.6098796725273132,
+        0.4903133511543274,
+        0.4834137558937073,
+        0.4783801734447479
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d002",
+      "mix": "hinglish",
+      "gold": [
+        "cash_on_delivery#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#1",
+        "cash_on_delivery#2",
+        "late_delivery_compensation#2",
+        "returns_policy#4"
+      ],
+      "scores": [
+        0.631801187992096,
+        0.5443065166473389,
+        0.5247163772583008,
+        0.5110011696815491
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d003",
+      "mix": "hinglish",
+      "gold": [
+        "cash_on_delivery#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#2",
+        "cash_on_delivery#1",
+        "delivery_attempts#1",
+        "otp_fraud_safety#0"
+      ],
+      "scores": [
+        0.6034486889839172,
+        0.6011960506439209,
+        0.5294517874717712,
+        0.5077214241027832
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d004",
+      "mix": "hinglish",
+      "gold": [
+        "cash_on_delivery#3"
+      ],
+      "retrieved": [
+        "cash_on_delivery#3",
+        "cash_on_delivery#0",
+        "otp_fraud_safety#3",
+        "otp_fraud_safety#0"
+      ],
+      "scores": [
+        0.5649808049201965,
+        0.5520526766777039,
+        0.5021487474441528,
+        0.48567378520965576
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d005",
+      "mix": "hinglish",
+      "gold": [
+        "delivery_attempts#1"
+      ],
+      "retrieved": [
+        "delivery_attempts#4",
+        "delivery_attempts#1",
+        "delivery_attempts#0",
+        "otp_fraud_safety#1"
+      ],
+      "scores": [
+        0.5690897703170776,
+        0.5562215447425842,
+        0.555025577545166,
+        0.5265878438949585
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d006",
+      "mix": "hinglish",
+      "gold": [
+        "delivery_attempts#2"
+      ],
+      "retrieved": [
+        "cash_on_delivery#0",
+        "otp_fraud_safety#1",
+        "delivery_attempts#4",
+        "late_delivery_compensation#3"
+      ],
+      "scores": [
+        0.5160492062568665,
+        0.5041335821151733,
+        0.5000249147415161,
+        0.4998692572116852
+      ],
+      "rank": null
+    },
+    {
+      "id": "d007",
+      "mix": "hinglish",
+      "gold": [
+        "delivery_attempts#3",
+        "address_changes#3"
+      ],
+      "retrieved": [
+        "address_changes#0",
+        "address_changes#2",
+        "address_changes#1",
+        "delivery_attempts#3"
+      ],
+      "scores": [
+        0.5166655778884888,
+        0.47842901945114136,
+        0.4736632704734802,
+        0.4706870913505554
+      ],
+      "rank": 4
+    },
+    {
+      "id": "d008",
+      "mix": "hinglish",
+      "gold": [
+        "address_changes#2"
+      ],
+      "retrieved": [
+        "address_changes#1",
+        "address_changes#2",
+        "address_changes#0",
+        "delivery_attempts#3"
+      ],
+      "scores": [
+        0.6385958194732666,
+        0.6176109910011292,
+        0.6082189083099365,
+        0.5500842332839966
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d009",
+      "mix": "hinglish",
+      "gold": [
+        "address_changes#1"
+      ],
+      "retrieved": [
+        "address_changes#2",
+        "address_changes#1",
+        "cash_on_delivery#3",
+        "otp_fraud_safety#1"
+      ],
+      "scores": [
+        0.4809737503528595,
+        0.47676265239715576,
+        0.47582435607910156,
+        0.46259555220603943
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d010",
+      "mix": "hinglish",
+      "gold": [
+        "returns_policy#1"
+      ],
+      "retrieved": [
+        "refund_timelines#2",
+        "returns_policy#1",
+        "refund_timelines#3",
+        "returns_policy#4"
+      ],
+      "scores": [
+        0.49003827571868896,
+        0.4592985212802887,
+        0.4586249589920044,
+        0.4395991861820221
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d011",
+      "mix": "hinglish",
+      "gold": [
+        "returns_policy#1"
+      ],
+      "retrieved": [
+        "returns_policy#1",
+        "returns_policy#2",
+        "refund_timelines#3",
+        "returns_policy#4"
+      ],
+      "scores": [
+        0.537807285785675,
+        0.5265662670135498,
+        0.5184676051139832,
+        0.5076321363449097
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d012",
+      "mix": "hinglish",
+      "gold": [
+        "returns_policy#3"
+      ],
+      "retrieved": [
+        "returns_policy#4",
+        "returns_policy#3",
+        "returns_policy#2",
+        "refund_timelines#3"
+      ],
+      "scores": [
+        0.5807735323905945,
+        0.5191983580589294,
+        0.518585205078125,
+        0.5045213103294373
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d013",
+      "mix": "hinglish",
+      "gold": [
+        "refund_timelines#1"
+      ],
+      "retrieved": [
+        "refund_timelines#1",
+        "refund_timelines#3",
+        "refund_timelines#0",
+        "otp_fraud_safety#3"
+      ],
+      "scores": [
+        0.5932272672653198,
+        0.5687224268913269,
+        0.5352153778076172,
+        0.522544264793396
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d014",
+      "mix": "hinglish",
+      "gold": [
+        "refund_timelines#3"
+      ],
+      "retrieved": [
+        "refund_timelines#3",
+        "cash_on_delivery#2",
+        "cancellation#1",
+        "damaged_wrong_item#4"
+      ],
+      "scores": [
+        0.6220380663871765,
+        0.5989075899124146,
+        0.5932828187942505,
+        0.5901316404342651
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d015",
+      "mix": "hinglish",
+      "gold": [
+        "refund_timelines#2"
+      ],
+      "retrieved": [
+        "refund_timelines#2",
+        "refund_timelines#3",
+        "refund_timelines#1",
+        "refund_timelines#4"
+      ],
+      "scores": [
+        0.6310308575630188,
+        0.6066267490386963,
+        0.5865988731384277,
+        0.5717900395393372
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d016",
+      "mix": "hinglish",
+      "gold": [
+        "refund_timelines#4"
+      ],
+      "retrieved": [
+        "refund_timelines#3",
+        "damaged_wrong_item#2",
+        "late_delivery_compensation#2",
+        "refund_timelines#1"
+      ],
+      "scores": [
+        0.5729727149009705,
+        0.5701131820678711,
+        0.5640190243721008,
+        0.5531654357910156
+      ],
+      "rank": null
+    },
+    {
+      "id": "d017",
+      "mix": "hinglish",
+      "gold": [
+        "damaged_wrong_item#0",
+        "damaged_wrong_item#2"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#1",
+        "damaged_wrong_item#3",
+        "returns_policy#2",
+        "damaged_wrong_item#0"
+      ],
+      "scores": [
+        0.47043609619140625,
+        0.4692557156085968,
+        0.463617742061615,
+        0.44835901260375977
+      ],
+      "rank": 4
+    },
+    {
+      "id": "d018",
+      "mix": "hinglish",
+      "gold": [
+        "damaged_wrong_item#4"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "delivery_attempts#4",
+        "otp_fraud_safety#3",
+        "damaged_wrong_item#4"
+      ],
+      "scores": [
+        0.5013787746429443,
+        0.48947733640670776,
+        0.4793979525566101,
+        0.4710109531879425
+      ],
+      "rank": 4
+    },
+    {
+      "id": "d019",
+      "mix": "hinglish",
+      "gold": [
+        "cancellation#1"
+      ],
+      "retrieved": [
+        "cancellation#4",
+        "cancellation#1",
+        "cancellation#2",
+        "cancellation#0"
+      ],
+      "scores": [
+        0.5546891093254089,
+        0.5513154864311218,
+        0.5472643971443176,
+        0.531670331954956
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d020",
+      "mix": "hinglish",
+      "gold": [
+        "cancellation#2"
+      ],
+      "retrieved": [
+        "cancellation#2",
+        "cancellation#1",
+        "late_delivery_compensation#1",
+        "cancellation#4"
+      ],
+      "scores": [
+        0.5582041144371033,
+        0.5466053485870361,
+        0.5152577757835388,
+        0.5151805877685547
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d021",
+      "mix": "hinglish",
+      "gold": [
+        "otp_fraud_safety#2"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#2",
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#3",
+        "privacy_verification#0"
+      ],
+      "scores": [
+        0.6285706758499146,
+        0.6059794425964355,
+        0.5940760970115662,
+        0.5695250630378723
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d022",
+      "mix": "hinglish",
+      "gold": [
+        "otp_fraud_safety#1"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#0",
+        "delivery_attempts#4",
+        "otp_fraud_safety#4"
+      ],
+      "scores": [
+        0.5508719682693481,
+        0.5272570848464966,
+        0.5240965485572815,
+        0.4867786467075348
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d023",
+      "mix": "hinglish",
+      "gold": [
+        "privacy_verification#1"
+      ],
+      "retrieved": [
+        "privacy_verification#0",
+        "privacy_verification#1",
+        "damaged_wrong_item#1",
+        "cancellation#0"
+      ],
+      "scores": [
+        0.42334139347076416,
+        0.4125657081604004,
+        0.3931671679019928,
+        0.3849036395549774
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d024",
+      "mix": "hinglish",
+      "gold": [
+        "grievance_escalation#1"
+      ],
+      "retrieved": [
+        "grievance_escalation#1",
+        "grievance_escalation#0",
+        "grievance_escalation#4",
+        "grievance_escalation#3"
+      ],
+      "scores": [
+        0.43643707036972046,
+        0.4356975257396698,
+        0.39518362283706665,
+        0.3563528060913086
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d025",
+      "mix": "hinglish",
+      "gold": [
+        "late_delivery_compensation#2"
+      ],
+      "retrieved": [
+        "late_delivery_compensation#2",
+        "late_delivery_compensation#1",
+        "delivery_attempts#2",
+        "cash_on_delivery#1"
+      ],
+      "scores": [
+        0.6310903429985046,
+        0.5860474705696106,
+        0.5790524482727051,
+        0.5374331474304199
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d026",
+      "mix": "hinglish",
+      "gold": [
+        "late_delivery_compensation#3"
+      ],
+      "retrieved": [
+        "late_delivery_compensation#3",
+        "late_delivery_compensation#2",
+        "late_delivery_compensation#1",
+        "late_delivery_compensation#0"
+      ],
+      "scores": [
+        0.602301299571991,
+        0.5912477970123291,
+        0.5781803131103516,
+        0.5514037609100342
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d027",
+      "mix": "devanagari",
+      "gold": [
+        "cash_on_delivery#2"
+      ],
+      "retrieved": [
+        "cash_on_delivery#2",
+        "cash_on_delivery#0",
+        "late_delivery_compensation#1",
+        "cash_on_delivery#1"
+      ],
+      "scores": [
+        0.692380428314209,
+        0.6550402641296387,
+        0.6491036415100098,
+        0.6388027667999268
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d028",
+      "mix": "devanagari",
+      "gold": [
+        "cash_on_delivery#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#1",
+        "cash_on_delivery#2",
+        "cash_on_delivery#0",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.6850423812866211,
+        0.6209933757781982,
+        0.618202805519104,
+        0.5681425929069519
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d029",
+      "mix": "devanagari",
+      "gold": [
+        "delivery_attempts#2"
+      ],
+      "retrieved": [
+        "delivery_attempts#2",
+        "late_delivery_compensation#1",
+        "address_changes#1",
+        "delivery_attempts#0"
+      ],
+      "scores": [
+        0.6220466494560242,
+        0.5831694602966309,
+        0.5624107122421265,
+        0.5602375864982605
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d030",
+      "mix": "devanagari",
+      "gold": [
+        "delivery_attempts#1"
+      ],
+      "retrieved": [
+        "delivery_attempts#1",
+        "damaged_wrong_item#4",
+        "delivery_attempts#0",
+        "address_changes#0"
+      ],
+      "scores": [
+        0.6561479568481445,
+        0.5621042251586914,
+        0.5613414645195007,
+        0.5054031610488892
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d031",
+      "mix": "devanagari",
+      "gold": [
+        "address_changes#2"
+      ],
+      "retrieved": [
+        "address_changes#2",
+        "address_changes#1",
+        "address_changes#0",
+        "delivery_attempts#3"
+      ],
+      "scores": [
+        0.6454603672027588,
+        0.6137392520904541,
+        0.5738615393638611,
+        0.5652430653572083
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d032",
+      "mix": "devanagari",
+      "gold": [
+        "returns_policy#1"
+      ],
+      "retrieved": [
+        "returns_policy#1",
+        "damaged_wrong_item#3",
+        "refund_timelines#4",
+        "refund_timelines#1"
+      ],
+      "scores": [
+        0.6775130033493042,
+        0.6191692352294922,
+        0.6107627153396606,
+        0.6100037097930908
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d033",
+      "mix": "devanagari",
+      "gold": [
+        "returns_policy#2"
+      ],
+      "retrieved": [
+        "returns_policy#2",
+        "damaged_wrong_item#4",
+        "returns_policy#4",
+        "damaged_wrong_item#2"
+      ],
+      "scores": [
+        0.5278310179710388,
+        0.5210005640983582,
+        0.5030104517936707,
+        0.4958556890487671
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d034",
+      "mix": "devanagari",
+      "gold": [
+        "refund_timelines#1"
+      ],
+      "retrieved": [
+        "refund_timelines#1",
+        "refund_timelines#4",
+        "refund_timelines#3",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.7386387586593628,
+        0.7139317989349365,
+        0.6973621845245361,
+        0.6822922229766846
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d035",
+      "mix": "devanagari",
+      "gold": [
+        "refund_timelines#3"
+      ],
+      "retrieved": [
+        "cash_on_delivery#0",
+        "refund_timelines#3",
+        "refund_timelines#1",
+        "cash_on_delivery#2"
+      ],
+      "scores": [
+        0.6478707790374756,
+        0.6245906949043274,
+        0.6212692260742188,
+        0.5948373675346375
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d036",
+      "mix": "devanagari",
+      "gold": [
+        "damaged_wrong_item#3"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#3",
+        "returns_policy#2",
+        "damaged_wrong_item#4",
+        "damaged_wrong_item#1"
+      ],
+      "scores": [
+        0.6572343707084656,
+        0.6105164289474487,
+        0.5790036916732788,
+        0.5788816809654236
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d037",
+      "mix": "devanagari",
+      "gold": [
+        "damaged_wrong_item#1"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#1",
+        "damaged_wrong_item#3",
+        "returns_policy#1",
+        "damaged_wrong_item#2"
+      ],
+      "scores": [
+        0.7232841849327087,
+        0.7034567594528198,
+        0.6871306300163269,
+        0.6594753861427307
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d038",
+      "mix": "devanagari",
+      "gold": [
+        "cancellation#1",
+        "cancellation#2"
+      ],
+      "retrieved": [
+        "cancellation#1",
+        "cancellation#2",
+        "cancellation#4",
+        "late_delivery_compensation#1"
+      ],
+      "scores": [
+        0.6952688694000244,
+        0.6755955815315247,
+        0.6581934690475464,
+        0.6459118723869324
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d039",
+      "mix": "devanagari",
+      "gold": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#2"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#0",
+        "otp_fraud_safety#4",
+        "delivery_attempts#4"
+      ],
+      "scores": [
+        0.654435932636261,
+        0.6524887681007385,
+        0.6494579315185547,
+        0.6386189460754395
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d040",
+      "mix": "devanagari",
+      "gold": [
+        "otp_fraud_safety#4"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#4",
+        "refund_timelines#1",
+        "otp_fraud_safety#3",
+        "otp_fraud_safety#0"
+      ],
+      "scores": [
+        0.6286141872406006,
+        0.5386855006217957,
+        0.5358049273490906,
+        0.5342559218406677
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d041",
+      "mix": "devanagari",
+      "gold": [
+        "grievance_escalation#3"
+      ],
+      "retrieved": [
+        "grievance_escalation#3",
+        "grievance_escalation#2",
+        "damaged_wrong_item#1",
+        "grievance_escalation#0"
+      ],
+      "scores": [
+        0.600114107131958,
+        0.5839318037033081,
+        0.5544801354408264,
+        0.5327700972557068
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d042",
+      "mix": "devanagari",
+      "gold": [
+        "privacy_verification#1"
+      ],
+      "retrieved": [
+        "returns_policy#3",
+        "damaged_wrong_item#1",
+        "damaged_wrong_item#2",
+        "damaged_wrong_item#3"
+      ],
+      "scores": [
+        0.5933077335357666,
+        0.5692034363746643,
+        0.5563629865646362,
+        0.5541059970855713
+      ],
+      "rank": null
+    },
+    {
+      "id": "d043",
+      "mix": "tenglish",
+      "gold": [
+        "cash_on_delivery#2"
+      ],
+      "retrieved": [
+        "cash_on_delivery#2",
+        "cash_on_delivery#0",
+        "refund_timelines#3",
+        "cash_on_delivery#1"
+      ],
+      "scores": [
+        0.5423710346221924,
+        0.44543957710266113,
+        0.44289419054985046,
+        0.43900418281555176
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d044",
+      "mix": "tenglish",
+      "gold": [
+        "delivery_attempts#2"
+      ],
+      "retrieved": [
+        "delivery_attempts#2",
+        "cash_on_delivery#3",
+        "delivery_attempts#1",
+        "delivery_attempts#4"
+      ],
+      "scores": [
+        0.5487538576126099,
+        0.4970511198043823,
+        0.4890078902244568,
+        0.48686009645462036
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d045",
+      "mix": "tenglish",
+      "gold": [
+        "delivery_attempts#3",
+        "address_changes#3"
+      ],
+      "retrieved": [
+        "address_changes#0",
+        "address_changes#3",
+        "address_changes#2",
+        "delivery_attempts#3"
+      ],
+      "scores": [
+        0.46851205825805664,
+        0.43928587436676025,
+        0.43795865774154663,
+        0.43598735332489014
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d046",
+      "mix": "tenglish",
+      "gold": [
+        "address_changes#2"
+      ],
+      "retrieved": [
+        "address_changes#1",
+        "address_changes#2",
+        "cash_on_delivery#2",
+        "returns_policy#4"
+      ],
+      "scores": [
+        0.45197418332099915,
+        0.42297491431236267,
+        0.4064222574234009,
+        0.3980277180671692
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d047",
+      "mix": "tenglish",
+      "gold": [
+        "returns_policy#1"
+      ],
+      "retrieved": [
+        "refund_timelines#3",
+        "refund_timelines#1",
+        "otp_fraud_safety#3",
+        "refund_timelines#2"
+      ],
+      "scores": [
+        0.3533551096916199,
+        0.3483746647834778,
+        0.33523446321487427,
+        0.33209356665611267
+      ],
+      "rank": null
+    },
+    {
+      "id": "d048",
+      "mix": "tenglish",
+      "gold": [
+        "refund_timelines#2"
+      ],
+      "retrieved": [
+        "refund_timelines#2",
+        "refund_timelines#3",
+        "refund_timelines#0",
+        "refund_timelines#4"
+      ],
+      "scores": [
+        0.6825292110443115,
+        0.658125638961792,
+        0.6360814571380615,
+        0.6260280609130859
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d049",
+      "mix": "tenglish",
+      "gold": [
+        "refund_timelines#3"
+      ],
+      "retrieved": [
+        "refund_timelines#3",
+        "refund_timelines#1",
+        "cash_on_delivery#2",
+        "damaged_wrong_item#4"
+      ],
+      "scores": [
+        0.6713962554931641,
+        0.6117046475410461,
+        0.5822233557701111,
+        0.5719903111457825
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d050",
+      "mix": "tenglish",
+      "gold": [
+        "damaged_wrong_item#2"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#0",
+        "damaged_wrong_item#2",
+        "damaged_wrong_item#4",
+        "otp_fraud_safety#3"
+      ],
+      "scores": [
+        0.43912607431411743,
+        0.39400574564933777,
+        0.35715451836586,
+        0.3527660071849823
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d051",
+      "mix": "tenglish",
+      "gold": [
+        "cancellation#1"
+      ],
+      "retrieved": [
+        "cancellation#1",
+        "cancellation#2",
+        "cancellation#0",
+        "cancellation#3"
+      ],
+      "scores": [
+        0.5579386949539185,
+        0.545921266078949,
+        0.5271463990211487,
+        0.5149364471435547
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d052",
+      "mix": "tenglish",
+      "gold": [
+        "otp_fraud_safety#2",
+        "otp_fraud_safety#3"
+      ],
+      "retrieved": [
+        "cash_on_delivery#3",
+        "otp_fraud_safety#3",
+        "otp_fraud_safety#2",
+        "refund_timelines#3"
+      ],
+      "scores": [
+        0.6742677688598633,
+        0.6443939208984375,
+        0.6382478475570679,
+        0.5770887136459351
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d053",
+      "mix": "tenglish",
+      "gold": [
+        "privacy_verification#1"
+      ],
+      "retrieved": [
+        "address_changes#1",
+        "cancellation#1",
+        "cancellation#0",
+        "address_changes#0"
+      ],
+      "scores": [
+        0.49329614639282227,
+        0.49218255281448364,
+        0.4816955327987671,
+        0.4796596169471741
+      ],
+      "rank": null
+    },
+    {
+      "id": "d054",
+      "mix": "tenglish",
+      "gold": [
+        "grievance_escalation#2"
+      ],
+      "retrieved": [
+        "grievance_escalation#2",
+        "grievance_escalation#0",
+        "grievance_escalation#3",
+        "refund_timelines#4"
+      ],
+      "scores": [
+        0.594509482383728,
+        0.5886306166648865,
+        0.5231184363365173,
+        0.5026516318321228
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d055",
+      "mix": "tenglish",
+      "gold": [
+        "late_delivery_compensation#2"
+      ],
+      "retrieved": [
+        "late_delivery_compensation#2",
+        "delivery_attempts#2",
+        "late_delivery_compensation#1",
+        "late_delivery_compensation#3"
+      ],
+      "scores": [
+        0.6749807000160217,
+        0.6145690083503723,
+        0.5992653369903564,
+        0.5925486087799072
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d056",
+      "mix": "tenglish",
+      "gold": [
+        "otp_fraud_safety#1"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "otp_fraud_safety#0",
+        "delivery_attempts#4",
+        "otp_fraud_safety#2"
+      ],
+      "scores": [
+        0.6388277411460876,
+        0.5778796672821045,
+        0.5766415596008301,
+        0.537033200263977
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d057",
+      "mix": "telugu",
+      "gold": [
+        "delivery_attempts#2"
+      ],
+      "retrieved": [
+        "delivery_attempts#2",
+        "address_changes#1",
+        "returns_policy#3",
+        "cancellation#2"
+      ],
+      "scores": [
+        0.6406315565109253,
+        0.6009833812713623,
+        0.5729753971099854,
+        0.5607954263687134
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d058",
+      "mix": "telugu",
+      "gold": [
+        "cash_on_delivery#1"
+      ],
+      "retrieved": [
+        "cash_on_delivery#1",
+        "cash_on_delivery#0",
+        "late_delivery_compensation#2",
+        "cash_on_delivery#2"
+      ],
+      "scores": [
+        0.6881815195083618,
+        0.6470630168914795,
+        0.6071459650993347,
+        0.5870371460914612
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d059",
+      "mix": "telugu",
+      "gold": [
+        "refund_timelines#1"
+      ],
+      "retrieved": [
+        "refund_timelines#1",
+        "refund_timelines#3",
+        "refund_timelines#4",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.7317420840263367,
+        0.6816514730453491,
+        0.6708113551139832,
+        0.6309006214141846
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d060",
+      "mix": "telugu",
+      "gold": [
+        "returns_policy#1"
+      ],
+      "retrieved": [
+        "returns_policy#2",
+        "returns_policy#1",
+        "refund_timelines#1",
+        "returns_policy#3"
+      ],
+      "scores": [
+        0.6223839521408081,
+        0.6066263318061829,
+        0.5910835266113281,
+        0.590484619140625
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d061",
+      "mix": "telugu",
+      "gold": [
+        "damaged_wrong_item#0",
+        "damaged_wrong_item#4"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#4",
+        "damaged_wrong_item#2",
+        "damaged_wrong_item#3",
+        "damaged_wrong_item#0"
+      ],
+      "scores": [
+        0.5518265962600708,
+        0.5331530570983887,
+        0.5243122577667236,
+        0.5121104121208191
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d062",
+      "mix": "telugu",
+      "gold": [
+        "cancellation#1",
+        "cancellation#2"
+      ],
+      "retrieved": [
+        "cancellation#2",
+        "cancellation#0",
+        "late_delivery_compensation#1",
+        "cash_on_delivery#2"
+      ],
+      "scores": [
+        0.7394706010818481,
+        0.7341019511222839,
+        0.709175705909729,
+        0.7012068629264832
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d063",
+      "mix": "telugu",
+      "gold": [
+        "otp_fraud_safety#1"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#1",
+        "delivery_attempts#4",
+        "otp_fraud_safety#0",
+        "privacy_verification#1"
+      ],
+      "scores": [
+        0.7218530178070068,
+        0.6696313619613647,
+        0.6469893455505371,
+        0.6442356109619141
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d064",
+      "mix": "telugu",
+      "gold": [
+        "address_changes#1"
+      ],
+      "retrieved": [
+        "address_changes#1",
+        "address_changes#2",
+        "delivery_attempts#3",
+        "address_changes#0"
+      ],
+      "scores": [
+        0.7107049226760864,
+        0.6587125062942505,
+        0.6583725214004517,
+        0.6570733189582825
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d065",
+      "mix": "telugu",
+      "gold": [
+        "grievance_escalation#1"
+      ],
+      "retrieved": [
+        "grievance_escalation#1",
+        "grievance_escalation#0",
+        "grievance_escalation#4",
+        "privacy_verification#1"
+      ],
+      "scores": [
+        0.6804723739624023,
+        0.5765849351882935,
+        0.5707255601882935,
+        0.5020732879638672
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d066",
+      "mix": "telugu",
+      "gold": [
+        "late_delivery_compensation#3"
+      ],
+      "retrieved": [
+        "late_delivery_compensation#1",
+        "late_delivery_compensation#3",
+        "late_delivery_compensation#0",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.6519067287445068,
+        0.6333259344100952,
+        0.6152728199958801,
+        0.6137787103652954
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d067",
+      "mix": "english",
+      "gold": [
+        "cash_on_delivery#2"
+      ],
+      "retrieved": [
+        "cash_on_delivery#2",
+        "cash_on_delivery#1",
+        "cancellation#1",
+        "refund_timelines#3"
+      ],
+      "scores": [
+        0.760726273059845,
+        0.6673546433448792,
+        0.6389249563217163,
+        0.6309113502502441
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d068",
+      "mix": "english",
+      "gold": [
+        "cash_on_delivery#3"
+      ],
+      "retrieved": [
+        "cash_on_delivery#3",
+        "cash_on_delivery#0",
+        "delivery_attempts#4",
+        "otp_fraud_safety#3"
+      ],
+      "scores": [
+        0.6984379887580872,
+        0.6360493898391724,
+        0.5851072669029236,
+        0.5824417471885681
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d069",
+      "mix": "english",
+      "gold": [
+        "delivery_attempts#1"
+      ],
+      "retrieved": [
+        "delivery_attempts#1",
+        "delivery_attempts#0",
+        "late_delivery_compensation#2",
+        "returns_policy#3"
+      ],
+      "scores": [
+        0.7429433465003967,
+        0.6033985018730164,
+        0.5753507018089294,
+        0.5720754265785217
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d070",
+      "mix": "english",
+      "gold": [
+        "delivery_attempts#4"
+      ],
+      "retrieved": [
+        "delivery_attempts#4",
+        "otp_fraud_safety#1",
+        "delivery_attempts#0",
+        "privacy_verification#1"
+      ],
+      "scores": [
+        0.7068294882774353,
+        0.5828137993812561,
+        0.5676606297492981,
+        0.5547597408294678
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d071",
+      "mix": "english",
+      "gold": [
+        "address_changes#2"
+      ],
+      "retrieved": [
+        "address_changes#1",
+        "address_changes#2",
+        "address_changes#0",
+        "delivery_attempts#3"
+      ],
+      "scores": [
+        0.715650737285614,
+        0.7089996933937073,
+        0.6466296315193176,
+        0.6063762903213501
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d072",
+      "mix": "english",
+      "gold": [
+        "returns_policy#2"
+      ],
+      "retrieved": [
+        "returns_policy#2",
+        "returns_policy#1",
+        "refund_timelines#1",
+        "returns_policy#3"
+      ],
+      "scores": [
+        0.6533358693122864,
+        0.5883146524429321,
+        0.5529797077178955,
+        0.5487860441207886
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d073",
+      "mix": "english",
+      "gold": [
+        "returns_policy#4"
+      ],
+      "retrieved": [
+        "returns_policy#4",
+        "refund_timelines#3",
+        "returns_policy#3",
+        "address_changes#2"
+      ],
+      "scores": [
+        0.7698884010314941,
+        0.6220420598983765,
+        0.6122161746025085,
+        0.5921255946159363
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d074",
+      "mix": "english",
+      "gold": [
+        "refund_timelines#2"
+      ],
+      "retrieved": [
+        "refund_timelines#2",
+        "refund_timelines#3",
+        "damaged_wrong_item#2",
+        "refund_timelines#4"
+      ],
+      "scores": [
+        0.691270112991333,
+        0.6297057271003723,
+        0.6047306060791016,
+        0.6027697324752808
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d075",
+      "mix": "english",
+      "gold": [
+        "refund_timelines#1"
+      ],
+      "retrieved": [
+        "refund_timelines#1",
+        "refund_timelines#3",
+        "refund_timelines#4",
+        "refund_timelines#0"
+      ],
+      "scores": [
+        0.756039023399353,
+        0.7103741765022278,
+        0.7099854946136475,
+        0.6782503128051758
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d076",
+      "mix": "english",
+      "gold": [
+        "damaged_wrong_item#1"
+      ],
+      "retrieved": [
+        "damaged_wrong_item#1",
+        "returns_policy#2",
+        "damaged_wrong_item#3",
+        "returns_policy#1"
+      ],
+      "scores": [
+        0.6473339796066284,
+        0.5546563863754272,
+        0.5474838018417358,
+        0.5194100737571716
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d077",
+      "mix": "english",
+      "gold": [
+        "cancellation#3"
+      ],
+      "retrieved": [
+        "cancellation#3",
+        "cancellation#2",
+        "cancellation#1",
+        "cancellation#4"
+      ],
+      "scores": [
+        0.6568670272827148,
+        0.5948156118392944,
+        0.5692532658576965,
+        0.5570030212402344
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d078",
+      "mix": "english",
+      "gold": [
+        "cancellation#4"
+      ],
+      "retrieved": [
+        "cancellation#2",
+        "cancellation#4",
+        "late_delivery_compensation#1",
+        "cancellation#1"
+      ],
+      "scores": [
+        0.7207037210464478,
+        0.7044531106948853,
+        0.7019652128219604,
+        0.6832525134086609
+      ],
+      "rank": 2
+    },
+    {
+      "id": "d079",
+      "mix": "english",
+      "gold": [
+        "otp_fraud_safety#3"
+      ],
+      "retrieved": [
+        "otp_fraud_safety#3",
+        "delivery_attempts#2",
+        "otp_fraud_safety#0",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.6988604068756104,
+        0.667672872543335,
+        0.6098316311836243,
+        0.6055484414100647
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d080",
+      "mix": "english",
+      "gold": [
+        "privacy_verification#2"
+      ],
+      "retrieved": [
+        "privacy_verification#2",
+        "otp_fraud_safety#4",
+        "privacy_verification#0",
+        "cash_on_delivery#2"
+      ],
+      "scores": [
+        0.6430500745773315,
+        0.5581387281417847,
+        0.5468220114707947,
+        0.5437406897544861
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d081",
+      "mix": "english",
+      "gold": [
+        "privacy_verification#3",
+        "address_changes#3"
+      ],
+      "retrieved": [
+        "privacy_verification#3",
+        "privacy_verification#2",
+        "privacy_verification#1",
+        "address_changes#3"
+      ],
+      "scores": [
+        0.7142226696014404,
+        0.6701573133468628,
+        0.6523952484130859,
+        0.650439441204071
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d082",
+      "mix": "english",
+      "gold": [
+        "grievance_escalation#3"
+      ],
+      "retrieved": [
+        "grievance_escalation#3",
+        "grievance_escalation#2",
+        "grievance_escalation#1",
+        "grievance_escalation#0"
+      ],
+      "scores": [
+        0.7067728042602539,
+        0.6934605240821838,
+        0.5962132215499878,
+        0.5881558656692505
+      ],
+      "rank": 1
+    },
+    {
+      "id": "d083",
+      "mix": "english",
+      "gold": [
+        "late_delivery_compensation#3"
+      ],
+      "retrieved": [
+        "late_delivery_compensation#1",
+        "late_delivery_compensation#3",
+        "late_delivery_compensation#0",
+        "late_delivery_compensation#2"
+      ],
+      "scores": [
+        0.7024379968643188,
+        0.6975666880607605,
+        0.65718674659729,
+        0.6489632725715637
+      ],
+      "rank": 2
+    }
+  ]
+}

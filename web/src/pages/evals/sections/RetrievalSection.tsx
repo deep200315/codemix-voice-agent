@@ -41,10 +41,10 @@ function rankCounts(run: RagResult): RankCounts | null {
   return values;
 }
 
-function rankRow(run: Parsed<RagResult>): StackRow | null {
+function rankRow(run: Parsed<RagResult>, label: (r: Parsed<RagResult>) => string): StackRow | null {
   const values = rankCounts(run.data);
   if (!values) return null;
-  return { key: run.entry.name, label: shortRetriever(run.data.retriever), values: { ...values }, note: `${formatNumber(run.data.results.length, 0)} queries` };
+  return { key: run.entry.name, label: label(run), values: { ...values }, note: `${formatNumber(run.data.results.length, 0)} queries` };
 }
 
 function rankShare(run: RagResult, pick: (c: RankCounts) => number): string {
@@ -60,16 +60,19 @@ export function RetrievalSection({ entries }: { entries: readonly ResultEntry[] 
   const worst = runs[runs.length - 1];
   const k = best?.data.k ?? null;
   const kText = k === null ? 'k' : String(k);
+  // Runs from several scenario packs (collections, delivery) are told apart by their scenario.
+  const multiScenario = new Set(runs.map((r) => r.data.scenario)).size > 1;
+  const label = (r: Parsed<RagResult>) => (multiScenario && r.data.scenario ? `${shortRetriever(r.data.retriever)} · ${r.data.scenario}` : shortRetriever(r.data.retriever));
 
   const subtitle =
     best && worst && best !== worst
-      ? `Recall@${kText} ${pct0(worst.data.overall.recall_at_k)} → ${pct1(best.data.overall.recall_at_k)} from ${shortRetriever(worst.data.retriever)} to ${shortRetriever(best.data.retriever)} on ${formatNumber(best.data.overall.n_queries, 0)} ${best.data.scenario ?? ''} queries.`
+      ? `Recall@${kText} ${pct0(worst.data.overall.recall_at_k)} → ${pct1(best.data.overall.recall_at_k)} from ${label(worst)} to ${label(best)} on ${formatNumber(best.data.overall.n_queries, 0)} ${best.data.scenario ?? ''} queries.`
       : best
-        ? `Recall@${kText} ${pct1(best.data.overall.recall_at_k)} with ${shortRetriever(best.data.retriever)} on ${formatNumber(best.data.overall.n_queries, 0)} queries.`
+        ? `Recall@${kText} ${pct1(best.data.overall.recall_at_k)} with ${label(best)} on ${formatNumber(best.data.overall.n_queries, 0)} queries.`
         : 'How often the cited chunk is among the top-k retrieved, per embedder and query language.';
 
   const sliceKeys = [...new Set(runs.flatMap((r) => Object.keys(r.data.slices)))];
-  const series = runs.slice(0, 4).map((r) => ({ key: r.entry.name, label: shortRetriever(r.data.retriever) }));
+  const series = runs.slice(0, 4).map((r) => ({ key: r.entry.name, label: label(r) }));
   const categories: GroupedCategory[] = [
     { key: 'all', label: 'All queries', values: Object.fromEntries(runs.slice(0, 4).map((r) => [r.entry.name, r.data.overall.recall_at_k])) },
     ...sliceKeys.map((key) => ({
@@ -79,10 +82,10 @@ export function RetrievalSection({ entries }: { entries: readonly ResultEntry[] 
       note: best?.data.slices[key] ? `${formatNumber(best.data.slices[key]?.n_queries ?? 0, 0)} queries` : undefined,
     })),
   ];
-  const rankRows = runs.map(rankRow).filter((r): r is StackRow => r !== null);
+  const rankRows = runs.map((r) => rankRow(r, label)).filter((r): r is StackRow => r !== null);
 
   const columns: Column<Parsed<RagResult>>[] = [
-    { key: 'retriever', header: 'Retriever', width: '200px', render: (r) => <NameCell name={shortRetriever(r.data.retriever)} sub={r.data.retriever} />, sortValue: (r) => r.data.retriever },
+    { key: 'retriever', header: 'Retriever', width: '200px', render: (r) => <NameCell name={label(r)} sub={r.data.retriever} />, sortValue: (r) => r.data.retriever },
     { key: 'date', header: 'Date', width: '84px', muted: true, hideBelow: 'lg', render: (r) => formatDate(resultDate(r.entry.date)), sortValue: (r) => r.entry.date },
     { key: 'queries', header: 'Queries', width: '84px', align: 'right', mono: true, hideBelow: 'md', render: (r) => formatNumber(r.data.overall.n_queries, 0), sortValue: (r) => r.data.overall.n_queries },
     {
@@ -134,8 +137,8 @@ export function RetrievalSection({ entries }: { entries: readonly ResultEntry[] 
             label={`Recall@${kText}`}
             value={pct1(best.data.overall.recall_at_k)}
             tone="accent"
-            delta={worst && worst !== best ? { value: (best.data.overall.recall_at_k - worst.data.overall.recall_at_k) * 100, format: (v) => `${formatNumber(v, 1)} pts`, label: `vs ${shortRetriever(worst.data.retriever)}` } : undefined}
-            hint={shortRetriever(best.data.retriever)}
+            delta={worst && worst !== best ? { value: (best.data.overall.recall_at_k - worst.data.overall.recall_at_k) * 100, format: (v) => `${formatNumber(v, 1)} pts`, label: `vs ${label(worst)}` } : undefined}
+            hint={label(best)}
           />
           <StatTile label={`Hit rate@${kText}`} value={best.data.overall.hit_rate_at_k === null ? '—' : pct1(best.data.overall.hit_rate_at_k)} hint="Queries with at least one gold chunk retrieved" />
           <StatTile label="MRR" value={best.data.overall.mrr === null ? '—' : formatFixed(best.data.overall.mrr, 3)} hint="Mean reciprocal rank of the first gold chunk" />

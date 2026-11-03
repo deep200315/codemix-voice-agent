@@ -17,6 +17,7 @@ class ConfigInfo(DomainModel):
     name: str
     description: str = ""
     scenario: str
+    agent: str | None = None  # the scenario persona's name; None if the pack does not load
     loaded: bool
     stages: dict[str, str]
 

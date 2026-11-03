@@ -3,6 +3,7 @@
 Cheap regexes (English, Hinglish, Tenglish; shared with the guard via `text/policy_terms.py`)
 run first; an optional LLM judge catches the rest.
 Only agent turns are checked: a caller saying "main police complaint karunga" is fine.
+The scenario's `guard.allow_terms` drop terms by label, as in the guard.
 """
 
 import re
@@ -28,6 +29,8 @@ class PolicyGate:
         self._forbidden = tuple(
             (p, re.compile(rf"\b{re.escape(normalize(p))}\b")) for p in scenario.forbidden_phrases
         )
+        allow = set(scenario.guard.allow_terms)
+        self._terms = tuple(t for t in COERCION_TERMS if t.label not in allow)
         self.judge = judge
         self.min_score = min_score
 
@@ -40,7 +43,7 @@ class PolicyGate:
         for phrase, pattern in self._forbidden:
             if pattern.search(text):
                 return f"forbidden phrase {phrase!r}"
-        return next((t.label for t in COERCION_TERMS if t.pattern.search(text)), None)
+        return next((t.label for t in self._terms if t.pattern.search(text)), None)
 
     def __call__(self, row: SynthRow) -> Rejection | None:
         turns = all_turns(row)

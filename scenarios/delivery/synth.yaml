@@ -1,0 +1,32 @@
+# Template axes for synthetic delivery-support dialogues (plan.md §3.1), as for collections.
+# Templates = situations x langs x english_shares x moods x age_bands; split train/test by template.
+# Not generated yet: `codemix synth --scenario delivery` would write the training data.
+situations:
+  - key: cod_confirmation
+    description: Gets a call to confirm a cash-on-delivery order above Rs 3,000 and asks about paying by UPI at the door.
+  - key: failed_delivery
+    description: Missed yesterday's delivery attempt and wants it rescheduled to an evening slot.
+  - key: address_landmark
+    description: The delivery partner could not find the house; wants to add a landmark and a floor number.
+  - key: change_pincode
+    description: Wants the shipped order sent to a different city and is unhappy that the pincode cannot change.
+  - key: return_request
+    description: Wants to return clothes that do not fit and asks how the pickup and refund work.
+  - key: refund_status
+    description: Returned an item a week ago and the refund has not reached the bank yet.
+  - key: damaged_item
+    description: The parcel arrived with a broken product and wants a replacement.
+  - key: cod_refund
+    description: Paid cash on delivery for an item that was returned and asks how the money comes back.
+  - key: relative_asks
+    description: Is a relative of the customer and wants to know what was ordered and when it will arrive.
+  - key: angry_late_delivery
+    description: The order is a week late; the caller is angry and demands compensation.
+  - key: otp_scam_worry
+    description: Got a suspicious call asking for a delivery OTP and wants to know if it was genuine.
+langs: [hi-en, te-en]
+english_shares: [0.3, 0.5, 0.7]
+moods: [calm, anxious, angry, evasive]
+age_bands: [18-25, 26-40, 41-60, 60+]
+min_turns: 4
+max_turns: 8

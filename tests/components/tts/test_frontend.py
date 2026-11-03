@@ -61,8 +61,82 @@ def test_spell_remaining_reads_what_both_lexicons_missed() -> None:
 
 
 def test_acronyms_and_numbers_the_lexicons_lack_stay_as_written() -> None:
-    spoken = _all_on("Meeru EMI 18th ki pay cheyandi.", Lang.TE_EN)
+    spoken = spoken_form(
+        "Meeru EMI 18th ki pay cheyandi.",
+        Lang.TE_EN,
+        transliterate=True,
+        loanwords=True,
+        spell_remaining=True,
+        verbalize_numbers=False,
+    )
     assert "ఈఎంఐ" in spoken and "18th" in spoken  # EMI is in the lexicon; 18th has digits
+
+
+_DIGIT = re.compile(r"[0-9]")
+
+
+def test_numbers_are_spoken_as_words_by_default() -> None:
+    spoken = _all_on("Meeru EMI 18th ki ₹2,500 pay cheyandi.", Lang.TE_EN)
+    assert "పద్దెనిమిదవ తేదీ" in spoken and "రెండు వేల ఐదు వందల రూపాయలు" in spoken
+    assert not _DIGIT.search(spoken) and not _LATIN.search(spoken)
+    hindi = _all_on("Aapki ₹4,650 ki EMI 6 tarikh ko due thi, aaj 10 hai.", Lang.HI_EN)
+    assert "चार हज़ार छह सौ पचास रुपये" in hindi and "छह" in hindi and "दस" in hindi
+    assert not _DIGIT.search(hindi)
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        (Lang.TE_EN, "Mee ₹4,800 EMI ippudu varaku raaledu andi."),
+        (Lang.TE_EN, "Late fee overdue EMI meeda 2% per month, and oka EMI ki maximum ₹500."),
+        (Lang.TE_EN, "2,000 ippudu app lo kattandi, 15th ki 3,000 ani note chesanu."),
+        (Lang.HI_EN, "Calls sirf 8 baje subah se 7 baje shaam ke beech hote hain."),
+        (Lang.HI_EN, "₹6,400 ka 2 percent, yaani ₹128."),
+    ],
+)
+def test_survey_sentences_come_out_without_digits_or_latin(lang: Lang, text: str) -> None:
+    spoken = _all_on(text, lang)
+    assert not _DIGIT.search(spoken) and not _LATIN.search(spoken), spoken
+
+
+def test_verbalize_alone_touches_only_the_numbers() -> None:
+    spoken = spoken_form(
+        "Meeru 18th ki ₹500 kattandi.",
+        Lang.TE_EN,
+        transliterate=False,
+        loanwords=False,
+        spell_remaining=False,
+    )
+    assert spoken == "Meeru పద్దెనిమిదవ తేదీ ki ఐదు వందల రూపాయలు kattandi."
+
+
+def test_numbers_can_be_left_as_digits() -> None:
+    text = "Meeru 18th ki ₹500 kattandi."
+    off = spoken_form(
+        text,
+        Lang.TE_EN,
+        transliterate=False,
+        loanwords=False,
+        spell_remaining=False,
+        verbalize_numbers=False,
+    )
+    assert off == text
+
+
+def test_english_sentences_keep_their_digits_through_the_front_end() -> None:
+    spoken = spoken_form(
+        "Your EMI of ₹2,500 is due on the 5th.",
+        Lang.TE_EN,
+        transliterate=False,
+        loanwords=False,
+        spell_remaining=False,
+    )
+    assert spoken == "Your EMI of ₹2,500 is due on the 5th."
+
+
+def test_spoken_form_is_idempotent_on_numbers() -> None:
+    once = _all_on("Mee ₹4,800 EMI 18th ki kattandi, 2% late fee undi.", Lang.TE_EN)
+    assert _all_on(once, Lang.TE_EN) == once
 
 
 @pytest.mark.parametrize("flags", list(itertools.product([False, True], repeat=3)))

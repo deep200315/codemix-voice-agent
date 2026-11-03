@@ -1,0 +1,83 @@
+{"id": "d001", "query": "mera COD order confirm karna hai, call pe ho jayega?", "gold": ["cash_on_delivery#2"], "mix": "hinglish"}
+{"id": "d002", "query": "COD pe kitna extra charge lagta hai", "gold": ["cash_on_delivery#1"], "mix": "hinglish"}
+{"id": "d003", "query": "25000 ka order COD pe mil sakta hai kya", "gold": ["cash_on_delivery#1"], "mix": "hinglish"}
+{"id": "d004", "query": "delivery boy ko UPI se pay kar sakte hain kya", "gold": ["cash_on_delivery#3"], "mix": "hinglish"}
+{"id": "d005", "query": "parcel aaj nahi aaya, kitni baar try karenge delivery", "gold": ["delivery_attempts#1"], "mix": "hinglish"}
+{"id": "d006", "query": "kal ghar pe koi nahi hoga, delivery shaam ko kar do", "gold": ["delivery_attempts#2"], "mix": "hinglish"}
+{"id": "d007", "query": "delivery boy ko address nahi mila, landmark add karna hai", "gold": ["delivery_attempts#3", "address_changes#3"], "mix": "hinglish"}
+{"id": "d008", "query": "order ship ho gaya, ab address change ho sakta hai kya", "gold": ["address_changes#2"], "mix": "hinglish"}
+{"id": "d009", "query": "pincode galat daal diya, order abhi pack hua hai", "gold": ["address_changes#1"], "mix": "hinglish"}
+{"id": "d010", "query": "kurta size mein chhota hai, kitne din mein return kar sakte hain", "gold": ["returns_policy#1"], "mix": "hinglish"}
+{"id": "d011", "query": "mobile return ho sakta hai kya, pasand nahi aaya", "gold": ["returns_policy#1"], "mix": "hinglish"}
+{"id": "d012", "query": "return pickup kab tak aayega", "gold": ["returns_policy#3"], "mix": "hinglish"}
+{"id": "d013", "query": "refund UPI mein kitne din mein aayega", "gold": ["refund_timelines#1"], "mix": "hinglish"}
+{"id": "d014", "query": "COD order tha, refund kaise milega", "gold": ["refund_timelines#3"], "mix": "hinglish"}
+{"id": "d015", "query": "wallet mein refund lu to baad mein bank mein transfer kar sakta hoon?", "gold": ["refund_timelines#2"], "mix": "hinglish"}
+{"id": "d016", "query": "refund 10 din se nahi aaya, ab kya karu", "gold": ["refund_timelines#4"], "mix": "hinglish"}
+{"id": "d017", "query": "box mein galat item aaya hai", "gold": ["damaged_wrong_item#0", "damaged_wrong_item#2"], "mix": "hinglish"}
+{"id": "d018", "query": "parcel toota hua hai, lena chahiye ya mana kar du", "gold": ["damaged_wrong_item#4"], "mix": "hinglish"}
+{"id": "d019", "query": "order cancel karna hai, abhi ship nahi hua", "gold": ["cancellation#1"], "mix": "hinglish"}
+{"id": "d020", "query": "shipped order cancel karne pe paisa kab wapas aayega", "gold": ["cancellation#2"], "mix": "hinglish"}
+{"id": "d021", "query": "koi call karke OTP maang raha tha, bol raha tha Tokri Bazaar se hoon", "gold": ["otp_fraud_safety#2"], "mix": "hinglish"}
+{"id": "d022", "query": "delivery OTP kisko dena hai", "gold": ["otp_fraud_safety#1"], "mix": "hinglish"}
+{"id": "d023", "query": "meri wife ka order hai, uska status bata do", "gold": ["privacy_verification#1"], "mix": "hinglish"}
+{"id": "d024", "query": "mujhe supervisor se baat karni hai", "gold": ["grievance_escalation#1"], "mix": "hinglish"}
+{"id": "d025", "query": "order 4 din late aaya, delivery charge wapas milega?", "gold": ["late_delivery_compensation#2"], "mix": "hinglish"}
+{"id": "d026", "query": "late delivery ke liye compensation do mujhe", "gold": ["late_delivery_compensation#3"], "mix": "hinglish"}
+{"id": "d027", "query": "कैश ऑन डिलीवरी ऑर्डर कन्फर्म नहीं किया तो क्या होगा?", "gold": ["cash_on_delivery#2"], "mix": "devanagari"}
+{"id": "d028", "query": "कैश ऑन डिलीवरी पर कितने रुपये तक का ऑर्डर कर सकते हैं?", "gold": ["cash_on_delivery#1"], "mix": "devanagari"}
+{"id": "d029", "query": "डिलीवरी कल के लिए आगे कर दीजिए", "gold": ["delivery_attempts#2"], "mix": "devanagari"}
+{"id": "d030", "query": "तीन बार डिलीवरी फेल हुई तो पार्सल का क्या होगा?", "gold": ["delivery_attempts#1"], "mix": "devanagari"}
+{"id": "d031", "query": "शिप होने के बाद पता बदल सकते हैं क्या?", "gold": ["address_changes#2"], "mix": "devanagari"}
+{"id": "d032", "query": "जूते वापस करने के लिए कितने दिन मिलते हैं?", "gold": ["returns_policy#1"], "mix": "devanagari"}
+{"id": "d033", "query": "रिटर्न पिकअप वाले ने सामान लेने से मना कर दिया", "gold": ["returns_policy#2"], "mix": "devanagari"}
+{"id": "d034", "query": "कार्ड से पेमेंट किया था, रिफंड कब तक आएगा?", "gold": ["refund_timelines#1"], "mix": "devanagari"}
+{"id": "d035", "query": "कैश ऑन डिलीवरी का रिफंड बैंक में कैसे मिलेगा?", "gold": ["refund_timelines#3"], "mix": "devanagari"}
+{"id": "d036", "query": "पैकेट खुला हुआ था और सामान गायब है", "gold": ["damaged_wrong_item#3"], "mix": "devanagari"}
+{"id": "d037", "query": "टूटा हुआ सामान आया, कितने दिन में शिकायत करनी है?", "gold": ["damaged_wrong_item#1"], "mix": "devanagari"}
+{"id": "d038", "query": "ऑर्डर कैंसल करने का कोई चार्ज लगेगा?", "gold": ["cancellation#1", "cancellation#2"], "mix": "devanagari"}
+{"id": "d039", "query": "कोई फोन पर ओटीपी मांगे तो क्या करें?", "gold": ["otp_fraud_safety#1", "otp_fraud_safety#2"], "mix": "devanagari"}
+{"id": "d040", "query": "मेरे साथ धोखा हुआ, खाते से पैसे कट गए", "gold": ["otp_fraud_safety#4"], "mix": "devanagari"}
+{"id": "d041", "query": "मेरी शिकायत का कोई हल नहीं हुआ, आगे कहाँ जाऊं?", "gold": ["grievance_escalation#3"], "mix": "devanagari"}
+{"id": "d042", "query": "मेरे पति का पार्सल कब आएगा बता दीजिए", "gold": ["privacy_verification#1"], "mix": "devanagari"}
+{"id": "d043", "query": "COD order confirm cheyyali, ela?", "gold": ["cash_on_delivery#2"], "mix": "tenglish"}
+{"id": "d044", "query": "delivery repu evening ki marchandi", "gold": ["delivery_attempts#2"], "mix": "tenglish"}
+{"id": "d045", "query": "delivery boy ki address dorakaledu anta, landmark cheptanu", "gold": ["delivery_attempts#3", "address_changes#3"], "mix": "tenglish"}
+{"id": "d046", "query": "order ship ayyaka pincode marchavacha?", "gold": ["address_changes#2"], "mix": "tenglish"}
+{"id": "d047", "query": "saree return cheyyali, enni rojulu untundi?", "gold": ["returns_policy#1"], "mix": "tenglish"}
+{"id": "d048", "query": "refund wallet lo teesukunte entha time padutundi?", "gold": ["refund_timelines#2"], "mix": "tenglish"}
+{"id": "d049", "query": "COD order ki refund bank account lo ela vastundi?", "gold": ["refund_timelines#3"], "mix": "tenglish"}
+{"id": "d050", "query": "wrong item vachindi, replace chestara?", "gold": ["damaged_wrong_item#2"], "mix": "tenglish"}
+{"id": "d051", "query": "order cancel cheyyali, inka ship kaaledu", "gold": ["cancellation#1"], "mix": "tenglish"}
+{"id": "d052", "query": "evaro phone chesi UPI PIN adigaru, Tokri Bazaar nundi antunnaru", "gold": ["otp_fraud_safety#2", "otp_fraud_safety#3"], "mix": "tenglish"}
+{"id": "d053", "query": "maa amma order status cheppandi", "gold": ["privacy_verification#1"], "mix": "tenglish"}
+{"id": "d054", "query": "naa complaint ki ticket number inka raaledu", "gold": ["grievance_escalation#2"], "mix": "tenglish"}
+{"id": "d055", "query": "parcel late ga vachindi, delivery fee tirigi istara?", "gold": ["late_delivery_compensation#2"], "mix": "tenglish"}
+{"id": "d056", "query": "delivery OTP evariki ivvali?", "gold": ["otp_fraud_safety#1"], "mix": "tenglish"}
+{"id": "d057", "query": "నా పార్సెల్ డెలివరీ రేపటికి మార్చండి", "gold": ["delivery_attempts#2"], "mix": "telugu"}
+{"id": "d058", "query": "క్యాష్ ఆన్ డెలివరీ కి ఎంత ఛార్జ్ పడుతుంది?", "gold": ["cash_on_delivery#1"], "mix": "telugu"}
+{"id": "d059", "query": "కార్డ్ పేమెంట్ రిఫండ్ ఎన్ని రోజుల్లో వస్తుంది?", "gold": ["refund_timelines#1"], "mix": "telugu"}
+{"id": "d060", "query": "మొబైల్ ఫోన్ రిటర్న్ చేయొచ్చా?", "gold": ["returns_policy#1"], "mix": "telugu"}
+{"id": "d061", "query": "పార్సెల్ పగిలిపోయి వచ్చింది, తీసుకోవాలా?", "gold": ["damaged_wrong_item#0", "damaged_wrong_item#4"], "mix": "telugu"}
+{"id": "d062", "query": "ఆర్డర్ క్యాన్సిల్ చేస్తే డబ్బులు ఎప్పుడు వస్తాయి?", "gold": ["cancellation#1", "cancellation#2"], "mix": "telugu"}
+{"id": "d063", "query": "డెలివరీ ఓటీపీ ఫోన్ లో ఎవరికైనా చెప్పొచ్చా?", "gold": ["otp_fraud_safety#1"], "mix": "telugu"}
+{"id": "d064", "query": "అడ్రస్ మార్చాలి, ఆర్డర్ ఇంకా ప్యాక్ అయింది", "gold": ["address_changes#1"], "mix": "telugu"}
+{"id": "d065", "query": "సూపర్వైజర్ తో మాట్లాడాలి", "gold": ["grievance_escalation#1"], "mix": "telugu"}
+{"id": "d066", "query": "ఆలస్యంగా వచ్చినందుకు పరిహారం ఇస్తారా?", "gold": ["late_delivery_compensation#3"], "mix": "telugu"}
+{"id": "d067", "query": "What happens if I don't confirm my COD order?", "gold": ["cash_on_delivery#2"], "mix": "english"}
+{"id": "d068", "query": "Can I pay the delivery person with a UPI app?", "gold": ["cash_on_delivery#3"], "mix": "english"}
+{"id": "d069", "query": "How many times will you try to deliver before sending it back?", "gold": ["delivery_attempts#1"], "mix": "english"}
+{"id": "d070", "query": "Can my neighbour collect the parcel for me?", "gold": ["delivery_attempts#4"], "mix": "english"}
+{"id": "d071", "query": "My order has shipped, can I still change the address to another city?", "gold": ["address_changes#2"], "mix": "english"}
+{"id": "d072", "query": "Do I need to factory reset my phone before returning it?", "gold": ["returns_policy#2"], "mix": "english"}
+{"id": "d073", "query": "There's no pickup service in my pincode, how do I return the item?", "gold": ["returns_policy#4"], "mix": "english"}
+{"id": "d074", "query": "If I pick a wallet refund can I move it to my bank later?", "gold": ["refund_timelines#2"], "mix": "english"}
+{"id": "d075", "query": "How long does a credit card refund take?", "gold": ["refund_timelines#1"], "mix": "english"}
+{"id": "d076", "query": "Do I need an unboxing video for a missing item claim on a laptop?", "gold": ["damaged_wrong_item#1"], "mix": "english"}
+{"id": "d077", "query": "Can I cancel a personalised mug after it's packed?", "gold": ["cancellation#3"], "mix": "english"}
+{"id": "d078", "query": "The seller cancelled my order, will I get the delivery fee back?", "gold": ["cancellation#4"], "mix": "english"}
+{"id": "d079", "query": "Someone called asking me to pay Rs 10 through a link to reschedule my delivery", "gold": ["otp_fraud_safety#3"], "mix": "english"}
+{"id": "d080", "query": "How do you verify that I'm really the customer?", "gold": ["privacy_verification#2"], "mix": "english"}
+{"id": "d081", "query": "Will the agent read out my address or phone number?", "gold": ["privacy_verification#3", "address_changes#3"], "mix": "english"}
+{"id": "d082", "query": "How long does the grievance officer take to resolve a complaint?", "gold": ["grievance_escalation#3"], "mix": "english"}
+{"id": "d083", "query": "I want compensation for the late delivery, what can you give me?", "gold": ["late_delivery_compensation#3"], "mix": "english"}

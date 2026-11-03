@@ -82,11 +82,13 @@ def _language(s: ScenarioConfig, history: Sequence[Turn]) -> str:
     # This wording is what every SFT row was rendered with, so it stays for train/serve
     # parity. Caller turns reach the model romanized (services/dialogue/manager.py), so
     # "their script" is Latin; the adapter copies the caller's script whatever this says.
+    # The example words come from the scenario (collections: EMI, due date, payment).
     lang = caller_lang(s, history)
+    examples = ", ".join(s.loanword_examples)
     return (
         "## Language\n"
         f"Reply in the caller's language mix: {LANG_NAMES.get(lang, lang.value)}. "
-        "Mirror their script and keep English words they use (EMI, due date, payment) as is. "
+        f"Mirror their script and keep English words they use ({examples}) as is. "
         "Keep replies short: one or two spoken sentences."
     )
 
