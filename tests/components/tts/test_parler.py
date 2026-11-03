@@ -104,12 +104,12 @@ def test_loanwords_are_spelled_in_the_voice_script(fake_backend: Any) -> None:
 
 
 def test_tenglish_the_lexicons_miss_is_still_spoken_in_telugu_script(fake_backend: Any) -> None:
-    text = "Salary delay ki ee problem undi, charges app lo kanipistundi."
+    text = "Salary delay valana ee problem undi, charges app lo choopistundi."
     tts = ParlerTTS(ParlerTTSConfig(), backend=fake_backend)
     tts.speak(text, Emotion.NEUTRAL, Lang.TE_EN)
     spoken = fake_backend.calls[-1][0]
-    assert "ki" not in spoken.split() and "kanipistundi" not in spoken
-    assert "కి" in spoken and "కనిపిస్తుంది" in spoken and "సాలరీ" in spoken
+    assert "valana" not in spoken.split() and "choopistundi" not in spoken
+    assert "వలన" in spoken and "చూపిస్తుంది" in spoken and "సాలరీ" in spoken
     kept = ParlerTTS(ParlerTTSConfig(spell_remaining=False), backend=fake_backend)
     kept.speak(text, Emotion.NEUTRAL, Lang.TE_EN)
-    assert "kanipistundi" in fake_backend.calls[-1][0]  # the old behaviour, on request
+    assert "choopistundi" in fake_backend.calls[-1][0]  # the old behaviour, on request

@@ -1,0 +1,84 @@
+{
+  "train": {
+    "rows": 1705,
+    "dialogues": 612,
+    "templates": 612,
+    "by_lang": {
+      "hi-en": 563,
+      "ta-en": 537,
+      "te-en": 605
+    },
+    "by_situation": {
+      "address_landmark": 172,
+      "angry_late_delivery": 139,
+      "change_pincode": 173,
+      "cod_confirmation": 147,
+      "cod_refund": 172,
+      "damaged_item": 132,
+      "failed_delivery": 180,
+      "otp_scam_worry": 146,
+      "refund_status": 139,
+      "relative_asks": 146,
+      "return_request": 159
+    },
+    "by_emotion": {
+      "apologetic": 204,
+      "cheerful": 234,
+      "empathetic": 522,
+      "firm": 97,
+      "neutral": 648
+    },
+    "by_action": {
+      "continue": 1093,
+      "end_call": 542,
+      "escalate_human": 20,
+      "schedule_callback": 50
+    },
+    "cited_share": 0.987683284457478,
+    "mean_history_turns": 3.9835777126099705
+  },
+  "test": {
+    "rows": 300,
+    "dialogues": 108,
+    "templates": 108,
+    "by_lang": {
+      "hi-en": 104,
+      "ta-en": 110,
+      "te-en": 86
+    },
+    "by_situation": {
+      "address_landmark": 25,
+      "angry_late_delivery": 47,
+      "change_pincode": 35,
+      "cod_confirmation": 29,
+      "cod_refund": 32,
+      "damaged_item": 28,
+      "failed_delivery": 16,
+      "otp_scam_worry": 16,
+      "refund_status": 31,
+      "relative_asks": 17,
+      "return_request": 24
+    },
+    "by_emotion": {
+      "apologetic": 36,
+      "cheerful": 47,
+      "empathetic": 96,
+      "firm": 14,
+      "neutral": 107
+    },
+    "by_action": {
+      "continue": 192,
+      "end_call": 97,
+      "escalate_human": 3,
+      "schedule_callback": 8
+    },
+    "cited_share": 0.9866666666666667,
+    "mean_history_turns": 3.96
+  },
+  "rejected": 0,
+  "shared_templates": 0,
+  "files": {
+    "train.jsonl": "97895d597cf06598d1c3e62667e4fb94e2a8dd1ece000286b743c45704fc76ef",
+    "test.jsonl": "b4df335ffcc8751144e25dd2da84015515eb2348dcf40bcf4b8c22fd2f5a1f27"
+  }
+}

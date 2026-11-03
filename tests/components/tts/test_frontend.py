@@ -10,7 +10,9 @@ from codemix.components.tts.parler import ParlerTTS
 from codemix.config.stages import ParlerTTSConfig
 from codemix.domain.enums import Emotion, Lang
 
-TENGLISH = "Meeru oka date cheppandi. Salary delay ki ee problem undi, charges app lo kanipistundi!"
+TENGLISH = (
+    "Meeru oka date cheppandi. Salary delay valana ee problem undi, charges app lo choopistundi!"
+)
 _LATIN = re.compile(r"[A-Za-z]")
 
 
@@ -41,23 +43,23 @@ def test_transliterate_alone_keeps_the_english_words_latin() -> None:
         TENGLISH, Lang.TE_EN, transliterate=True, loanwords=False, spell_remaining=True
     )
     assert "మీరు" in spoken and "date" in spoken and "problem" in spoken
-    assert "kanipistundi" in spoken  # spell_remaining needs both lexicon passes on
+    assert "choopistundi" in spoken  # spell_remaining needs both lexicon passes on
 
 
 def test_loanwords_alone_keeps_the_romanized_telugu_latin() -> None:
     spoken = spoken_form(
         TENGLISH, Lang.TE_EN, transliterate=False, loanwords=True, spell_remaining=True
     )
-    assert "డేట్" in spoken and "Meeru" in spoken and "kanipistundi" in spoken
+    assert "డేట్" in spoken and "Meeru" in spoken and "choopistundi" in spoken
 
 
 def test_spell_remaining_reads_what_both_lexicons_missed() -> None:
     spoken = _all_on(TENGLISH, Lang.TE_EN)
-    assert "కనిపిస్తుంది" in spoken and "కి" in spoken and not _LATIN.search(spoken)
+    assert "చూపిస్తుంది" in spoken and "వలన" in spoken and not _LATIN.search(spoken)
     kept = spoken_form(
         TENGLISH, Lang.TE_EN, transliterate=True, loanwords=True, spell_remaining=False
     )
-    assert "kanipistundi" in kept and "ki" in kept.split()
+    assert "choopistundi" in kept and "valana" in kept.split()
 
 
 def test_acronyms_and_numbers_the_lexicons_lack_stay_as_written() -> None:

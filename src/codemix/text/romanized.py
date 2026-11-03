@@ -41,6 +41,20 @@ ventane konni konchem nijanga kuda kooda adi idi avi ivi anduke ani ledandi ledh
 unnadi unnayi untundi untadi raledu ravali vachanu vacharu kattandi kadutanu kattochu
 paisalu nela nelalo varam rojulu roju ninna eroju ee lo tho nunchi varaku daaka kosam valla
 gurinchi bhayam pani chesi chusi chustanu chudandi matladandi matladutanu
+ki matrame raavu meeda appati ippude cheyochu rendu ardham lopu unte tappu ayyaka dhanyavadalu
+ayina kotha malli chestunnanu vaddu vachaka kattesthe vishayam tvaraga daggara pettandi moodu
+undandi avasaram undadu padakandi pettanu artham adagadam migilina adaganu dhanyavaadalu kabatti
+chinna avvadu raadu istaru nelalu rojulaki kashtam kopam kanipistundi chesthe kada ekkuva unna
+avtayi chivariki chesina adigithe namaskaram chesaru venakki jagratha chalu lopala chustaru
+padutundi cheptaru undavu rojula vere nelallo nijam adagaru vachina cheste lanti nelaki leka
+cheyalenu jagratta matram teesukovachu avvakandi cheppinanduku dhairyam aina cheyadam meere
+evaraina vaste avvali kattagalaru thakkuva adagandi kshaminchandi pettochu chesinanduku gantallo
+deeniki raakapothe maaku ledante kanna ibbandi cheppali undali pettukondi takkuva adagochu
+cheppagalara kattesaru telusa tharvata ayyo vastayi chudochu adagadu ayye kattite vasthe mimmalni
+intlo manchi cheppakandi kaani cheyyakandi taggutundi cheyyagalam intiki edaina cheyamani cheddam
+cheyagalanu cheppalenu evariki untayi abbayi unnappudu cheyyalenu badha matladanu cheppindi
+vachhe cheyyalemu eppudaina padithe kattevaraku anipisthe bharya hakku padadu kattithe anukunta
+ivvakandi pakkana
 """
 
 # Tanglish as callers type it. The words `tamil_words` spells by hand are added below, so every
@@ -64,6 +78,19 @@ pesuren pesalam anuppunga anuppuren anuppiten kudunga kodunga edunga seyyunga se
 kaathirunga maathunga onnu rendu moonu naalu paathukaren maasa
 innum thedhila nalaikku nalaiku inniku illaye illainga theriyalai sonna pannuren varuvaanga
 kaasu poduven podunga anuppi kattiruken kattirukken unmaiya nijama mani vari aam nga
+ku aana kulla edhuvum indha vandha irundha andha kekka pannuvanga varaikkum varai adha ayya
+adhukku kattina irundhu endha varaikum pudhu maatten kavalai thadava varadhu ungala solla meedhi
+podren aagadhu varaadhu venumna maatha maattom maadhiri kovam pannina edhavadhu irukkura illana
+pannadhukku pannuvaanga thappa udane bayapada mudhalla ippove eppovum sollanum aagura irukka
+nalladhu kekkuradhu panneenga aagi podhum thaniya kattura onnum aaganum irunga paakalam maaten
+vishayam varradhukku koodadhu yaaravadhu kaila venumnaalum pogadhu kashtama pakkathula pannala
+kekkalam aaga aagiyum adhanaala padadheenga irukkattum pannuvom naala vazhi yaarum sollura
+maathalaam mudinja irukkalam kudukka vasathi paravala kelvi puthu ellarukkum paravaillai porul
+vekkalam kettaa podhu podalam venuma maattanga vaangalam sollum adhunaala peyar adhuvum
+vechukonga panradhu ippadi kekkalaam bayappada pannadheenga sonnadhukku edukka sollren
+kattineenga pothum varalana panra varakoodadhu maathalam panrom thaana ayyo kavala kattirundha
+baaki mudinju thollai kuduthadhukku thonuchu paadhi pannura sandhegam eppavum nirutha aanadhum
+idhula aagala nadandhirukka kaatum
 """
 
 _LEXICONS: dict[Lang, frozenset[str]] = {

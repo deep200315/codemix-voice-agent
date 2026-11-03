@@ -1,0 +1,46 @@
+# QLoRA of the dialogue LLM on both scenario packs and all three languages (2026-11-03).
+# `codemix train-llm --config configs/train/llm_lora_mlx_multi.yaml --data data/sft2/all`
+# A 4-bit base model makes mlx-lm's LoRA a QLoRA. Keys map to mlx-lm 0.32 in
+# training/llm_lora_mlx.py (epochs -> iters; scale = alpha / rank).
+name: llm_lora_mlx_multi
+model: mlx-community/Qwen2.5-3B-Instruct-4bit
+
+# LoRA on every linear layer of the last 16 of Qwen2.5-3B's 36 blocks (mlx-lm's default
+# depth): about 0.4% of the weights. num_layers: -1 trains all blocks (slower, more capacity).
+# alpha 32 -> mlx-lm scale 2.0; scale x lr (2e-4) is the same update size as mlx-lm's
+# defaults (scale 20, lr 1e-5).
+rank: 16
+alpha: 32.0
+dropout: 0.05
+num_layers: 16
+
+optimizer: adamw
+weight_decay: 0.01
+learning_rate: 1.0e-4
+lr_schedule: cosine  # linear warm-up, then cosine decay to min_learning_rate
+warmup_steps: 50
+min_learning_rate: 1.0e-6
+
+# Multi-domain, three-language data: collections (hi-en, te-en, ta-en) + delivery (all three),
+# 4,117 train / 452 valid / 795 test rows; 2 epochs x (4,117 // 4) = 2,058 iterations.
+epochs: 2.0
+batch_size: 4
+grad_accumulation_steps: 1
+
+# Longest example with the Qwen2.5 chat template is 2,028 tokens (mean ~1,480; the system
+# message alone is ~925). mlx-lm truncates from the end, which would cut the reply being
+# trained on, so leave headroom for longer BGE-M3 contexts. Batches are padded to the
+# longest sequence in the batch, so the headroom costs no memory.
+max_seq_length: 2304
+mask_prompt: true    # loss on the assistant reply only
+grad_checkpoint: true
+seed: 0
+
+steps_per_report: 10
+steps_per_eval: 200
+val_batches: 60      # 240 of the 452 valid rows per eval, to keep evals cheap
+save_every: 100      # keeps <iter>_adapters.safetensors, so the best-val checkpoint survives
+test: true           # test loss / ppl on test.jsonl after training
+test_batches: -1
+
+adapter_path: models/llm_lora_mlx/multi
