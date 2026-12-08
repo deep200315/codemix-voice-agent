@@ -2,6 +2,22 @@
 
 An open-source voice agent for **code-mixed Indian speech**: Hinglish (Hindi-English), Tenglish (Telugu-English) and, newest and not yet trained for, Tanglish (Tamil-English) callers on a loan-reminder line for a fictional lender. It runs offline on Apple Silicon. Every stage is measured on real or held-out data, the fine-tuned models are compared with their off-the-shelf bases, and the AI Ops loop (tracing, drift checks, shadow replay, promotion gates) is wired end to end. The spec and task list are in [plan.md](plan.md).
 
+## Headline results
+
+Fine-tuned vs the same model off the shelf, on held-out data. Details and commands are under [Results](#results).
+
+| What | Before | After |
+|---|---:|---:|
+| Whisper-small + LoRA, MUCS Hindi-English test WER (3,136 utts) | 86.3% | **45.3%** |
+| same, code-mixed utterances only | 86.2% | **41.3%** |
+| Qwen2.5-3B + QLoRA, valid reply schema (379 held-out turns) | 73.9% | **99.7%** |
+| same, reply matches the caller's language mix | 80.5% | **95.3%** |
+| same, policy violations | 1.8% | **0.0%** |
+| same, action accuracy | 62.8% | **69.4%** |
+| simulated multi-turn calls that pass (61 normal calls) | 8.2% | **52.5%** |
+
+Caveats: the dialogue test set is synthetic (held out by template), and the LLM judge used in the call evals isn't calibrated against hand labels yet.
+
 ## Architecture
 
 ```mermaid
